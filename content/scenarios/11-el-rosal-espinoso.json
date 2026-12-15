@@ -1,0 +1,22 @@
+{
+  "id": "el-rosal-espinoso",
+  "number": 11,
+  "name": "El rosal espinoso",
+  "level": 2,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Las espinas del rosal son lanzas a tu escala. Las hormigas conocen el único paso seguro.",
+  "map": [
+    "R.h.h.R",
+    ".RdRdR.",
+    ".......",
+    "dR.R.Rd",
+    ".a...m.",
+    ".......",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "h": "hormiga-soldado",
+    "m": "mantis"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "el-estanque-de-los-nenufares",
+  "number": 15,
+  "name": "El estanque de los nenúfares",
+  "level": 3,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Saltas de hoja en hoja sobre el estanque. Lo que no es hoja es agua, y lo que no es agua es enemigo.",
+  "map": [
+    "R.e.m.R",
+    ".R...RR",
+    "R..R..R",
+    ".R.h.RR",
+    "R.....R",
+    ".a.R.a.",
+    "R..H..R"
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "e": "escarabajo-acorazado",
+    "h": "hormiga-soldado",
+    "m": "mantis"
+  }
+}

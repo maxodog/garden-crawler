@@ -1,0 +1,10 @@
+{
+  "id": "mantis",
+  "name": "Mantis",
+  "hp": 4,
+  "actions": [
+    { "initiative": 10, "effects": [{ "type": "move", "value": 3 }, { "type": "attack", "value": 2 }] },
+    { "initiative": 25, "effects": [{ "type": "move", "value": 2 }, { "type": "attack", "value": 3, "conditions": ["wound"] }] },
+    { "initiative": 50, "effects": [{ "type": "attack", "value": 4 }] }
+  ]
+}

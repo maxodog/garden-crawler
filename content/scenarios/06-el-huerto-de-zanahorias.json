@@ -1,0 +1,21 @@
+{
+  "id": "el-huerto-de-zanahorias",
+  "number": 6,
+  "name": "El huerto de zanahorias",
+  "level": 1,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Las hojas de zanahoria son un bosque para alguien de tu tamaño. Las hormigas cosechan y no quieren testigos.",
+  "map": [
+    ".h.R.h.",
+    "..R.R..",
+    ".R.a.R.",
+    "..R.R..",
+    ".......",
+    "..d.d..",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "h": "hormiga-soldado"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "la-valla-de-madera",
+  "number": 14,
+  "name": "La valla de madera",
+  "level": 2,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Un hueco en la valla es el único camino al resto del jardín. Dos mantis lo vigilan desde las tablas.",
+  "map": [
+    ".m...m.",
+    ".......",
+    "RRR.RRR",
+    "...h...",
+    ".R...R.",
+    ".......",
+    "...H..."
+  ],
+  "enemies": {
+    "h": "hormiga-soldado",
+    "m": "mantis"
+  }
+}

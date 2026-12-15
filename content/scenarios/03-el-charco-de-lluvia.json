@@ -1,0 +1,21 @@
+{
+  "id": "el-charco-de-lluvia",
+  "number": 3,
+  "name": "El charco de lluvia",
+  "level": 1,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Anoche llovió y el sendero quedó convertido en un lodazal. Las arañas esperan en la orilla seca a que te hundas en el barro.",
+  "map": [
+    ".a...a.",
+    "..ddd..",
+    ".ddRdd.",
+    "..ddd..",
+    "...h...",
+    ".R...R.",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "h": "hormiga-soldado"
+  }
+}

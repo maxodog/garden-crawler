@@ -1,0 +1,21 @@
+{
+  "id": "la-entrada-del-hormiguero",
+  "number": 7,
+  "name": "La entrada del hormiguero",
+  "level": 1,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Un montículo de tierra fina marca la entrada. La guardia se forma en fila y un escarabajo bloquea el túnel.",
+  "map": [
+    "RR.e.RR",
+    "R.h.h.R",
+    ".......",
+    "..ddd..",
+    ".......",
+    "R.....R",
+    "...H..."
+  ],
+  "enemies": {
+    "e": "escarabajo-acorazado",
+    "h": "hormiga-soldado"
+  }
+}

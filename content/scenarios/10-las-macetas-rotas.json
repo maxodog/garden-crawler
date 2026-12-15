@@ -1,0 +1,21 @@
+{
+  "id": "las-macetas-rotas",
+  "number": 10,
+  "name": "Las macetas rotas",
+  "level": 2,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Saliste a la luz entre trozos de greda. Una mantis, quieta como una ramita, ya calculó tu distancia.",
+  "map": [
+    "R..m..R",
+    ".R...R.",
+    ".......",
+    "..R.R..",
+    ".a...a.",
+    ".......",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "m": "mantis"
+  }
+}

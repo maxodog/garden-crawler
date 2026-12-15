@@ -1,0 +1,22 @@
+{
+  "id": "el-tejado-del-cobertizo",
+  "number": 18,
+  "name": "El tejado del cobertizo",
+  "level": 3,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Sobre las tejas calientes se ve el avispero colgando del alero. Sus centinelas ya te encontraron.",
+  "map": [
+    ".m...m.",
+    ".......",
+    "..R.R..",
+    ".h...h.",
+    ".......",
+    "..e....",
+    "...H..."
+  ],
+  "enemies": {
+    "e": "escarabajo-acorazado",
+    "h": "hormiga-soldado",
+    "m": "mantis"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "la-regadera-volcada",
+  "number": 4,
+  "name": "La regadera volcada",
+  "level": 1,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Una regadera de lata quedó de lado y las hormigas la usan como cuartel. Desde adentro te miran ojos brillantes.",
+  "map": [
+    "RRR.RRR",
+    ".h...h.",
+    "..R.R..",
+    ".a...a.",
+    ".......",
+    "..d.d..",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "h": "hormiga-soldado"
+  }
+}

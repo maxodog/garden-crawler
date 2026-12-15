@@ -1,0 +1,21 @@
+{
+  "id": "las-galerias",
+  "number": 8,
+  "name": "Las galerías",
+  "level": 2,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Adentro del hormiguero todo es túneles estrechos. Avanza con cuidado: las arañas también cazan aquí abajo.",
+  "map": [
+    "RR.h.RR",
+    "RR.R.RR",
+    "R.a.a.R",
+    "RR.R.RR",
+    "R..h..R",
+    "RR...RR",
+    "RR.H.RR"
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "h": "hormiga-soldado"
+  }
+}

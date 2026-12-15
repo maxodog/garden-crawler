@@ -1,0 +1,23 @@
+{
+  "id": "la-puerta-del-avispero",
+  "number": 19,
+  "name": "La puerta del avispero",
+  "level": 3,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Las paredes son de papel gris y el zumbido no deja pensar. Todas las guardias del jardín se juntaron aquí.",
+  "map": [
+    "RR.e.RR",
+    ".m...m.",
+    "..R.R..",
+    ".h...h.",
+    "R.....R",
+    ".a...a.",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "e": "escarabajo-acorazado",
+    "h": "hormiga-soldado",
+    "m": "mantis"
+  }
+}
