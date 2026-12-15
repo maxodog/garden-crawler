@@ -34,7 +34,9 @@ export type CardDef = { id: string; name: string; sides: { A: CardSide; B: CardS
 export type HeroDef = { id: string; name: string; hp: number[]; cards: CardDef[] };
 
 export type EnemyAction = { initiative: number; effects: Effect[] };
-export type EnemyDef = { id: string; name: string; hp: number; shield?: number; actions: EnemyAction[] };
+/** Valores de la versión élite: vida y escudo propios, y extras que se suman a cada Mover y Atacar. */
+export type EliteDef = { hp: number; shield?: number; attack?: number; move?: number };
+export type EnemyDef = { id: string; name: string; hp: number; shield?: number; elite?: EliteDef; actions: EnemyAction[] };
 
 export type Tile = 'floor' | 'obstacle' | 'difficult';
 
@@ -49,6 +51,8 @@ export type ScenarioDef = {
   map: string[];
   /** Letras del mapa que ponen un enemigo, por ejemplo { "a": "arana-saltadora" }. */
   enemies: Record<string, string>;
+  /** Letras de enemies que aparecen en versión élite. */
+  elites?: string[];
 };
 
 export type Content = {
@@ -73,6 +77,7 @@ export type Figure = {
   shield: number;
   roundShield: number;
   conditions: ActiveCondition[];
+  elite?: boolean;
 };
 
 export type Modifier = '0' | '+1' | '-1' | '+2' | '-2' | 'x2' | 'null';

@@ -29,6 +29,14 @@ Cada escenario trae `map`, una lista de filas de hexágonos (las filas impares v
 `.` suelo, `R` obstáculo, `d` terreno difícil, `H` inicio del héroe, espacio = sin casilla.
 Las letras de `enemies` ponen enemigos, por ejemplo `{ "a": "arana-saltadora" }`.
 
+Si `elites` lista una letra (por ejemplo `["b"]`), esos enemigos salen en versión élite (`elite` en el JSON del enemigo).
+
+### Planilla de enemigos (Excel)
+
+- `npm run plantilla -- plantilla.xlsx` crea la planilla vacía: hojas Enemigos, Acciones, Escenarios y un mapa numerado por escenario.
+- `npm run importar -- plantilla.xlsx` pasa lo que tenga lleno a los JSON de `content/`. Si hay errores no cambia nada y los lista.
+- Si cambian rocas, terreno difícil o inicio de un mapa, hay que crear la planilla de nuevo (cambia la numeración).
+
 ### Publicación
 
 Cada push a `main` corre los tests y publica en GitHub Pages con `.github/workflows/pages.yml`.
