@@ -1,0 +1,23 @@
+{
+  "id": "el-invernadero",
+  "number": 16,
+  "name": "El invernadero",
+  "level": 3,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Hace calor bajo el vidrio y los insectos están más despiertos que nunca. Las macetas forman pasillos.",
+  "map": [
+    ".h.m.h.",
+    ".R.R.R.",
+    ".......",
+    "R.R.R.R",
+    ".e...a.",
+    ".......",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "e": "escarabajo-acorazado",
+    "h": "hormiga-soldado",
+    "m": "mantis"
+  }
+}

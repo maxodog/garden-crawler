@@ -1,0 +1,11 @@
+{
+  "id": "escarabajo-acorazado",
+  "name": "Escarabajo",
+  "hp": 5,
+  "shield": 1,
+  "actions": [
+    { "initiative": 60, "effects": [{ "type": "move", "value": 1 }, { "type": "attack", "value": 2, "conditions": ["disarm"] }] },
+    { "initiative": 70, "effects": [{ "type": "move", "value": 1 }, { "type": "attack", "value": 3 }] },
+    { "initiative": 85, "effects": [{ "type": "move", "value": 2 }, { "type": "attack", "value": 2, "push": 1 }] }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "el-sendero-de-grava",
+  "number": 2,
+  "name": "El sendero de grava",
+  "level": 1,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Dos hormigas soldado vigilan el sendero entre las piedras. Más allá se oye el zumbido de algo grande: hay que seguir.",
+  "map": [
+    " ..h.. ",
+    ".R...R.",
+    "...R...",
+    ".h.....",
+    "..R..R.",
+    ".......",
+    "...H..."
+  ],
+  "enemies": {
+    "h": "hormiga-soldado"
+  }
+}

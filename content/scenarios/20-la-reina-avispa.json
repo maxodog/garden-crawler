@@ -1,0 +1,21 @@
+{
+  "id": "la-reina-avispa",
+  "number": 20,
+  "name": "La reina avispa",
+  "level": 3,
+  "goal": "Derrota a la reina avispa y a su guardia.",
+  "intro": "En el centro del avispero espera la reina, la que lanzó el hechizo que te dejó del tamaño de una bellota. Si cae, el hechizo se rompe.",
+  "map": [
+    " ..q.. ",
+    ".R...R.",
+    "..h.h..",
+    ".......",
+    ".R.d.R.",
+    ".......",
+    "...H..."
+  ],
+  "enemies": {
+    "h": "hormiga-soldado",
+    "q": "reina-avispa"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "el-monton-de-compost",
+  "number": 13,
+  "name": "El montón de compost",
+  "level": 2,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Todo huele a cáscara podrida y el suelo cede bajo tus patas. Algo se mueve debajo.",
+  "map": [
+    ".dmd.d.",
+    "d.ddd.d",
+    ".d.e.d.",
+    "d.ddd.d",
+    ".a.d.a.",
+    ".......",
+    "...H..."
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "e": "escarabajo-acorazado",
+    "m": "mantis"
+  }
+}

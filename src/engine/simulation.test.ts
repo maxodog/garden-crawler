@@ -22,15 +22,16 @@ import { distance, parseKey } from './hex';
 import { livingEnemies } from './movement';
 import type { GameState } from './types';
 
-/** Jugador automático simple: ataca si tiene a quién y si no se acerca a la araña más cercana. */
+/** Jugador automático simple: ataca si tiene a quién y si no se acerca al enemigo más cercano. */
 function botTurn(s: GameState): GameState {
+  const disarmed = s.hero.conditions.some((c) => c.c === 'disarm');
   const options = playableHalves(s).flatMap((p) => [
     { ...p, basic: false, half_: halfFor(s, p.cardId, p.half, false) },
     { ...p, basic: true, half_: halfFor(s, p.cardId, p.half, true) },
   ]);
   for (const o of options) {
     const atk = o.half_.effects.find((e) => e.type === 'attack');
-    if (atk?.type !== 'attack') continue;
+    if (atk?.type !== 'attack' || disarmed) continue;
     const t = targetsInRange(s, atk.range ?? 1).slice(0, atk.targets ?? 1);
     if (t.length) return heroPlayHalf(s, { cardId: o.cardId, half: o.half, basic: o.basic, targets: t.map((x) => x.id) });
   }
@@ -46,8 +47,8 @@ function botTurn(s: GameState): GameState {
   return heroPlayHalf(s, { cardId: o.cardId, half: o.half });
 }
 
-function play(seed: number): GameState {
-  let s = createGame(content, 'raices-del-roble', 'oso-guerrero', seed);
+function play(seed: number, scenarioId = 'raices-del-roble'): GameState {
+  let s = createGame(content, scenarioId, 'oso-guerrero', seed);
   for (let guard = 0; guard < 500; guard++) {
     s = runUntilInput(s);
     if (s.phase === 'won' || s.phase === 'lost') return s;
@@ -70,4 +71,13 @@ describe('simulación', () => {
     expect(results.every((r) => r === 'won' || r === 'lost')).toBe(true);
     expect(results).toContain('won');
   });
+});
+
+describe('simulación de los 20 escenarios', () => {
+  for (const sc of Object.values(content.scenarios).sort((a, b) => a.number - b.number)) {
+    it(`${sc.number}. ${sc.name}: 20 partidas automáticas terminan sin errores`, () => {
+      const results = Array.from({ length: 20 }, (_, i) => play(i + 1, sc.id).phase);
+      expect(results.every((r) => r === 'won' || r === 'lost')).toBe(true);
+    });
+  }
 });

@@ -1,0 +1,10 @@
+{
+  "id": "hormiga-soldado",
+  "name": "Hormiga",
+  "hp": 4,
+  "actions": [
+    { "initiative": 20, "effects": [{ "type": "move", "value": 1 }, { "type": "attack", "value": 3 }] },
+    { "initiative": 45, "effects": [{ "type": "move", "value": 2 }, { "type": "attack", "value": 2 }] },
+    { "initiative": 65, "effects": [{ "type": "move", "value": 3 }, { "type": "attack", "value": 1, "conditions": ["immobilize"] }] }
+  ]
+}

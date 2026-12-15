@@ -1,0 +1,22 @@
+{
+  "id": "el-tallo-del-girasol",
+  "number": 17,
+  "name": "El tallo del girasol",
+  "level": 3,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Trepas por el tallo del girasol para ver el avispero. A media altura, la guardia te corta el paso.",
+  "map": [
+    "  .m.  ",
+    " R.e.R ",
+    "  ...  ",
+    " .h.h. ",
+    "  ...  ",
+    " R...R ",
+    "  .H.  "
+  ],
+  "enemies": {
+    "e": "escarabajo-acorazado",
+    "h": "hormiga-soldado",
+    "m": "mantis"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "bajo-las-tablas-del-cobertizo",
+  "number": 5,
+  "name": "Bajo las tablas del cobertizo",
+  "level": 1,
+  "goal": "Derrota a todos los insectos.",
+  "intro": "Te arrastras bajo el piso del cobertizo. Algo con caparazón brillante se mueve despacio en la penumbra.",
+  "map": [
+    "  .e.  ",
+    " ..... ",
+    ".R.a.R.",
+    ".......",
+    "R.R.R.R",
+    ".......",
+    " ..H.. "
+  ],
+  "enemies": {
+    "a": "arana-saltadora",
+    "e": "escarabajo-acorazado"
+  }
+}
