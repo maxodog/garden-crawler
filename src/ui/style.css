@@ -1,0 +1,131 @@
+:root {
+  --bg: #1f2a1c;
+  --panel: #2b3826;
+  --ink: #f3efe2;
+  --muted: #b9c2a8;
+  --leaf: #7fb069;
+  --accent: #f2b134;
+  --danger: #e4572e;
+  --card: #f6ecd2;
+  --card-ink: #2a2418;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overscroll-behavior: none; }
+body { background: var(--bg); }
+
+#app {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: #3d4d36;
+  border: 1px solid #56684d;
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+button.primary { background: var(--accent); color: #2a1d00; border-color: #c98f1c; font-weight: 700; }
+button:disabled { opacity: 0.4; cursor: default; }
+
+.bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; background: var(--panel); font-size: 15px;
+}
+.bar .icon { min-height: 36px; padding: 4px 10px; }
+.bar .stat { font-weight: 700; }
+.bar .els { flex: 1; display: flex; gap: 4px; font-size: 18px; }
+.bar .el.waning { opacity: 0.45; }
+.bar .piles { color: var(--muted); font-size: 13px; }
+
+.board { padding: 4px 6px 0; }
+.map { width: 100%; height: auto; max-height: 40dvh; display: block; touch-action: manipulation; }
+.tile { stroke: #1f2a1c; stroke-width: 2; }
+.tile.floor { fill: #5d8a4a; }
+.tile.difficult { fill: #7a6a32; }
+.tile.obstacle { fill: #4a3527; }
+.tile.move { fill: #c7d96b; cursor: pointer; }
+.deco { font-size: 22px; text-anchor: middle; pointer-events: none; }
+.fig .token { fill: #f6ecd2; stroke: #2a2418; stroke-width: 2; }
+.fig.enemy .token { fill: #d9cbe8; }
+.fig.active .token { stroke: var(--accent); stroke-width: 4; }
+.fig.target .token { stroke: var(--danger); stroke-width: 4; cursor: pointer; }
+.fig.selected .token { fill: #f7a58c; }
+.fig .emoji { font-size: 22px; text-anchor: middle; pointer-events: none; }
+.fig .num { font-size: 13px; font-weight: 800; fill: #fff; stroke: #000; stroke-width: 3; paint-order: stroke; }
+.fig .hpbg { fill: #2a2418; }
+.fig .hp { fill: #e4572e; }
+.fig.hero .hp { fill: #6cc24a; }
+.fig .conds { font-size: 12px; pointer-events: none; }
+.fig .shield { font-size: 11px; font-weight: 700; fill: #fff; pointer-events: none; }
+
+.strip { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; align-items: center; }
+.strip .goal { color: var(--muted); font-size: 14px; }
+.chip { background: #3d4d36; border-radius: 999px; padding: 3px 9px; font-size: 13px; font-weight: 700; }
+.chip.hero { background: #4f6a3c; }
+.chip.now { background: var(--accent); color: #2a1d00; }
+.chip.done { opacity: 0.4; }
+.enemy-act { padding: 0 10px 4px; font-size: 13px; color: var(--muted); }
+
+.log { margin: 0 10px; padding: 6px 8px; font-size: 12px; color: var(--muted); background: #18211600; border-left: 3px solid #56684d; }
+.error { margin: 6px 10px; color: var(--danger); font-size: 14px; }
+
+.panel { margin-top: auto; padding: 10px; background: var(--panel); border-radius: 16px 16px 0 0; }
+.hint { margin: 0 0 8px; font-size: 15px; }
+.hint.waiting { color: var(--muted); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+.actions.col { flex-direction: column; align-items: stretch; }
+
+.hand { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card {
+  background: var(--card); color: var(--card-ink);
+  border-radius: 12px; padding: 8px; border: 3px solid transparent;
+  font-size: 13px; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+}
+.card.side-B { background: #e3d7f0; }
+.card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px #2a1d00 inset; }
+.card.dim { opacity: 0.45; }
+.card-head { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.card-head .name { flex: 1; }
+.card-head .side { font-size: 11px; background: #2a2418; color: var(--card); border-radius: 6px; padding: 1px 5px; }
+.card-head .init { background: #2a2418; color: var(--card); border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; font-size: 13px; }
+.card-head .init.is-ini { background: var(--accent); color: #2a1d00; }
+.half { background: #ffffff80; border-radius: 8px; padding: 5px 6px; min-height: 30px; }
+.half.top { border-bottom: 2px dashed #2a241840; }
+.half-btn { width: 100%; text-align: left; background: #2a2418; color: var(--card); padding: 8px; font-size: 13px; }
+.basic-btn { width: 100%; margin-top: 4px; padding: 4px; min-height: 30px; font-size: 12px; background: #ffffff; color: var(--card-ink); border-color: #2a241840; }
+.ini-choice { margin-top: 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.ini-choice button { padding: 6px 10px; min-height: 36px; }
+.ini-choice button.on { background: var(--accent); color: #2a1d00; }
+
+.modal { position: fixed; inset: 0; background: #000a; display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+.sheet { background: var(--panel); width: 100%; max-width: 520px; max-height: 85dvh; overflow: auto; border-radius: 16px 16px 0 0; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.sheet h3 { margin-top: 0; }
+.log-full div { font-size: 13px; padding: 3px 0; border-bottom: 1px solid #ffffff14; }
+.rules p { font-size: 14px; line-height: 1.4; }
+
+.panel.end { text-align: center; }
+.panel.end.won h2 { color: var(--accent); }
+.panel.end.lost h2 { color: var(--danger); }
+
+.title { padding: 24px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.title .logo { font-size: 48px; text-align: center; }
+.title h1 { margin: 0; text-align: center; color: var(--accent); }
+.title .sub { color: var(--muted); text-align: center; margin: 0; }
+.scenario-card { background: var(--panel); border-radius: 14px; padding: 12px 14px; }
+.scenario-card p { margin: 6px 0 0; font-size: 14px; }
+
+/* En pantallas bajas los botones quedan siempre a mano. */
+.panel > .actions { position: sticky; bottom: 0; background: var(--panel); padding: 8px 0 calc(4px + env(safe-area-inset-bottom)); margin-bottom: -4px; }

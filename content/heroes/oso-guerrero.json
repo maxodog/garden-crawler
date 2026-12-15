@@ -1,0 +1,75 @@
+{
+  "id": "oso-guerrero",
+  "name": "Oso guerrero",
+  "hp": [8, 9, 10],
+  "cards": [
+    {
+      "id": "zarpazo",
+      "name": "Zarpazo",
+      "sides": {
+        "A": {
+          "initiative": 25,
+          "top": { "effects": [{ "type": "attack", "value": 3 }] },
+          "bottom": { "effects": [{ "type": "move", "value": 3 }] }
+        },
+        "B": {
+          "initiative": 40,
+          "top": { "effects": [{ "type": "attack", "value": 2, "push": 1 }] },
+          "bottom": { "effects": [{ "type": "move", "value": 2 }, { "type": "shield", "value": 1 }] }
+        }
+      }
+    },
+    {
+      "id": "antorcha",
+      "name": "Antorcha",
+      "sides": {
+        "A": {
+          "initiative": 15,
+          "top": { "effects": [{ "type": "attack", "value": 2, "range": 3 }, { "type": "element", "element": "fire" }] },
+          "bottom": { "effects": [{ "type": "move", "value": 2, "jump": true }] }
+        },
+        "B": {
+          "initiative": 60,
+          "top": {
+            "effects": [
+              { "type": "attack", "value": 2, "range": 2, "consume": { "element": "fire", "bonus": 1, "conditions": ["wound"] } }
+            ]
+          },
+          "bottom": { "effects": [{ "type": "move", "value": 4 }] }
+        }
+      }
+    },
+    {
+      "id": "piel-gruesa",
+      "name": "Piel gruesa",
+      "sides": {
+        "A": {
+          "initiative": 70,
+          "top": { "effects": [{ "type": "shield", "value": 2 }] },
+          "bottom": { "effects": [{ "type": "heal", "value": 3 }] }
+        },
+        "B": {
+          "initiative": 80,
+          "top": { "effects": [{ "type": "attack", "value": 1, "targets": 2 }] },
+          "bottom": { "effects": [{ "type": "recover", "value": 1 }], "lost": true }
+        }
+      }
+    },
+    {
+      "id": "furia",
+      "name": "Furia",
+      "sides": {
+        "A": {
+          "initiative": 10,
+          "top": { "effects": [{ "type": "attack", "value": 4 }], "lost": true },
+          "bottom": { "effects": [{ "type": "move", "value": 2 }, { "type": "condition", "condition": "strengthen" }] }
+        },
+        "B": {
+          "initiative": 35,
+          "top": { "effects": [{ "type": "attack", "value": 2, "conditions": ["immobilize"] }] },
+          "bottom": { "effects": [{ "type": "move", "value": 3 }, { "type": "element", "element": "earth" }] }
+        }
+      }
+    }
+  ]
+}
