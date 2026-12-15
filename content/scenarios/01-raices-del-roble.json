@@ -1,0 +1,20 @@
+{
+  "id": "raices-del-roble",
+  "number": 1,
+  "name": "Raíces del roble",
+  "level": 1,
+  "goal": "Derrota a las 3 arañas.",
+  "intro": "Despiertas entre las raíces del viejo roble, del tamaño de una bellota. Tres arañas saltadoras ya te vieron.",
+  "map": [
+    " ..a.. ",
+    "a..R...",
+    "..R..a.",
+    "...R...",
+    ".......",
+    "..R..R.",
+    ".......",
+    "...H...",
+    " ..... "
+  ],
+  "enemies": { "a": "arana-saltadora" }
+}

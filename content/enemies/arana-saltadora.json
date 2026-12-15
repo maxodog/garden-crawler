@@ -1,0 +1,10 @@
+{
+  "id": "arana-saltadora",
+  "name": "Araña",
+  "hp": 3,
+  "actions": [
+    { "initiative": 30, "effects": [{ "type": "move", "value": 2 }, { "type": "attack", "value": 2 }] },
+    { "initiative": 55, "effects": [{ "type": "move", "value": 1 }, { "type": "attack", "value": 1, "range": 3 }] },
+    { "initiative": 75, "effects": [{ "type": "move", "value": 3 }, { "type": "attack", "value": 1, "conditions": ["wound"] }] }
+  ]
+}
