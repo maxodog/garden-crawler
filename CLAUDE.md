@@ -35,9 +35,14 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
   `-corre` y `-ataque` (cuadros de 128, el doble de tamaño); `fx-corte` (arco del ataque del guerrero), `fx-golpe`, `fx-polvo`.
   Las genera `gen/fx.py` desde el Free pack. El tejón usa sprites propios de Max (16-dic, `smaller badger sprites.png`
   del Free pack): cuadros de 128 px, reposo 4, corre 6, ataque 6 (el corte viene dibujado); los recorta `gen/tejon.py`.
-  Una `Look` puede indicar `px` (tamaño de cuadro), `size` y `dur`.
-- Vida de enemigos (16-dic): número junto a la barra en el mapa y fila de fichas bajo el orden de turno (sprite, número,
-  ❤vida/máx, escudo, estados; tocar una ficha equivale a tocar al bicho). Mapa limitado a 36vh de alto. El motor deja sucesos en `s.fx` (mover, atacar, golpe, curar, morir) y la
+  Una `Look` puede indicar `px` (tamaño de cuadro), `size` y `dur`; `ownLook(nombre, atk2)` arma la de los sprites propios.
+- Sprites propios de Max para héroes futuros (16-dic): `heroe-ardilla` (squirrel rogue), `heroe-gato` (cat mage),
+  `heroe-zorro` (fox archer, versión «más pixel» elegida por Max). Los recorta `gen/heroes.py`; su ataque va en un cuadro
+  del doble (`atk2`). Aún no están asignados a ningún héroe (falta saber si la ardilla reemplaza a la comadreja).
+- Vida de enemigos (16-dic): fila de fichas bajo el orden de turno (sprite, número, ❤vida/máx, escudo, estados; tocar una
+  ficha equivale a tocar al bicho). Max pidió quitar las barras de vida del tablero. Mapa limitado a 36vh de alto.
+- Dado de modificadores: el motor deja un suceso `mod` (fila, columnas salidas, cuál se usó, valor y total) antes de cada
+  `attack`; la pantalla lo muestra con `playDice` (dado que rueda, casilla de la fila marcada y resultado). El motor deja sucesos en `s.fx` (mover, atacar, golpe, curar, morir) y la
   pantalla los reproduce en orden antes de mostrar hojas de daño o de fin (`playFx` en `ui.ts`).
 - Cartas en pantalla con forma de carta (cabecera con A/B y nivel, mitades arriba/abajo, iniciativa al centro, básicas ⚔️2/👣2,
   marcas ♾️ ⏳ ✖, elemento). En el turno se toca la mitad de la carta para jugarla.

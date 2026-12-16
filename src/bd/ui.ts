@@ -47,16 +47,19 @@ const heroLook = (name: string): Look => ({
   atk: { file: `heroe-${name}-ataque.png`, frames: 4 },
   atkScale: 2,
 });
-// Tejón con sprites propios de Max: cuadros de 128 px; idle 4, corre 6, ataque 6 (el corte viene en el dibujo).
-const tejonLook: Look = {
-  file: 'heroe-tejon.png',
+// Héroes con sprites propios de Max: cuadros de 128 px; reposo 4, corre 6, ataque 6.
+// Si el ataque trae flechas o rayos, va en un cuadro del doble (atk2) para que no se corten.
+const ownLook = (name: string, atk2 = false): Look => ({
+  file: `heroe-${name}.png`,
   frames: 4,
   px: 128,
-  run: { file: 'heroe-tejon-corre.png', frames: 6, px: 128 },
-  atk: { file: 'heroe-tejon-ataque.png', frames: 6, px: 128 },
+  run: { file: `heroe-${name}-corre.png`, frames: 6, px: 128 },
+  atk: { file: `heroe-${name}-ataque.png`, frames: 6, px: 128 },
+  atkScale: atk2 ? 2 : 1,
   size: 60,
   dur: 0.8,
-};
+});
+const tejonLook = ownLook('tejon');
 const HERO_SPRITE: Record<string, Look> = { tejon: tejonLook, comadreja: heroLook('comadreja') };
 const ROUTE: Record<string, string> = { tejon: '1 → 2 → 4 → 5', comadreja: '1 → 2 → 3 → 5' };
 
@@ -337,9 +340,6 @@ function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?
     out += `<g class="fig ${isHero ? 'hero' : 'enemy'} ${active ? 'active' : ''} ${tgt ? 'target' : ''} ${chosen ? 'sel' : ''}" data-fig="${f.id}">
       <circle cx="${c.x}" cy="${c.y}" r="${S - 4}" class="ring"/>
       ${sprite(sp.file, sp.frames, c.x, c.y - 2, figSize(s, f.id === 'hero' ? 'hero' : f.defId), isHero ? sp.dur ?? 1 : 0.7, sp.px)}`;
-    const w = 34, frac = Math.max(0, f.hp / f.maxHp), by = c.y + 19;
-    out += `<rect x="${c.x - w / 2}" y="${by}" width="${w}" height="6" rx="2" class="hpbg"/><rect x="${c.x - w / 2}" y="${by}" width="${w * frac}" height="6" rx="2" class="hp ${isHero ? 'h' : ''}"/>`;
-    if (!isHero) out += `<text x="${c.x + w / 2 + 2}" y="${by + 7}" class="hpn">${f.hp}</text>`;
     if (!isHero) out += `<text x="${c.x - 19}" y="${c.y - 13}" class="num">${f.n}</text>`;
     const sh = isHero ? heroShield(s) : enemyShield(s, f);
     if (sh) out += `<text x="${c.x + 12}" y="${c.y - 12}" class="sh">🛡${sh}</text>`;
@@ -1024,6 +1024,8 @@ async function playFx(s: State, list: Fx[]) {
       a?.classList.remove('acting');
       await wait(180 * FAST());
       b?.classList.remove('flash');
+    } else if (e.t === 'mod') {
+      await playDice(s, e);
     } else if (e.t === 'hit') {
       const p = at(e.id);
       const b = figEl(e.id);
@@ -1047,6 +1049,59 @@ async function playFx(s: State, list: Fx[]) {
       el.remove();
     }
   }
+}
+
+const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8] };
+const dieFace = (n: number) => Array.from({ length: 9 }, (_, i) => `<b class="${PIPS[n].includes(i) ? 'on' : ''}"></b>`).join('');
+
+/** Dado de modificadores: rueda, cae en una columna (1-3) y marca la casilla de la fila de la tabla. */
+async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
+  const wrap = root.querySelector('.mapwrap');
+  if (!wrap) return;
+  const who = e.id === 'hero' ? s.defs.hero.name : s.enemies.find((f) => f.id === e.id)?.name ?? '';
+  const box = document.createElement('div');
+  box.className = `dice ${e.id === 'hero' ? 'mine' : 'foe'}`;
+  const rowDots = Array.from({ length: e.rows }, (_, i) => `<i class="${i === e.row ? 'on' : ''}"></i>`).join('');
+  box.innerHTML = `<div class="d-who">${esc(who)} · ataque ${e.value}${e.two ? ` · <b>${e.two === 'adv' ? 'ventaja' : 'desventaja'}</b>` : ''}</div>
+    <div class="d-dice">${e.picks.map(() => `<div class="die">${dieFace(1)}</div>`).join('')}</div>
+    <div class="d-row"><span class="d-dots" title="Fila de la tabla">${rowDots}</span>${e.cells
+      .map((c, i) => `<span class="d-cell" data-col="${i}"><small>${i + 1}</small>${esc(modLabel(c))}</span>`)
+      .join('')}</div>
+    <div class="d-res"></div>`;
+  wrap.appendChild(box);
+  const dice = [...box.querySelectorAll<HTMLElement>('.die')];
+  const T = FAST();
+  // Rueda: caras al azar mientras gira y rebota.
+  dice.forEach((d, i) =>
+    d.animate(
+      [
+        { transform: 'translate(-40px,-18px) rotate(-200deg) scale(.6)', opacity: 0 },
+        { transform: 'translate(-12px,6px) rotate(-60deg) scale(1)', opacity: 1, offset: 0.45 },
+        { transform: 'translate(4px,-6px) rotate(25deg)', opacity: 1, offset: 0.75 },
+        { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      ],
+      { duration: (560 + i * 90) * T, easing: 'ease-out', fill: 'forwards' },
+    ),
+  );
+  const spin = setInterval(() => dice.forEach((d) => (d.innerHTML = dieFace(1 + Math.floor(Math.random() * 3)))), 70);
+  await wait(560 * T);
+  clearInterval(spin);
+  dice.forEach((d, i) => {
+    d.innerHTML = dieFace(e.picks[i] + 1);
+    if (dice.length > 1 && i !== e.used) d.classList.add('lost');
+  });
+  await wait(90 * T);
+  const col = e.picks[e.used];
+  for (const c of box.querySelectorAll<HTMLElement>('.d-cell')) {
+    const k = Number(c.dataset.col);
+    if (k === col) c.classList.add('hit');
+    else if (e.picks.includes(k)) c.classList.add('alt');
+  }
+  const res = box.querySelector<HTMLElement>('.d-res')!;
+  res.textContent = `${e.value} ${modLabel(e.cells[col])} → ${e.total}`;
+  res.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260 * T, fill: 'forwards' });
+  await wait(520 * T);
+  void box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 * T, fill: 'forwards' }).finished.then(() => box.remove());
 }
 
 /** Tira de carrera en bucle durante el desplazamiento. */

@@ -52,7 +52,9 @@ export type Fx =
   | { n: number; t: 'attack'; from: string; to: string; dmg: number; ranged: boolean }
   | { n: number; t: 'hit'; id: string; amount: number }
   | { n: number; t: 'die'; id: string; defId: string; pos: Hex }
-  | { n: number; t: 'heal'; id: string };
+  | { n: number; t: 'heal'; id: string }
+  /** Tirada del dado de modificadores: fila de la tabla, columnas salidas (0-2) y cuál se usó. */
+  | { n: number; t: 'mod'; id: string; row: number; rows: number; cells: ModCell[]; picks: number[]; used: number; value: number; total: number; two?: 'adv' | 'dis' };
 type FxIn = Fx extends infer F ? (F extends Fx ? Omit<F, 'n'> : never) : never;
 export type Phase = 'setup' | 'select' | 'turns' | 'endRound' | 'won' | 'lost';
 
@@ -748,17 +750,20 @@ const cellBonus = (c: ModCell, v: number) => (c.m === 'null' ? 0 : c.m === 'x2' 
 
 function drawMod(s: State, who: 'hero' | 'enemy', value: number, adv: boolean, dis: boolean) {
   const tb = s.mods[who];
-  const row = tb.table[tb.row];
-  const roll = () => row[randomInt(s, 3)];
+  const rowIndex = tb.row;
+  const row = tb.table[rowIndex];
   const two = adv !== dis;
-  const cells = two ? [roll(), roll()] : [roll()];
+  const picks = two ? [randomInt(s, 3), randomInt(s, 3)] : [randomInt(s, 3)];
+  const cells = picks.map((i) => row[i]);
   tb.row = (tb.row + 1) % tb.table.length;
-  let used = cells[0];
+  let usedAt = 0;
   if (two) {
     const [a, b] = cells.map((c) => cellBonus(c, value));
-    used = adv ? (a >= b ? cells[0] : cells[1]) : a <= b ? cells[0] : cells[1];
+    usedAt = adv ? (a >= b ? 0 : 1) : a <= b ? 0 : 1;
   }
-  return { cells, used, damage: cellBonus(used, value) };
+  const used = cells[usedAt];
+  const damage = cellBonus(used, value);
+  return { cells, used, damage, fx: { row: rowIndex, rows: tb.table.length, cells: row, picks, used: usedAt, value, total: damage, ...(two ? { two: adv ? ('adv' as const) : ('dis' as const) } : {}) } };
 }
 
 function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
@@ -798,6 +803,7 @@ function heroAttack(s: State, eff: AttackEff, target: Fig, extra: { bonus: numbe
   const dis = has(h, 'muddle') || (ranged && distance(h.pos, target.pos) === 1);
   const d = drawMod(s, 'hero', value, adv, dis);
   s.lastMod = { who: h.name, cells: d.cells, used: d.used };
+  fx(s, { t: 'mod', id: h.id, ...d.fx });
   const pierce = (eff.pierce ?? 0) + extra.pierce + (d.used.pierce ?? 0);
   const shield = Math.max(0, enemyShield(s, target) - pierce);
   const dmg = Math.max(0, d.damage - shield);
@@ -1102,6 +1108,7 @@ function enemyAttack(s: State, f: Fig, eff: AttackEff) {
   const ranged = (eff.range ?? 1) > 1;
   const d = drawMod(s, 'enemy', value, has(f, 'strengthen'), has(f, 'muddle') || (ranged && distance(f.pos, h.pos) === 1));
   s.lastMod = { who: f.name, cells: d.cells, used: d.used };
+  fx(s, { t: 'mod', id: f.id, ...d.fx });
   const shield = Math.max(0, heroShield(s) - (eff.pierce ?? 0) - extra.pierce - (d.used.pierce ?? 0));
   const dmg = Math.max(0, d.damage - shield);
   log(s, `${f.name} ataca: ${value} ${modLabel(d.used)}${shield ? `, escudo ${shield}` : ''} → ${dmg}.`);

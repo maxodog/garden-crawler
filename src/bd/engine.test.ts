@@ -69,6 +69,23 @@ describe('tabla de modificadores', () => {
     expect(s.mods.hero.row).toBe(0);
     expect(s.lastMod).toBeDefined();
   });
+
+  it('deja la tirada del dado para animarla antes del ataque', () => {
+    let s = createGame(bdContent, 1, 'tejon', [], 1);
+    s.mods.hero.row = 2;
+    s.enemies[0].pos = at(s, 2, 5);
+    s = chooseCards(s, ['zarpazo-con-escudo', 'aguijon-de-repuesto'], 'zarpazo-con-escudo');
+    s = runUntilInput(s);
+    s = heroPlayHalf(s, { cardId: 'zarpazo-con-escudo', half: 'top', choices: { 0: { targets: ['e1'] } } });
+    const i = s.fx!.findIndex((e) => e.t === 'mod' && e.id === 'hero');
+    const mod = s.fx![i];
+    expect(s.fx![i + 1]).toMatchObject({ t: 'attack', from: 'hero' });
+    if (mod.t !== 'mod') throw new Error('sin tirada');
+    expect(mod.row).toBe(2);
+    expect(mod.cells).toEqual(s.mods.hero.table[2]);
+    expect(mod.cells[mod.picks[mod.used]]).toEqual(s.lastMod!.used);
+    expect(mod.picks.every((p) => p >= 0 && p < 3)).toBe(true);
+  });
 });
 
 describe('cartas', () => {
