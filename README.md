@@ -41,5 +41,5 @@ Hace falta activarlo una vez en *Settings → Pages → Source: GitHub Actions*.
 ## Créditos de arte (Bugs Dungeon)
 
 - Spire Enemy Pack 1 – Foozle (CC0).
-- Tiny Swords (Free Pack) – Pixel Frog (guerrero y peón con cuchillo).
+- Tiny Swords (Free Pack) – Pixel Frog (guerrero y peón con cuchillo, partículas).
 - FREE Interior Small Fantasy Builder Pack – Nimbekit.

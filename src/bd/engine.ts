@@ -46,6 +46,14 @@ export type Active = { card: CardState; half: HalfName; duration: Duration; effe
 export type Tile = { kind: 'floor' | 'obstacle' | 'difficult' | 'hazard'; hazard?: BdHazard };
 export type Actor = { kind: 'hero'; initiative: number } | { kind: 'enemy'; figureId: string; initiative: number };
 export type Damage = { amount: number; conditions: BdCondition[]; source: string };
+/** Sucesos para animar en pantalla (no afectan las reglas). */
+export type Fx =
+  | { n: number; t: 'move'; id: string; path: string[]; jump?: boolean }
+  | { n: number; t: 'attack'; from: string; to: string; dmg: number; ranged: boolean }
+  | { n: number; t: 'hit'; id: string; amount: number }
+  | { n: number; t: 'die'; id: string; defId: string; pos: Hex }
+  | { n: number; t: 'heal'; id: string };
+type FxIn = Fx extends infer F ? (F extends Fx ? Omit<F, 'n'> : never) : never;
 export type Phase = 'setup' | 'select' | 'turns' | 'endRound' | 'won' | 'lost';
 
 export type BdContent = {
@@ -87,6 +95,8 @@ export type State = {
   endReason?: string;
   /** Último resultado de modificador, para mostrarlo en pantalla. */
   lastMod?: { who: string; cells: ModCell[]; used: ModCell };
+  fx?: Fx[];
+  fxSeq?: number;
 };
 
 // ---------- Utilidades ----------
@@ -98,6 +108,11 @@ function pure<A extends unknown[]>(fn: (s: State, ...a: A) => void) {
     fn(s, ...a);
     return s;
   };
+}
+function fx(s: State, e: FxIn) {
+  s.fxSeq = (s.fxSeq ?? 0) + 1;
+  (s.fx ??= []).push({ ...e, n: s.fxSeq } as Fx);
+  if (s.fx.length > 60) s.fx.splice(0, s.fx.length - 60);
 }
 function log(s: State, m: string) {
   s.log.push(m);
@@ -157,6 +172,7 @@ function heal(s: State, f: Fig, v: number) {
     return;
   }
   rm(f, 'wound');
+  fx(s, { t: 'heal', id: f.id });
   const b = f.hp;
   f.hp = Math.min(f.maxHp, f.hp + v);
   log(s, `${f.name} se cura ${f.hp - b}.`);
@@ -661,6 +677,7 @@ function enterHazard(s: State, f: Fig, k: string) {
   if (t?.kind !== 'hazard' || !t.hazard) return;
   if (f.kind === 'enemy' && s.defs.enemies[f.defId].flying) return;
   log(s, `${f.name} pisa una trampa.`);
+  fx(s, { t: 'hit', id: f.id, amount: t.hazard.damage });
   if (f.kind === 'hero') hurtHero(s, t.hazard.damage, t.hazard.conditions ?? [], 'trampa');
   else damageEnemy(s, f, t.hazard.damage, t.hazard.conditions ?? []);
 }
@@ -674,6 +691,7 @@ function enemyEnters(s: State, f: Fig, k: string) {
   const e = amb.effects.find((x) => x.type === 'ambush') as Extract<BdEffect, { type: 'ambush' }>;
   if (distance(parseKey(k), s.hero.pos) > e.range) return;
   log(s, `¡Emboscada! ${f.name} sufre ${e.damage}.`);
+  fx(s, { t: 'hit', id: f.id, amount: e.damage });
   useActive(s, amb);
   damageEnemy(s, f, e.damage, []);
 }
@@ -683,6 +701,7 @@ function damageEnemy(s: State, f: Fig, amount: number, conds: BdCondition[]) {
   if (f.hp <= 0) {
     f.hp = 0;
     f.conditions = [];
+    fx(s, { t: 'die', id: f.id, defId: f.defId, pos: { ...f.pos } });
     log(s, `${f.name} fue derrotado.`);
     checkObjective(s);
     return;
@@ -744,6 +763,7 @@ function drawMod(s: State, who: 'hero' | 'enemy', value: number, adv: boolean, d
 
 function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
   let moved = false;
+  const path = [key(target.pos)];
   for (let i = 0; i < n; i++) {
     const d = distance(from.pos, target.pos);
     const opts = neighbors(target.pos).filter((h) => {
@@ -760,6 +780,8 @@ function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
     });
     target.pos = opts[0];
     moved = true;
+    path.push(key(opts[0]));
+    if (path.length === 2) fx(s, { t: 'move', id: target.id, path });
     enemyEnters(s, target, key(opts[0]));
     if (target.hp <= 0) return;
   }
@@ -780,6 +802,7 @@ function heroAttack(s: State, eff: AttackEff, target: Fig, extra: { bonus: numbe
   const shield = Math.max(0, enemyShield(s, target) - pierce);
   const dmg = Math.max(0, d.damage - shield);
   log(s, `${h.name} ataca a ${target.name}: ${value} ${modLabel(d.used)}${shield ? `, escudo ${shield}` : ''} → ${dmg}.`);
+  fx(s, { t: 'attack', from: h.id, to: target.id, dmg, ranged: distance(h.pos, target.pos) > 1 });
   if (d.used.self) addConds(s, h, d.used.self);
   damageEnemy(s, target, dmg, [...(eff.conditions ?? []), ...extra.conds, ...heroAttackConds(s), ...(d.used.conditions ?? [])]);
   if (target.hp > 0) {
@@ -791,6 +814,7 @@ function heroAttack(s: State, eff: AttackEff, target: Fig, extra: { bonus: numbe
     for (const r of enemyRetaliate(s, target))
       if (distance(target.pos, h.pos) <= r.range) {
         log(s, `${target.name} devuelve ${r.value}.`);
+        fx(s, { t: 'attack', from: target.id, to: h.id, dmg: r.value, ranged: false });
         hurtHero(s, r.value, r.conditions, `represalia de ${target.name}`);
       }
 }
@@ -857,6 +881,7 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
           // Enemigos atravesados: el camino más corto que pase por más enemigos.
           s.heroTurn!.movedThrough = enemiesOnBestJump(s, h.pos, ch.moveTo, eff.value);
         }
+        fx(s, { t: 'move', id: 'hero', path: [key(h.pos), ...route], jump: !!eff.jump });
         h.pos = { ...ch.moveTo };
         if (eff.jump) enterHazard(s, h, k);
         else for (const step of route) enterHazard(s, h, step);
@@ -921,6 +946,7 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
         if (ch.moveTo && !sameHex(ch.moveTo, f.pos) && !has(f, 'immobilize')) {
           const route = figureRoutes(s, f, eff.move, !!s.defs.enemies[f.defId].flying, 'max').get(key(ch.moveTo));
           if (!route) throw new Error('No llega ahí');
+          fx(s, { t: 'move', id: f.id, path: [key(f.pos), ...route] });
           f.pos = { ...ch.moveTo };
           log(s, `${h.name} controla a ${f.name}.`);
           for (const k of route) {
@@ -1011,6 +1037,7 @@ function startEnemyTurn(s: State, f: Fig) {
   s.current = { figureId: f.id, effectIndex: 0, turnStart: s.turnCounter };
   if (has(f, 'wound')) {
     log(s, `${f.name} sufre 1 por herida.`);
+    fx(s, { t: 'hit', id: f.id, amount: 1 });
     damageEnemy(s, f, 1, []);
     if (f.hp <= 0) return endTurn(s, f);
   }
@@ -1078,12 +1105,14 @@ function enemyAttack(s: State, f: Fig, eff: AttackEff) {
   const shield = Math.max(0, heroShield(s) - (eff.pierce ?? 0) - extra.pierce - (d.used.pierce ?? 0));
   const dmg = Math.max(0, d.damage - shield);
   log(s, `${f.name} ataca: ${value} ${modLabel(d.used)}${shield ? `, escudo ${shield}` : ''} → ${dmg}.`);
+  fx(s, { t: 'attack', from: f.id, to: h.id, dmg, ranged: distance(f.pos, h.pos) > 1 });
   const conds = [...(eff.conditions ?? []), ...extra.conds, ...(def.attackConditions ?? []), ...(d.used.conditions ?? [])];
   hurtHero(s, dmg, conds, f.name, true);
   // Represalia del héroe (si sobrevive): se aplica ya, el daño al héroe queda pendiente de su decisión.
   for (const r of heroRetaliate(s))
     if (distance(f.pos, h.pos) <= r.range && h.hp > 0) {
       log(s, `${h.name} devuelve ${r.value} a ${f.name}.`);
+      fx(s, { t: 'attack', from: h.id, to: f.id, dmg: r.value, ranged: false });
       damageEnemy(s, f, r.value, r.conditions);
     }
 }
@@ -1122,6 +1151,7 @@ export function enemyMove(s: State, f: Fig, move: number, range: number) {
   }
   if (stop === key(f.pos)) return;
   const walked = steps.slice(0, steps.indexOf(stop) + 1);
+  fx(s, { t: 'move', id: f.id, path: [key(f.pos), ...walked], jump: mode === 'fly' });
   f.pos = parseKey(stop);
   log(s, `${f.name} se mueve.`);
   for (const k of walked) {

@@ -31,6 +31,12 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
 - `src/bd/engine.ts`: motor de Bugs Dungeon según el manual y el reglamento oficial (tests en `engine.test.ts`, incluye
   partidas al azar en los 5 escenarios). `src/bd/ui.ts` + `bd.css`: pantalla para celular; entrada `bugs-dungeon/index.html`.
 - `public/bd/`: arte recortado del Free pack (bichos, guerrero, pisos, obstáculos, trampas, papel y botones).
+  Animaciones (16-dic): bichos con tiras `-ataque` (fila 4 de Foozle, trae el zarpazo) y `-muere` (fila 7); héroes con
+  `-corre` y `-ataque` (cuadros de 128, el doble de tamaño); `fx-corte` (arco del ataque del guerrero), `fx-golpe`, `fx-polvo`.
+  Las genera `gen/fx.py` desde el Free pack. El motor deja sucesos en `s.fx` (mover, atacar, golpe, curar, morir) y la
+  pantalla los reproduce en orden antes de mostrar hojas de daño o de fin (`playFx` en `ui.ts`).
+- Cartas en pantalla con forma de carta (cabecera con A/B y nivel, mitades arriba/abajo, iniciativa al centro, básicas ⚔️2/👣2,
+  marcas ♾️ ⏳ ✖, elemento). En el turno se toca la mitad de la carta para jugarla.
   - `escenarios/NN-*.json`, `enemigos/*.json`, `objetos/*.json`, `heroes/*.json`, `modificadores.json`.
   - Tipos del formato: `src/bd/types.ts`. Lectura de mapas: `src/bd/maps.ts`.
 

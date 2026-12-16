@@ -1,7 +1,7 @@
 import { key, parseKey, sameHex } from '../engine/hex';
 import type { Hex } from '../engine/types';
 import { bdContent } from './content';
-import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect, describeHalf } from './describe';
+import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from './describe';
 import {
   areaOptions,
   available,
@@ -34,24 +34,37 @@ import {
   type HalfName,
   type State,
 } from './engine';
-import type { BdEffect } from './types';
+import type { BdEffect, BdHalf, BdHero } from './types';
+import type { Fx } from './engine';
 
 const ASSET = (f: string) => new URL(`../bd/${f}`, location.href).href;
 const SAVE = 'bd.partida.v1';
 const PROG = 'bd.progreso.v1';
-const HERO_SPRITE: Record<string, { file: string; frames: number }> = {
-  tejon: { file: 'heroe-tejon.png', frames: 8 },
-  comadreja: { file: 'heroe-comadreja.png', frames: 8 },
-};
+const heroLook = (name: string): Look => ({
+  file: `heroe-${name}.png`,
+  frames: 8,
+  run: { file: `heroe-${name}-corre.png`, frames: 6 },
+  atk: { file: `heroe-${name}-ataque.png`, frames: 4 },
+  atkScale: 2,
+});
+const HERO_SPRITE: Record<string, Look> = { tejon: heroLook('tejon'), comadreja: heroLook('comadreja') };
 const ROUTE: Record<string, string> = { tejon: '1 → 2 → 4 → 5', comadreja: '1 → 2 → 3 → 5' };
 
-const SPRITE: Record<string, { file: string; frames: number }> = {
-  'hormiga-guardiana': { file: 'bicho-langosta.png', frames: 12 },
-  'avispa-tiradora': { file: 'bicho-avispa.png', frames: 12 },
-  'raton-de-pared': { file: 'bicho-cucaracha.png', frames: 8 },
-  'escarabajo-tenaza': { file: 'bicho-escarabajo.png', frames: 8 },
-  'polilla-hechicera': { file: 'bicho-polilla.png', frames: 2 },
-  'rey-dedal': { file: 'bicho-rey.png', frames: 2 },
+type Strip = { file: string; frames: number };
+type Look = Strip & { atk: Strip; die?: Strip; run?: Strip; atkScale?: number };
+const bug = (name: string, idle: number, atk: number, die: number): Look => ({
+  file: `bicho-${name}.png`,
+  frames: idle,
+  atk: { file: `bicho-${name}-ataque.png`, frames: atk },
+  die: { file: `bicho-${name}-muere.png`, frames: die },
+});
+const SPRITE: Record<string, Look> = {
+  'hormiga-guardiana': bug('langosta', 12, 8, 14),
+  'avispa-tiradora': bug('avispa', 12, 8, 12),
+  'raton-de-pared': bug('cucaracha', 8, 8, 13),
+  'escarabajo-tenaza': bug('escarabajo', 8, 8, 13),
+  'polilla-hechicera': bug('polilla', 2, 4, 12),
+  'rey-dedal': bug('rey', 2, 4, 12),
 };
 const OBSTACLES: Record<number, string[]> = {
   1: ['barril.png', 'canasto.png', 'urna.png'],
@@ -111,6 +124,8 @@ const ui = {
   showLog: false,
   info: null as string | null,
   busy: false,
+  fxSeen: 0,
+  animating: false,
 };
 
 let root: HTMLElement;
@@ -121,6 +136,7 @@ export function startBd(el: HTMLElement) {
     const saved = localStorage.getItem(SAVE);
     if (saved) {
       ui.s = JSON.parse(saved) as State;
+      ui.fxSeen = ui.s.fxSeq ?? 0;
       ui.flow = { kind: 'game' };
     }
   } catch {
@@ -146,6 +162,9 @@ function act(fn: () => State) {
     toast((e as Error).message);
     return;
   }
+  const prev = ui.fxSeen;
+  ui.fxSeen = ui.s.fxSeq ?? 0;
+  const news = (ui.s.fx ?? []).filter((e) => e.n > prev);
   if (ui.s.phase === 'won') {
     const p = loadProgress();
     const hid = ui.s.defs.hero.id;
@@ -155,13 +174,23 @@ function act(fn: () => State) {
     saveProgress(p);
   }
   save();
+  if (!news.length || ui.flow.kind !== 'game') {
+    render();
+    autoStep();
+    return;
+  }
+  ui.animating = true;
   render();
-  autoStep();
+  playFx(ui.s, news).finally(() => {
+    ui.animating = false;
+    render();
+    autoStep();
+  });
 }
 
 function autoStep() {
   const s = ui.s;
-  if (!s || ui.busy || !canStep(s)) return;
+  if (!s || ui.busy || ui.animating || !canStep(s)) return;
   ui.busy = true;
   setTimeout(() => {
     ui.busy = false;
@@ -223,8 +252,8 @@ function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
     .map((c) => {
       const base = hero.cards.find((x) => x.id === c.replaces)!;
       const on = f.upgrades.includes(c.id);
-      return `<button class="up ${on ? 'on' : ''}" data-up="${c.id}"><span>${esc(base.sides.A.name)}</span> → <b>${esc(c.sides.A.name)}</b>
-        <small>A: ${esc(describeHalf(c.sides.A.top))} / ${esc(describeHalf(c.sides.A.bottom))}</small></button>`;
+      return `<div class="upc"><div class="hint">en lugar de <b>${esc(base.sides.A.name)}</b></div>
+        <div class="hand">${cardHtml(hero, c.id, 'A', on ? 'sel' : '', `data-up="${c.id}"`)}${cardHtml(hero, c.id, 'B', on ? 'sel' : '', `data-up="${c.id}"`)}</div></div>`;
     })
     .join('');
   return `<div class="menu"><div class="ribbon">${sc.number}. ${esc(sc.name)}</div>
@@ -253,10 +282,13 @@ const hash = (k: string) => [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >
 
 function sprite(file: string, frames: number, x: number, y: number, size: number, dur = 1) {
   const vals = Array.from({ length: frames }, (_, i) => -i * 64).join(';');
-  return `<svg x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 64 64">
+  return `<svg class="idle" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 64 64">
     <image href="${ASSET(file)}" width="${64 * frames}" height="64" style="image-rendering:pixelated">
     <animate attributeName="x" values="${vals}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></image></svg>`;
 }
+
+const lookOf = (s: State, defId: string): Look => (defId === 'hero' ? HERO_SPRITE[s.defs.hero.id] ?? HERO_SPRITE.tejon : SPRITE[defId]);
+const figSize = (s: State, defId: string) => (defId === 'hero' ? 52 : s.defs.enemies[defId]?.boss ? 54 : 44);
 
 function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?: string[] }) {
   const keys = Object.keys(s.tiles);
@@ -288,13 +320,13 @@ function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?
   for (const f of figs) {
     const c = center(s, f.pos);
     const isHero = f.kind === 'hero';
-    const sp = isHero ? HERO_SPRITE[s.defs.hero.id] ?? HERO_SPRITE.tejon : SPRITE[f.defId];
+    const sp = lookOf(s, f.id === 'hero' ? 'hero' : f.defId);
     const active = s.current?.figureId === f.id;
     const tgt = hl.targets.has(f.id);
     const chosen = ui.pick?.choices[ui.pick.index]?.targets?.includes(f.id);
     out += `<g class="fig ${isHero ? 'hero' : 'enemy'} ${active ? 'active' : ''} ${tgt ? 'target' : ''} ${chosen ? 'sel' : ''}" data-fig="${f.id}">
       <circle cx="${c.x}" cy="${c.y}" r="${S - 4}" class="ring"/>
-      ${sprite(sp.file, sp.frames, c.x, c.y - 2, isHero ? 52 : s.defs.enemies[f.defId]?.boss ? 54 : 44, isHero ? 1 : 0.7)}`;
+      ${sprite(sp.file, sp.frames, c.x, c.y - 2, figSize(s, f.id === 'hero' ? 'hero' : f.defId), isHero ? 1 : 0.7)}`;
     const w = 36, frac = Math.max(0, f.hp / f.maxHp);
     out += `<rect x="${c.x - w / 2}" y="${c.y + 17}" width="${w}" height="5" rx="2" class="hpbg"/><rect x="${c.x - w / 2}" y="${c.y + 17}" width="${w * frac}" height="5" rx="2" class="hp ${isHero ? 'h' : ''}"/>`;
     if (!isHero) out += `<text x="${c.x - 19}" y="${c.y - 13}" class="num">${f.n}</text>`;
@@ -363,13 +395,13 @@ function gameHtml(s: State): string {
     : '';
   const lastLog = s.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('');
   const mod = s.lastMod ? `<div class="mod">${esc(s.lastMod.who)}: ${s.lastMod.cells.map((c) => esc(modLabel(c))).join(' / ')}</div>` : '';
-  return `<div class="game">${top}${order}<div class="mapwrap">${mapHtml(s, hl)}</div>
+  return `<div class="game ${ui.animating ? 'anim' : ''}">${top}${order}<div class="mapwrap">${mapHtml(s, hl)}</div>
     <div class="log" data-log>${mod}${lastLog}</div>
     <div class="panel bottom">${bottomHtml(s)}</div>
     ${ui.showLog ? `<div class="sheet" data-close><div class="panel scroll">${s.log.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>` : ''}
     ${ui.info ? infoHtml(s, ui.info) : ''}
-    ${s.damage.length ? damageHtml(s) : ''}
-    ${s.phase === 'won' || s.phase === 'lost' ? endHtml(s) : ''}</div>`;
+    ${s.damage.length && !ui.animating ? damageHtml(s) : ''}
+    ${(s.phase === 'won' || s.phase === 'lost') && !ui.animating ? endHtml(s) : ''}</div>`;
 }
 
 const figName = (s: State, id: string) => {
@@ -398,11 +430,42 @@ function infoHtml(s: State, id: string) {
     <div class="hint">${perm}</div><div class="cols">${cols}</div><p class="hint">Toca para cerrar.</p></div></div>`;
 }
 
-function cardHtml(s: State, id: string, side: 'A' | 'B', extra = '', attrs = '') {
-  const c = cardDef(s, id).sides[side];
-  return `<div class="card ${extra}" ${attrs}><div class="ch"><span class="ini">${c.initiative}</span><b>${esc(c.name)}</b>
-    <span class="side">${side}${c.element ? ' ' + ELEMENT_ICON[c.element] : ''}</span></div>
-    <div class="half">▲ ${esc(describeHalf(c.top))}</div><div class="half">▼ ${esc(describeHalf(c.bottom))}</div></div>`;
+/** Una línea por habilidad: lo principal grande y el resto chico. */
+function effLines(h: BdHalf) {
+  return h.effects
+    .map((e) => {
+      const txt = describeEffect(e).replace(/ ?(♾️|⏳ronda)/g, '');
+      const [main, ...rest] = txt.split(' · ');
+      return `<div class="c-eff"><span>${esc(main)}</span>${rest.length ? `<small>${esc(rest.join(' · '))}</small>` : ''}</div>`;
+    })
+    .join('');
+}
+
+function halfHtml(h: BdHalf, pos: 'top' | 'bottom', attrs: string, extra: string) {
+  const mark = h.lost ? '<i class="mk lost" title="Se pierde">✖</i>' : h.active === 'persistent' ? '<i class="mk per" title="Persistente">♾️</i>' : h.active === 'round' ? '<i class="mk rnd" title="Esta ronda">⏳</i>' : '';
+  return `<div class="c-half ${pos === 'top' ? 'c-top' : 'c-bot'} ${extra}" ${attrs}>${mark}${effLines(h)}</div>`;
+}
+
+type CardPlay = { top?: string; bottom?: string; basicTop?: string; basicBottom?: string };
+
+function cardHtml(hero: BdHero, id: string, side: 'A' | 'B', extra = '', attrs = '', play?: CardPlay) {
+  const def = hero.cards.find((x) => x.id === id)!;
+  const c = def.sides[side];
+  const hid = hero.id;
+  const look = HERO_SPRITE[hid] ?? HERO_SPRITE.tejon;
+  const off = play ? 'off' : '';
+  const tag = (k: 'top' | 'bottom') => {
+    const a = k === 'top' ? play?.basicTop : play?.basicBottom;
+    const txt = k === 'top' ? '⚔️2' : '👣2';
+    return a ? `<button class="c-basic ${k === "top" ? "bt" : "bb"}" ${a}>${txt}</button>` : `<span class="c-basic ${k === "top" ? "bt" : "bb"} ${off}">${txt}</span>`;
+  };
+  return `<div class="card hero-${hid} side-${side} ${extra}" ${attrs}>
+    <div class="c-head"><span class="c-side">${side}</span><b>${esc(c.name)}</b><span class="c-lvl">${def.level}</span></div>
+    ${c.element ? `<span class="c-el" title="Elemento">${ELEMENT_ICON[c.element]}</span>` : ''}
+    ${halfHtml(c.top, 'top', play?.top ?? '', play && !play.top ? 'off' : '')}
+    <div class="c-mid">${tag('top')}<span class="c-ini">${c.initiative}</span>${tag('bottom')}</div>
+    ${halfHtml(c.bottom, 'bottom', play?.bottom ?? '', play && !play.bottom ? 'off' : '')}
+    <div class="c-foot"><span class="c-emb" style="background-image:url('${ASSET(look.file)}')"></span></div></div>`;
 }
 
 function bottomHtml(s: State): string {
@@ -412,7 +475,7 @@ function bottomHtml(s: State): string {
       .map((c) => {
         const sel = ui.selected.includes(c.id);
         const ini = ui.initiative === c.id;
-        return cardHtml(s, c.id, c.side, `${sel ? 'sel' : ''} ${ini ? 'ini' : ''}`, `data-card="${c.id}"`);
+        return cardHtml(s.defs.hero, c.id, c.side, `${sel ? 'sel' : ''} ${ini ? 'ini' : ''}`, `data-card="${c.id}"`);
       })
       .join('');
     const active = s.active.length
@@ -442,16 +505,23 @@ function bottomHtml(s: State): string {
   if (heroTurnInput(s)) {
     if (ui.pick) return pickHtml(s, ui.pick);
     const opts = playableHalves(s);
-    const btns = opts
-      .map((o) => {
-        const h = halfDef(s, o.cardId, o.half, false);
-        const c = s.inPlay.find((x) => x.id === o.cardId)!;
-        const name = cardDef(s, o.cardId).sides[c.side].name;
-        return `<button class="opt" data-half="${o.cardId}|${o.half}|0"><b>${o.half === 'top' ? '▲' : '▼'} ${esc(name)}</b><span>${esc(describeHalf(h))}</span></button>
-          <button class="opt basic" data-half="${o.cardId}|${o.half}|1">${o.half === 'top' ? '▲ ⚔️ Ataque 2' : '▼ 👣 Mover 2'} <small>(básica con ${esc(name)})</small></button>`;
+    const can = (id: string, h: HalfName) => opts.some((o) => o.cardId === id && o.half === h);
+    const cards = s.inPlay
+      .map((c) => {
+        const play: CardPlay = {};
+        if (can(c.id, 'top')) {
+          play.top = `data-half="${c.id}|top|0"`;
+          play.basicTop = `data-half="${c.id}|top|1"`;
+        }
+        if (can(c.id, 'bottom')) {
+          play.bottom = `data-half="${c.id}|bottom|0"`;
+          play.basicBottom = `data-half="${c.id}|bottom|1"`;
+        }
+        const used = s.heroTurn?.used.some((u) => u.cardId === c.id);
+        return cardHtml(s.defs.hero, c.id, c.side, used ? 'used' : '', '', play);
       })
       .join('');
-    return `<div class="hint">Tu turno: usa la parte de arriba de una carta y la de abajo de la otra.</div><div class="opts">${btns}</div>`;
+    return `<div class="hint">Tu turno: toca la mitad de arriba de una carta y la de abajo de la otra (⚔️2 / 👣2 = acción básica).</div><div class="hand play">${cards}</div>`;
   }
   return `<div class="hint">${s.current ? `Turno de ${esc(s.current.figureId === 'hero' ? s.hero.name : figure(s, s.current.figureId).name)}…` : 'Los enemigos actúan…'}</div>`;
 }
@@ -746,9 +816,215 @@ function bind() {
 
 function startGame(n: number, upgrades: string[]) {
   ui.s = createGame(bdContent, n, currentHero(), upgrades, Date.now() % 2147483647);
+  ui.fxSeen = ui.s.fxSeq ?? 0;
   ui.flow = { kind: 'game' };
   ui.pick = null;
   save();
   render();
   autoStep();
+}
+
+// ---------- Animaciones ----------
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const FAST = () => (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1);
+
+/** Tira de cuadros que se reproduce una vez sobre el mapa (o dentro de una figura). */
+function playStrip(parent: Element, st: Strip, x: number, y: number, size: number, fps: number, opts: { flip?: boolean; frame?: number; keep?: boolean; rot?: number; loops?: number } = {}) {
+  const fs = opts.frame ?? 64;
+  const g = document.createElementNS(SVGNS, 'g');
+  const tf: string[] = [];
+  if (opts.flip) tf.push(`translate(${2 * x} 0) scale(-1 1)`);
+  if (opts.rot) tf.push(`rotate(${opts.rot} ${x} ${y})`);
+  if (tf.length) g.setAttribute('transform', tf.join(' '));
+  g.setAttribute('class', 'noev');
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('x', String(x - size / 2));
+  svg.setAttribute('y', String(y - size / 2));
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('viewBox', `0 0 ${fs} ${fs}`);
+  const img = document.createElementNS(SVGNS, 'image');
+  img.setAttribute('href', ASSET(st.file));
+  img.setAttribute('width', String(fs * st.frames));
+  img.setAttribute('height', String(fs));
+  img.setAttribute('style', 'image-rendering:pixelated');
+  svg.appendChild(img);
+  g.appendChild(svg);
+  parent.appendChild(g);
+  return new Promise<Element>((res) => {
+    let i = 0;
+    const total = st.frames * (opts.loops ?? 1);
+    const tick = () => {
+      img.setAttribute('x', String(-(i % st.frames) * fs));
+      i += 1;
+      if (i < total) setTimeout(tick, (1000 / fps) * FAST());
+      else
+        setTimeout(() => {
+          if (!opts.keep) g.remove();
+          res(g);
+        }, (1000 / fps) * FAST());
+    };
+    tick();
+  });
+}
+
+function popup(svg: Element, x: number, y: number, text: string, cls: string) {
+  const el = document.createElementNS(SVGNS, 'text');
+  el.setAttribute('x', String(x));
+  el.setAttribute('y', String(y));
+  el.setAttribute('class', `pop ${cls} noev`);
+  el.textContent = text;
+  svg.appendChild(el);
+  el.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(0,-26px)', opacity: 1, offset: 0.6 }, { transform: 'translate(0,-34px)', opacity: 0 }], {
+    duration: 900 * FAST(),
+    easing: 'ease-out',
+  });
+  setTimeout(() => el.remove(), 950 * FAST());
+}
+
+async function playFx(s: State, list: Fx[]) {
+  const svg = root.querySelector('svg.map');
+  if (!svg) return;
+  const figEl = (id: string) => svg.querySelector<SVGGElement>(`[data-fig="${id}"]`);
+  const pos = new Map<string, Hex>();
+  for (const f of [s.hero, ...s.enemies]) pos.set(f.id, f.pos);
+  // Los que mueren en esta tanda vuelven como fantasma hasta su animación de muerte.
+  for (const e of list)
+    if (e.t === 'die' && !figEl(e.id)) {
+      const c = center(s, e.pos);
+      const g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('class', 'fig enemy ghost');
+      g.setAttribute('data-fig', e.id);
+      g.innerHTML = sprite(lookOf(s, e.defId).file, lookOf(s, e.defId).frames, c.x, c.y - 2, figSize(s, e.defId), 0.7);
+      svg.appendChild(g);
+      pos.set(e.id, e.pos);
+    }
+  // Posición final de cada figura y desplazamiento actual (para que todos partan desde donde estaban).
+  const off = new Map<string, { x: number; y: number }>();
+  const setOff = (id: string, k: string) => {
+    const a = center(s, parseKey(k)), b = center(s, pos.get(id)!);
+    const o = { x: a.x - b.x, y: a.y - b.y };
+    off.set(id, o);
+    const el = figEl(id);
+    if (el) el.style.transform = `translate(${o.x}px, ${o.y}px)`;
+  };
+  const firstMove = new Set<string>();
+  for (const e of list)
+    if (e.t === 'move' && !firstMove.has(e.id) && pos.has(e.id)) {
+      firstMove.add(e.id);
+      setOff(e.id, e.path[0]);
+    }
+  const at = (id: string) => {
+    const p = center(s, pos.get(id) ?? s.hero.pos);
+    const o = off.get(id) ?? { x: 0, y: 0 };
+    return { x: p.x + o.x, y: p.y + o.y };
+  };
+  const look = (id: string) => {
+    if (id === 'hero') return lookOf(s, 'hero');
+    const f = s.enemies.find((x) => x.id === id);
+    return lookOf(s, f?.defId ?? '');
+  };
+  const sizeOf = (id: string) => figSize(s, id === 'hero' ? 'hero' : s.enemies.find((x) => x.id === id)?.defId ?? '');
+
+  for (const e of list) {
+    if (e.t === 'move') {
+      const el = figEl(e.id);
+      if (!el || e.path.length < 2) continue;
+      const lk = look(e.id);
+      const step = (e.jump ? 150 : 200) * FAST();
+      const frames = e.path.map((k) => {
+        const a = center(s, parseKey(k)), b = center(s, pos.get(e.id)!);
+        return { transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` };
+      });
+      if (e.jump) frames.splice(1, frames.length - 2);
+      const goLeft = center(s, parseKey(e.path[e.path.length - 1])).x < center(s, parseKey(e.path[0])).x;
+      el.classList.add('moving');
+      let runner: Promise<Element> | null = null;
+      if (lk.run) {
+        el.classList.add('acting');
+        const c = center(s, pos.get(e.id)!);
+        const loops = Math.max(1, Math.ceil((step * (e.path.length - 1)) / ((1000 / 14) * lk.run.frames * FAST())));
+        runner = playRun(el, lk.run, loops, c.x, c.y - 2, sizeOf(e.id), goLeft);
+      }
+      if (!e.jump)
+        for (let i = 1; i < e.path.length; i++) {
+          const p = center(s, parseKey(e.path[i - 1]));
+          setTimeout(() => void playStrip(svg, { file: 'fx-polvo.png', frames: 8 }, p.x, p.y + 12, 26, 20, { frame: 48 }), step * (i - 1));
+        }
+      await el.animate(frames, { duration: step * (e.path.length - 1), easing: 'linear', fill: 'forwards' }).finished;
+      setOff(e.id, e.path[e.path.length - 1]);
+      el.getAnimations().forEach((a) => a.cancel());
+      if (runner) await runner;
+      el.classList.remove('moving', 'acting');
+    } else if (e.t === 'attack') {
+      const a = figEl(e.from), b = figEl(e.to);
+      const pa = at(e.from), pb = at(e.to);
+      const lk = look(e.from);
+      const left = pb.x < pa.x;
+      const anim: Promise<unknown>[] = [];
+      if (a) {
+        a.classList.add('acting');
+        const sc = lk.atkScale ?? 1;
+        const c = center(s, pos.get(e.from)!);
+        anim.push(playStrip(a, lk.atk, c.x, c.y - 2, sizeOf(e.from) * sc, 12, { frame: 64 * sc, flip: e.from === 'hero' ? left : false }));
+        if (!e.ranged) {
+          const dx = (pb.x - pa.x) * 0.3, dy = (pb.y - pa.y) * 0.3;
+          const o = off.get(e.from) ?? { x: 0, y: 0 };
+          a.animate(
+            [{ transform: `translate(${o.x}px, ${o.y}px)` }, { transform: `translate(${o.x + dx}px, ${o.y + dy}px)` }, { transform: `translate(${o.x}px, ${o.y}px)` }],
+            { duration: 330 * FAST(), easing: 'ease-in-out' },
+          );
+        }
+      }
+      if (e.ranged) {
+        const dot = document.createElementNS(SVGNS, 'circle');
+        dot.setAttribute('r', '4');
+        dot.setAttribute('class', 'shot noev');
+        dot.setAttribute('cx', String(pa.x));
+        dot.setAttribute('cy', String(pa.y));
+        svg.appendChild(dot);
+        await wait(140 * FAST());
+        await dot.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${pb.x - pa.x}px, ${pb.y - pa.y}px)` }], { duration: 260 * FAST(), easing: 'ease-in', fill: 'forwards' }).finished;
+        dot.remove();
+        void playStrip(svg, { file: 'fx-golpe.png', frames: 8 }, pb.x, pb.y, 46, 18, { frame: 64 });
+      } else {
+        await wait(170 * FAST());
+        void playStrip(svg, { file: 'fx-corte.png', frames: 3 }, pb.x, pb.y - 2, 58, 14, { frame: 96, flip: left, rot: Math.round(Math.random() * 50 - 25) });
+      }
+      if (b) b.classList.add('flash');
+      popup(svg, pb.x, pb.y - 18, e.dmg > 0 ? `−${e.dmg}` : '0', e.to === 'hero' ? 'bad' : 'dmg');
+      await Promise.all(anim);
+      a?.classList.remove('acting');
+      await wait(180 * FAST());
+      b?.classList.remove('flash');
+    } else if (e.t === 'hit') {
+      const p = at(e.id);
+      const b = figEl(e.id);
+      b?.classList.add('flash');
+      void playStrip(svg, { file: 'fx-golpe.png', frames: 8 }, p.x, p.y, 46, 18, { frame: 64 });
+      popup(svg, p.x, p.y - 18, `−${e.amount}`, e.id === 'hero' ? 'bad' : 'dmg');
+      await wait(420 * FAST());
+      b?.classList.remove('flash');
+    } else if (e.t === 'heal') {
+      const p = at(e.id);
+      popup(svg, p.x, p.y - 18, '+', 'heal');
+      await wait(300 * FAST());
+    } else if (e.t === 'die') {
+      const el = figEl(e.id);
+      const lk = lookOf(s, e.defId);
+      if (!el) continue;
+      el.classList.add('acting');
+      const c = center(s, e.pos);
+      if (lk.die) await playStrip(el, lk.die, c.x, c.y - 2, figSize(s, e.defId), 16, { keep: true });
+      await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 * FAST(), fill: 'forwards' }).finished;
+      el.remove();
+    }
+  }
+}
+
+/** Tira de carrera en bucle durante el desplazamiento. */
+function playRun(parent: Element, st: Strip, loops: number, x: number, y: number, size: number, flip: boolean) {
+  return playStrip(parent, st, x, y, size, 14, { flip, loops });
 }
