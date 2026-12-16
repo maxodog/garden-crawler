@@ -136,7 +136,7 @@ Falta o difiere (por orden de prioridad):
 - Héroe 1 `tejon` (equivalente a Bruiser): ficha, 8 cartas (nivel 1 y 2) y tablas de modificadores 1–5. **Revisado por Max** contra
   las cartas físicas (15-dic): pares A/B, iniciativas y tablas correctos. Hoja de revisión: `Bugs_Dungeon_revision_cartas.html` en su carpeta.
 - Héroe 2 `comadreja` (equivalente a Silent Knife, 16-dic): ficha, 8 cartas y tablas 2–5 desde las fotos #25–34, #55–58, #101–108.
-  **Falta que Max lo revise** con la hoja. Ruta sin el tejón: 1 → 2 → 3 → 5. Sprite: peón violeta con cuchillo de Tiny Swords.
+  **Revisado por Max** (16-dic): correcto. Ruta sin el tejón: 1 → 2 → 3 → 5. Sprite: peón violeta con cuchillo de Tiny Swords.
 - Héroes 3–5 (Cragheart, Mindthief, Spellweaver, Tinkerer: equivalentes pendientes): no hay fotos de sus cartas; pedírselas a Max.
 - Dudas abiertas: ver campo `dudas` de cada JSON y la lista al final de este archivo.
 - Pendiente: escenarios 6–20 y bonus, héroes 3–6 (sin fotos), resto de enemigos y objetos.
@@ -168,6 +168,13 @@ npm run dev       # servidor local: / = Garden Crawler, /bugs-dungeon/ = Bugs Du
 - Área con el hexágono gris del atacante = siempre cuerpo a cuerpo; se puede rotar y espejar.
 - Descanso largo: Curar 2 y recuperar objetos gastados son opcionales. Negar daño con cartas cubre una sola fuente.
 - Fin: el escenario termina al final de la ronda aunque el objetivo se cumpla antes.
+
+## Decisiones de Max para objetos y dificultad (16-dic-2026)
+- Regla general: **siempre seguir las reglas del manual** tal como vienen.
+- Dificultad de enemigos (cartas de Esfuerzo/Alivio, fotos #97–#100, aún sin transcribir): se elige al empezar cada escenario.
+- Objetos: se ganan como indican las cartas de escenario; cada héroe guarda los suyos; espacios de equipo según el manual
+  (bolsillos ⌈N/2⌉ + 2 manos o 1 a dos manos), elegidos en la preparación; el juego pregunta en el momento justo si usar
+  un objeto (p. ej. Escudo de botón al recibir un ataque) en vez de un botón aparte.
 
 ## Dudas abiertas para Max
 - Ninguna por ahora. Criterio confirmado por Max: solo cuentan las casillas con el contorno completo; las cortadas
