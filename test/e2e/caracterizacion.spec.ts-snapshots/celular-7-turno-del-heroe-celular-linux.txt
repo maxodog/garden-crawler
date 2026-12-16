@@ -1,0 +1,15 @@
+button data-go=menu
+button.foe data-fig=e1
+button.foe data-fig=e2
+g data-fig=e1
+g data-fig=e2
+g data-fig=hero
+div data-log=
+div.c-half data-half=zarpazo-con-escudo|top|0
+button.c-basic data-half=zarpazo-con-escudo|top|1
+button.c-basic data-half=zarpazo-con-escudo|bottom|1
+div.c-half data-half=zarpazo-con-escudo|bottom|0
+div.c-half data-half=aguijon-de-repuesto|top|0
+button.c-basic data-half=aguijon-de-repuesto|top|1
+button.c-basic data-half=aguijon-de-repuesto|bottom|1
+div.c-half data-half=aguijon-de-repuesto|bottom|0

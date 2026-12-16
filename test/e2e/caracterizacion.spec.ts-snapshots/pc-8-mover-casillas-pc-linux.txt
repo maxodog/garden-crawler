@@ -1,0 +1,10 @@
+button data-go=menu
+button.foe data-fig=e1
+button.foe data-fig=e2
+g data-fig=e1
+g data-fig=e2
+g data-fig=hero
+div data-log=
+button.btn data-cancel=
+button.btn data-skip=
+button.btn data-next=
