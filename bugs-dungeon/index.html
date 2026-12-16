@@ -10,7 +10,13 @@
     <title>Bugs Dungeon</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><p style="color:#fff;padding:20px;font-family:sans-serif">Cargando Bugs Dungeon… Si esto no cambia, recarga la página.</p></div>
+    <script>
+      window.addEventListener('error', function (e) {
+        var a = document.getElementById('app');
+        if (a) a.insertAdjacentHTML('beforeend', '<p style="color:#ffb3b3;padding:10px;font:13px sans-serif">Error: ' + (e.message || e) + '</p>');
+      });
+    </script>
     <script type="module" src="/src/bd/main.ts"></script>
   </body>
 </html>

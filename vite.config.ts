@@ -31,7 +31,11 @@ export default defineConfig({
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // Bugs Dungeon tiene su propia página: que el SW de Garden Crawler no la reemplace por index.html.
+        navigateFallbackDenylist: [/bugs-dungeon/],
+      },
     }),
   ],
 });
