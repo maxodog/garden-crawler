@@ -21,6 +21,9 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
   (la hoja de revisión con nombres originales queda solo en el PC de Max). `Hex Samples` y `terrain 2.png`: según Max,
   de librerías gratuitas para uso no comercial (su caso); se pueden usar, sin fines comerciales.
 - Publicar solo con la suite en verde.
+- Flujo entre hilos (decisión de Max, 16-dic-2026): cada hilo sube sus cambios **solo a `bugs-dungeon`** (integrando
+  antes lo que otros hilos hayan subido) y muestra GIF o capturas para revisar. A `main` se publica todo junto, una sola
+  vez, **solo cuando Max dice «publica»** (así la espera de 2–3 min de GitHub Pages se paga una vez y no por hilo).
 
 ## Stack
 - TypeScript + Vite, sin motor de juegos. Mapa de hexágonos en SVG. Tests con Vitest (`npm test`).
