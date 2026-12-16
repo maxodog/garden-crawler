@@ -11,7 +11,7 @@
     "....R2",
     "3wHRm.",
     ".R....",
-    "..R..."
+    " .R."
   ],
   "enemies": {
     "1": "rey-dedal",
@@ -58,7 +58,9 @@
   "ref": "Recursos base #119 (mapa) y #120 (carta)",
   "dudas": [
     "Mapa de lado plano: columnas pares corridas hacia abajo (even-q).",
-    "Bordes del plato: no se incluyeron las casillas cortadas arriba (columnas 0, 1 y 5 de la fila 0). Las casillas (col 0, fila 6) y (col 4, fila 6) quedan bajo el arte inferior; se incluyeron por tener contorno. Confirmar con la carta física.",
     "Bifurcación: el héroe equivalente a Mindthief va al 7; se dejó el id provisional «heroe-mente»."
+  ],
+  "notas": [
+    "Bordes revisados por Max con la carta física (15-dic-2026): no cuentan las casillas cortadas arriba (columnas 0, 1 y 5 de la fila 0) ni las de abajo en columnas 0, 4 y 5 de la fila 6."
   ]
 }

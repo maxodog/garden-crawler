@@ -117,7 +117,7 @@ npm run dev       # servidor local (contenido propio de Garden Crawler)
 - Fin: el escenario termina al final de la ronda aunque el objetivo se cumpla antes.
 
 ## Dudas abiertas para Max
-- Escenario 5 (mapa de lado plano): bordes del plato; se tomaron como casillas las de contorno completo (ver `dudas`).
-  El reglamento oficial no trata casillas cortadas por el borde o bajo el arte.
+- Ninguna por ahora. Criterio confirmado por Max: solo cuentan las casillas con el contorno completo; las cortadas
+  por el borde o bajo el arte no son casillas.
 - El apéndice B del manual tiene errores frente a las cartas (p. ej. Daga de espina = Perforar 1, no +1 ataque; Néctar
   vigorizante sale en el escenario 2, no en el 4; Botas encogidas no está en el 2). Manda la carta.
