@@ -8,6 +8,7 @@ Inspirado en las reglas de Buttons & Bugs (solo mecánicas por equivalencia; nom
 | Terreno, obstáculos, trampas, héroes base | Tiny Swords, Pixel Frog | Licencia de Pixel Frog (uso libre, ver su página) |
 | Interior / decorados | Interior Small Fantasy, Nimbekit | Licencia de Nimbekit |
 | Sprites y retratos de héroes (`heroe-*`, `retrato-*`), portada | Max (portada generada con Gemini por Max) | Propio |
+| Portada de PC (`portada-pc.jpg`) | Provisional: la portada móvil de Max sobre un fondo desenfocado de ella misma. Se reemplazará por la versión horizontal de Gemini (prompt y script en `gen/portada_pc.py`) | Propio |
 | Pisos 1–5, `Hex Samples`, `terrain 2` | Librerías gratuitas para uso no comercial (según Max) | Sin fines comerciales |
 | Efectos (`fx-*`), iconos de la app | Derivados del Free pack por `gen/fx.py` | Igual que su origen |
 | Fuente Silkscreen (`@fontsource/silkscreen`) | Jason Kottke | SIL OFL 1.1 |
