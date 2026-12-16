@@ -39,6 +39,8 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
 - Sprites propios de Max para héroes futuros (16-dic): `heroe-ardilla` (squirrel rogue), `heroe-gato` (cat mage),
   `heroe-zorro` (fox archer, versión «más pixel» elegida por Max). Los recorta `gen/heroes.py`; su ataque va en un cuadro
   del doble (`atk2`). La ardilla es el sprite de la comadreja (decisión de Max); gato y zorro esperan sus héroes.
+- Selección de héroe con retratos (`bd/retrato-*.jpg`, recortados de `Heroes.jpeg` de Max): tejón y ardilla (comadreja)
+  jugables; gato, zorro, erizo y búho como «Próximamente».
 - App en pantalla de inicio: Bugs Dungeon tiene su propio `public/bugs-dungeon/manifest.webmanifest` e íconos `bd/icono-*.png`
   (tejón). Si un archivo del juego no carga (página vieja guardada), `bugs-dungeon/index.html` recarga una vez sin caché y,
   si sigue fallando, muestra el error en pantalla (también los de promesas).

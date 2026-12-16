@@ -224,13 +224,25 @@ function render() {
   bind();
 }
 
+// Retratos de la imagen de héroes de Max (bd/retrato-*.jpg).
+const PORTRAIT: Record<string, string> = { tejon: 'tejon', comadreja: 'ardilla' };
+const SOON: [string, string][] = [
+  ['gato', 'Gato mago'],
+  ['zorro', 'Zorro arquero'],
+  ['erizo', 'Erizo guardián'],
+  ['buho', 'Búho mentalista'],
+];
+
 function menuHtml(): string {
   const p = loadProgress();
   const HERO = currentHero();
   const doneList = doneFor(p, HERO);
-  const heroes = Object.values(bdContent.heroes)
-    .map((h) => `<button class="chip ${h.id === HERO ? 'on' : ''}" data-hero="${h.id}">${esc(h.name)}</button>`)
-    .join(' ');
+  const playable = Object.values(bdContent.heroes)
+    .map((h) => `<button class="hero-pick ${h.id === HERO ? 'on' : ''}" data-hero="${h.id}">
+      <img src="${ASSET(`retrato-${PORTRAIT[h.id] ?? h.id}.jpg`)}" alt=""><span>${esc(h.name)}</span></button>`)
+    .join('');
+  const soon = SOON.map(([img, name]) => `<div class="hero-pick soon"><img src="${ASSET(`retrato-${img}.jpg`)}" alt=""><span>${name}</span><em>Próximamente</em></div>`).join('');
+  const heroes = `<div class="hero-grid">${playable}${soon}</div>`;
   const scs = Object.values(bdContent.scenarios).sort((a, b) => a.number - b.number);
   const rows = scs
     .map((sc) => {
@@ -243,10 +255,10 @@ function menuHtml(): string {
     .join('');
   return `<div class="menu">
     <div class="ribbon">Bugs Dungeon</div>
-    <div class="panel"><p class="hint">Héroe:</p><div>${heroes}</div>
+    <div class="panel"><p class="hint">Elige tu héroe:</p>${heroes}
       <p class="hint">Elige un escenario. Con ${esc(bdContent.heroes[HERO].name.toLowerCase())} la historia va ${ROUTE[HERO] ?? '1 → 2 → 3 → 5'}.</p>${rows}</div>
     <p class="credits">Inspirado en las reglas de Buttons &amp; Bugs. Arte: Spire Enemy Pack (Foozle, CC0),
-    Tiny Swords (Pixel Frog), Interior Small Fantasy (Nimbekit).</p></div>`;
+    Tiny Swords (Pixel Frog), Interior Small Fantasy (Nimbekit). Retratos y sprites de héroes: Max.</p></div>`;
 }
 
 function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {

@@ -130,3 +130,13 @@ button.c-basic { font-size: 12px; padding: 3px 7px; box-shadow: 0 2px 0 #0006; }
 .d-cell.hit { background: #f3c64e; color: #2a2018; transform: scale(1.12); } .d-cell.hit i svg { fill: #6b2b1f; stroke: #6b2b1f; }
 .d-cell.alt { outline: 2px dashed #a897b5; }
 .d-res { margin-top: 6px; font-size: 17px; font-weight: 900; color: #ffd24a; opacity: 0; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
+.hero-pick { position: relative; padding: 0; border: 3px solid #8a6d4b; border-radius: 10px; overflow: hidden; background: #2b2232; display: block; text-align: center; }
+.hero-pick img { display: block; width: 100%; aspect-ratio: 356 / 194; object-fit: cover; }
+.hero-pick span { display: block; padding: 4px 2px 5px; background: #fbf3df; color: #2a2018; font-weight: 800; font-size: 13px; }
+.hero-pick.on { border-color: #f3c64e; box-shadow: 0 0 0 2px #f3c64e, 0 4px 10px #0006; transform: translateY(-2px); }
+.hero-pick.on span { background: #f3c64e; }
+.hero-pick.on::after { content: '✔'; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: #f3c64e; color: #2a2018; font-weight: 900; display: grid; place-items: center; }
+.hero-pick.soon img { filter: grayscale(.85) brightness(.55); }
+.hero-pick.soon span { background: #d8cbb0; color: #6b5a44; }
+.hero-pick.soon em { position: absolute; left: 0; right: 0; top: 38%; font-style: normal; font-weight: 800; font-size: 12px; color: #fff3d6; text-shadow: 0 1px 3px #000; letter-spacing: .5px; }
