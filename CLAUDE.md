@@ -42,7 +42,7 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
 - Vida de enemigos (16-dic): fila de fichas bajo el orden de turno (sprite, número, ❤vida/máx, escudo, estados; tocar una
   ficha equivale a tocar al bicho). Max pidió quitar las barras de vida del tablero. Mapa limitado a 36vh de alto.
 - Dado de modificadores: el motor deja un suceso `mod` (fila, columnas salidas, cuál se usó, valor y total) antes de cada
-  `attack`; la pantalla lo muestra con `playDice` (dado que rueda, casilla de la fila marcada y resultado). El motor deja sucesos en `s.fx` (mover, atacar, golpe, curar, morir) y la
+  `attack`; la pantalla lo muestra con `playDice`: dado 3D en CSS con los símbolos − ○ + (dibujo propio, cada uno en dos caras), que rueda y rebota; luego marca la casilla de la fila y el resultado. El motor deja sucesos en `s.fx` (mover, atacar, golpe, curar, morir) y la
   pantalla los reproduce en orden antes de mostrar hojas de daño o de fin (`playFx` en `ui.ts`).
 - Cartas en pantalla con forma de carta (cabecera con A/B y nivel, mitades arriba/abajo, iniciativa al centro, básicas ⚔️2/👣2,
   marcas ♾️ ⏳ ✖, elemento). En el turno se toca la mitad de la carta para jugarla.

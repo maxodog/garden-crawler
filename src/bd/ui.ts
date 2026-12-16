@@ -1051,8 +1051,17 @@ async function playFx(s: State, list: Fx[]) {
   }
 }
 
-const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8] };
-const dieFace = (n: number) => Array.from({ length: 9 }, (_, i) => `<b class="${PIPS[n].includes(i) ? 'on' : ''}"></b>`).join('');
+// Dado de 6 caras con los símbolos de las 3 columnas (− ○ +), cada uno en dos caras opuestas.
+const SYM = [
+  '<svg viewBox="0 0 40 40"><rect x="7" y="16.5" width="26" height="7" rx="3.5"/></svg>',
+  '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="10.5" fill="none" stroke-width="6"/></svg>',
+  '<svg viewBox="0 0 40 40"><path d="M16.5 7.5h7v9h9v7h-9v9h-7v-9h-9v-7h9z" stroke-linejoin="round" stroke-width="1.5"/></svg>',
+];
+// cara: [símbolo, giro X, giro Y que la deja al frente]
+const FACES: [string, number, number, number][] = [
+  ['front', 0, 0, 0], ['back', 0, 0, 180], ['right', 1, 0, -90], ['left', 1, 0, 90], ['top', 2, -90, 0], ['bottom', 2, 90, 0],
+];
+const cubeHtml = () => `<div class="cube">${FACES.map(([f, k]) => `<div class="face ${f}">${SYM[k]}</div>`).join('')}</div>`;
 
 /** Dado de modificadores: rueda, cae en una columna (1-3) y marca la casilla de la fila de la tabla. */
 async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
@@ -1063,34 +1072,48 @@ async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
   box.className = `dice ${e.id === 'hero' ? 'mine' : 'foe'}`;
   const rowDots = Array.from({ length: e.rows }, (_, i) => `<i class="${i === e.row ? 'on' : ''}"></i>`).join('');
   box.innerHTML = `<div class="d-who">${esc(who)} · ataque ${e.value}${e.two ? ` · <b>${e.two === 'adv' ? 'ventaja' : 'desventaja'}</b>` : ''}</div>
-    <div class="d-dice">${e.picks.map(() => `<div class="die">${dieFace(1)}</div>`).join('')}</div>
+    <div class="d-dice">${e.picks.map(() => `<div class="die3d"><div class="shadow"></div>${cubeHtml()}</div>`).join('')}</div>
     <div class="d-row"><span class="d-dots" title="Fila de la tabla">${rowDots}</span>${e.cells
-      .map((c, i) => `<span class="d-cell" data-col="${i}"><small>${i + 1}</small>${esc(modLabel(c))}</span>`)
+      .map((c, i) => `<span class="d-cell" data-col="${i}"><i>${SYM[i]}</i>${esc(modLabel(c))}</span>`)
       .join('')}</div>
     <div class="d-res"></div>`;
   wrap.appendChild(box);
-  const dice = [...box.querySelectorAll<HTMLElement>('.die')];
   const T = FAST();
-  // Rueda: caras al azar mientras gira y rebota.
-  dice.forEach((d, i) =>
+  const dice = [...box.querySelectorAll<HTMLElement>('.die3d')];
+  const rolls = dice.map((d, i) => {
+    const opts = FACES.filter((f) => f[1] === e.picks[i]);
+    const [, , rx, ry] = opts[Math.floor(Math.random() * opts.length)];
+    const sx = (Math.random() < 0.5 ? -1 : 1) * (720 + Math.floor(Math.random() * 3) * 90);
+    const sy = (Math.random() < 0.5 ? -1 : 1) * (540 + Math.floor(Math.random() * 3) * 90);
+    const cube = d.querySelector<HTMLElement>('.cube')!;
+    const dur = (900 + i * 120) * T;
+    const spin = cube.animate(
+      [
+        { transform: `rotateX(${rx + sx}deg) rotateY(${ry + sy}deg) rotateZ(${Math.random() * 90}deg)` },
+        { transform: `rotateX(${rx + sx * 0.15}deg) rotateY(${ry + sy * 0.1}deg) rotateZ(8deg)`, offset: 0.7 },
+        { transform: `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(0deg)` },
+      ],
+      { duration: dur, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' },
+    );
+    // Lanzamiento con rebotes: entra desde la izquierda y arriba, pega en la mesa dos veces.
     d.animate(
       [
-        { transform: 'translate(-40px,-18px) rotate(-200deg) scale(.6)', opacity: 0 },
-        { transform: 'translate(-12px,6px) rotate(-60deg) scale(1)', opacity: 1, offset: 0.45 },
-        { transform: 'translate(4px,-6px) rotate(25deg)', opacity: 1, offset: 0.75 },
-        { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+        { transform: `translate(${-70 - i * 20}px, -34px)`, opacity: 0 },
+        { transform: 'translate(-26px, 4px)', opacity: 1, offset: 0.35 },
+        { transform: 'translate(-12px, -12px)', opacity: 1, offset: 0.55 },
+        { transform: 'translate(-3px, 2px)', opacity: 1, offset: 0.75 },
+        { transform: 'translate(0, -3px)', opacity: 1, offset: 0.88 },
+        { transform: 'translate(0, 0)', opacity: 1 },
       ],
-      { duration: (560 + i * 90) * T, easing: 'ease-out', fill: 'forwards' },
-    ),
-  );
-  const spin = setInterval(() => dice.forEach((d) => (d.innerHTML = dieFace(1 + Math.floor(Math.random() * 3)))), 70);
-  await wait(560 * T);
-  clearInterval(spin);
+      { duration: dur, easing: 'ease-out', fill: 'forwards' },
+    );
+    return spin.finished;
+  });
+  await Promise.all(rolls);
   dice.forEach((d, i) => {
-    d.innerHTML = dieFace(e.picks[i] + 1);
     if (dice.length > 1 && i !== e.used) d.classList.add('lost');
   });
-  await wait(90 * T);
+  await wait(80 * T);
   const col = e.picks[e.used];
   for (const c of box.querySelectorAll<HTMLElement>('.d-cell')) {
     const k = Number(c.dataset.col);
@@ -1100,7 +1123,7 @@ async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
   const res = box.querySelector<HTMLElement>('.d-res')!;
   res.textContent = `${e.value} ${modLabel(e.cells[col])} → ${e.total}`;
   res.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260 * T, fill: 'forwards' });
-  await wait(520 * T);
+  await wait(560 * T);
   void box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 * T, fill: 'forwards' }).finished.then(() => box.remove());
 }
 
