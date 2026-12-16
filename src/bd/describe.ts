@@ -1,0 +1,68 @@
+import type { BdCondition, BdEffect, BdElement, BdHalf } from './types';
+
+export const ELEMENT_ICON: Record<BdElement, string> = { fire: '🔥', ice: '❄️', air: '🌬️', earth: '🌿', light: '☀️', dark: '🌑' };
+export const COND_ICON: Record<BdCondition, string> = {
+  wound: '🩸',
+  poison: '☠️',
+  immobilize: '⛓️',
+  disarm: '🚫',
+  muddle: '❓',
+  strengthen: '💪',
+  invisible: '👻',
+};
+export const COND_TEXT: Record<BdCondition, string> = {
+  wound: 'Herida',
+  poison: 'Veneno',
+  immobilize: 'Inmovilizar',
+  disarm: 'Desarmar',
+  muddle: 'Aturdir',
+  strengthen: 'Fortalecido',
+  invisible: 'Invisible',
+};
+const conds = (l: BdCondition[]) => l.map((c) => `${COND_ICON[c]}${COND_TEXT[c]}`).join(' ');
+const dur = (d?: string) => (d === 'persistent' ? ' ♾️' : d === 'round' ? ' ⏳ronda' : '');
+
+export function describeEffect(e: BdEffect): string {
+  switch (e.type) {
+    case 'move':
+      return `👣 Mover ${e.value}${e.jump ? ' saltando' : ''}`;
+    case 'attack': {
+      const x: string[] = [];
+      if (e.range) x.push(`🎯${e.range}`);
+      if (e.area) x.push(`área ${e.area.length} casillas`);
+      if (e.pierce) x.push(`Perf ${e.pierce}`);
+      if (e.push) x.push(`Empujar ${e.push}`);
+      if (e.pull) x.push(`Atraer ${e.pull}`);
+      if (e.conditions?.length) x.push(conds(e.conditions));
+      if (e.targetMovedThrough) x.push('a los enemigos que saltaste');
+      let s = `⚔️ Ataque ${e.value}${x.length ? ' · ' + x.join(', ') : ''}`;
+      for (const c of e.consume ?? []) {
+        const y: string[] = [];
+        if (c.bonus) y.push(`+${c.bonus}`);
+        if (c.pierce) y.push(`Perf ${c.pierce}`);
+        if (c.conditions?.length) y.push(conds(c.conditions));
+        s += ` · ${c.elements.map((el) => ELEMENT_ICON[el]).join('/')}: ${y.join(', ')}`;
+      }
+      return s;
+    }
+    case 'shield':
+      return `🛡️ Escudo ${e.value}${dur(e.duration)}`;
+    case 'retaliate':
+      return `✊ Represalia ${e.value}${e.range ? ` 🎯${e.range}` : ''}${e.conditions?.length ? ' ' + conds(e.conditions) : ''}${dur(e.duration)}`;
+    case 'heal':
+      return `💧 Curar ${e.value}`;
+    case 'condition':
+      return `${conds(e.conditions)} ${e.target === 'self' ? 'a ti' : 'a los adyacentes'}`;
+    case 'attackBonus':
+      return `+${e.value} a tus ataques${dur(e.duration)}`;
+    case 'infuse':
+      return `Infunde ${e.elements.map((el) => ELEMENT_ICON[el]).join('/')}`;
+  }
+}
+
+export function describeHalf(h: BdHalf): string {
+  const withDur = h.effects.map((e) =>
+    (e.type === 'shield' || e.type === 'retaliate' || e.type === 'attackBonus') && !e.duration && h.active ? { ...e, duration: h.active } : e,
+  );
+  return withDur.map((e) => describeEffect(e as BdEffect)).join(' · ') + (h.lost ? ' ❌ se pierde' : '');
+}

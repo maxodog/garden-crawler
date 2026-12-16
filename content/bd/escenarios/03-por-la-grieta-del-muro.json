@@ -30,7 +30,7 @@
   },
   "goal": "killAll",
   "specialRules": [],
-  "intro": "La grieta lleva al interior del muro, lleno de huesos, telarañas y ratones hambrientos.",
+  "intro": "La grieta lleva al interior del muro, lleno de huesos, telarañas y cucarachas hambrientas.",
   "outro": "Al salir te espera una multitud y, en su trono de dedal, el Rey Dedal, que manda a capturarte.",
   "next": [
     {

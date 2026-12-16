@@ -4,6 +4,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Rutas relativas: el juego funciona en GitHub Pages (/garden-crawler/) o en cualquier carpeta.
 export default defineConfig({
   base: './',
+  build: {
+    rollupOptions: {
+      input: { main: 'index.html', bd: 'bugs-dungeon/index.html' },
+    },
+  },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',

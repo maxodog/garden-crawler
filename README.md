@@ -6,6 +6,10 @@ Diseño: https://claude.ai/artifact/3khGC5J4KwEE61uty2Moh6
 
 ## Jugar
 
+Bugs Dungeon (inspirado en las reglas de Buttons & Bugs): https://maxodog.github.io/garden-crawler/bugs-dungeon/
+
+Garden Crawler:
+
 Una vez publicado: https://maxodog.github.io/garden-crawler/
 
 En el celular, abre el enlace y agrégalo a la pantalla de inicio (Android: menú ⋮ → *Instalar app*; iPhone: Safari → Compartir → *Agregar a inicio*). Después funciona sin internet y la partida se guarda sola.
@@ -33,3 +37,9 @@ Las letras de `enemies` ponen enemigos, por ejemplo `{ "a": "arana-saltadora" }`
 
 Cada push a `main` corre los tests y publica en GitHub Pages con `.github/workflows/pages.yml`.
 Hace falta activarlo una vez en *Settings → Pages → Source: GitHub Actions*.
+
+## Créditos de arte (Bugs Dungeon)
+
+- Spire Enemy Pack 1 – Foozle (CC0).
+- Tiny Swords (Free Pack) – Pixel Frog.
+- FREE Interior Small Fantasy Builder Pack – Nimbekit.

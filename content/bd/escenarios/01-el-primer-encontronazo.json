@@ -24,8 +24,8 @@
   },
   "goal": "killAll",
   "specialRules": [],
-  "intro": "Recién encogido, despiertas sobre un tablón y una hormiga guardiana te exige tus cosas. No piensas entregarlas.",
-  "outro": "Las hormigas huyen y aparece una figura de tu tamaño con cara de saber cosas: el Coleccionista.",
+  "intro": "Recién encogido, despiertas sobre un tablón y una langosta guardiana te exige tus cosas. No piensas entregarlas.",
+  "outro": "Las langostas huyen y aparece una figura de tu tamaño con cara de saber cosas: el Coleccionista.",
   "next": [
     {
       "scenario": 2

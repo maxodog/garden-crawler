@@ -13,19 +13,24 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
   escriben con palabras propias. Créditos visibles: «inspirado en las reglas de Buttons & Bugs».
 - Si un dato de una foto no se lee bien, se marca en el campo `dudas` del JSON y se pregunta a Max; no se inventa.
 
-## Publicación: NADA sale de local sin orden de Max
-- El repo `maxodog/garden-crawler` es **público** y `main` publica en GitHub Pages en cada push.
-- El contenido equivalente (`content/bd/`, `src/bd/`) vive **solo en la rama local `bugs-dungeon`**. No hacer push de
-  esta rama, no abrir PR, no fusionar a `main`, no publicar artefactos con este contenido hasta que Max decida
-  (repo privado aparte, o solo local en su PC). Claude no puede cambiar la visibilidad del repo.
-- `main` sigue con el contenido propio de Garden Crawler (20 escenarios, oso guerrero) y sus reglas anteriores.
+## Publicación (decisión de Max, 15-dic-2026)
+- Max decidió publicar en este mismo repo público (`maxodog/garden-crawler`). `main` publica en GitHub Pages en cada push.
+- Bugs Dungeon se juega en `https://maxodog.github.io/garden-crawler/bugs-dungeon/`; la raíz sigue siendo Garden Crawler.
+- Se publica solo lo propio o con licencia: nombres y textos propios, valores por equivalencia, arte del «Free pack» de Max
+  con licencia (Foozle CC0, Tiny Swords de Pixel Frog, Nimbekit). Nunca fotos, textos ni arte del juego de referencia
+  (la hoja de revisión con nombres originales queda solo en el PC de Max). `Hex Samples` y `terrain 2.png` no traen
+  licencia: no usarlos hasta que Max la confirme.
+- Publicar solo con la suite en verde.
 
 ## Stack
 - TypeScript + Vite, sin motor de juegos. Mapa de hexágonos en SVG. Tests con Vitest (`npm test`).
 - `src/engine/`: reglas puras, sin DOM. Toda regla nueva lleva test.
 - `src/ui/`: pantalla vertical, mapa arriba y mano abajo.
 - `content/`: contenido propio de Garden Crawler (lo carga `src/content.ts`).
-- `content/bd/`: contenido equivalente de Bugs Dungeon (aún **no** lo carga el motor; lo valida `src/bd/content.test.ts`).
+- `content/bd/`: contenido equivalente de Bugs Dungeon; lo carga `src/bd/content.ts` y lo valida `src/bd/content.test.ts`.
+- `src/bd/engine.ts`: motor de Bugs Dungeon según el manual y el reglamento oficial (tests en `engine.test.ts`, incluye
+  partidas al azar en los 5 escenarios). `src/bd/ui.ts` + `bd.css`: pantalla para celular; entrada `bugs-dungeon/index.html`.
+- `public/bd/`: arte recortado del Free pack (bichos, guerrero, pisos, obstáculos, trampas, papel y botones).
   - `escenarios/NN-*.json`, `enemigos/*.json`, `objetos/*.json`, `heroes/*.json`, `modificadores.json`.
   - Tipos del formato: `src/bd/types.ts`. Lectura de mapas: `src/bd/maps.ts`.
 
@@ -54,7 +59,16 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
   Requisito de ambos: 2 cartas entre mano y descarte. Agotamiento: no puedes jugar 2 ni descansar.
 - Fin de escenario: al cumplir el objetivo se termina la ronda; si también caes en esa ronda, pierdes.
 
-## Qué cubre hoy el motor (`src/engine`, revisado 15-dic-2026) y qué falta para el modo equivalencia
+## Estado del motor de Bugs Dungeon (`src/bd/engine.ts`, 15-dic-2026)
+Hecho: tabla fija 6×3 por nivel con efectos por casilla, elementos visibles una vez por ronda (mixtos incluidos), área activa
+de ronda y persistente (retirar persistentes), represalia (héroe y enemigos, con estados), áreas rotables/espejables,
+todos los adyacentes, atraer, estampida, empujar hacia trampas, trampas con daño + estado, IA que evita trampas, vuelo,
+mapas de lado plano, números de cubo, bonificaciones de columna al terminar el turno, consumo de elementos de enemigos,
+descansos y agotamiento según el manual, cartas de nivel 2 elegidas al empezar, fin al terminar la ronda.
+Falta: objetos (se ganan pero aún no se equipan), invisible por cartas, dificultad de enemigos (Esfuerzo/Alivio),
+línea de visión con casillas infranqueables (no hay en 1–5), control de enemigos, bot de equilibrio.
+
+## Motor antiguo de Garden Crawler (`src/engine`, revisado 15-dic-2026) frente al modo equivalencia
 Ya está (sirve tal cual o casi):
 - Coordenadas axiales, vecinos, distancia; caminos con terreno difícil = 2, salto, aliados atravesables.
 - Iniciativa con empate a favor del héroe; 2 cartas, mitades arriba/abajo, básicas Ataque 2 / Mover 2, A→B→descarte, perdidas.
@@ -92,12 +106,12 @@ Falta o difiere (por orden de prioridad):
 ```bash
 npm install
 npm test          # motor + validación de content/bd
-npm run dev       # servidor local (contenido propio de Garden Crawler)
+npm run dev       # servidor local: / = Garden Crawler, /bugs-dungeon/ = Bugs Dungeon
 ```
 
 ## Forma de trabajo
 - Un hilo = una tarea concreta. Cambios pequeños y enfocados; suite completa antes de cerrar.
-- Español neutro en interfaz y commits. Commits solo en la rama local `bugs-dungeon`; sin push.
+- Español neutro en interfaz y commits.
 - Actualizar este archivo al cerrar cada etapa.
 
 ## Precisiones del reglamento oficial (https://cephalofairgames.github.io/bnb-rules/, revisado 15-dic-2026)
