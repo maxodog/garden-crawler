@@ -100,9 +100,24 @@ npm run dev       # servidor local (contenido propio de Garden Crawler)
 - Español neutro en interfaz y commits. Commits solo en la rama local `bugs-dungeon`; sin push.
 - Actualizar este archivo al cerrar cada etapa.
 
+## Precisiones del reglamento oficial (https://cephalofairgames.github.io/bnb-rules/, revisado 15-dic-2026)
+- Represalia: sus efectos añadidos (estados, empujar) se aplican al atacante después del daño de represalia; no la reduce
+  el escudo y no ocurre si quien la tiene muere.
+- Elemento mixto = uno de los dos. Infusión de enemigo: al tirar su columna. Si un enemigo gasta un elemento mixto o comodín,
+  el jugador elige qué infusión se gasta. Cuando el primer enemigo de un tipo gasta un elemento, todos los de ese tipo tienen el beneficio.
+  Puede haber varias infusiones del mismo elemento a la vez. No hay desgaste por rondas.
+- Bonificaciones de ronda en la columna de un enemigo (p. ej. escudo) se activan al terminar su turno y duran hasta el fin de ronda.
+- Enemigo sin ataque o desarmado: se mueve como para atacar cuerpo a cuerpo y hace el resto de su columna. Sin foco (héroe
+  invisible o sin casilla válida): no se mueve ni ataca, pero hace lo demás (curarse, infundir).
+- Tabla de modificadores: impresa y fija; un modificador por objetivo; el cubo baja una fila tras cada uno (al llegar al final
+  vuelve arriba, según el manual de Max). Dificultad de enemigos con cartas de Esfuerzo/Alivio (Struggle/Ease).
+- Momento de los efectos: +X ataque y perforar se aplican en el daño; +objetivos, estados y movimiento forzado, después.
+- Área con el hexágono gris del atacante = siempre cuerpo a cuerpo; se puede rotar y espejar.
+- Descanso largo: Curar 2 y recuperar objetos gastados son opcionales. Negar daño con cartas cubre una sola fuente.
+- Fin: el escenario termina al final de la ronda aunque el objetivo se cumpla antes.
+
 ## Dudas abiertas para Max
 - Escenario 5 (mapa de lado plano): bordes del plato; se tomaron como casillas las de contorno completo (ver `dudas`).
-- Ratón: la casilla morada con Herida bajo «Represalia 1» de la columna 06 se leyó como «represalia que aplica herida».
-- Elementos mixtos de enemigos (Rey, columna 05): ¿quién elige el elemento infundido?
+  El reglamento oficial no trata casillas cortadas por el borde o bajo el arte.
 - El apéndice B del manual tiene errores frente a las cartas (p. ej. Daga de espina = Perforar 1, no +1 ataque; Néctar
   vigorizante sale en el escenario 2, no en el 4; Botas encogidas no está en el 2). Manda la carta.

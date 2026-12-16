@@ -60,7 +60,7 @@
     }
   ],
   "ref": "Recursos base #72",
-  "dudas": [
-    "Columna 06: la casilla con Herida está bajo «Represalia 1». Se leyó como represalia de ronda que aplica Herida; podría ser otra cosa."
+  "notas": [
+    "Columna 06: represalia de ronda; quien lo ataca recibe 1 de daño y después queda con Herida (los efectos añadidos a la represalia se aplican tras su daño, según el reglamento oficial)."
   ]
 }

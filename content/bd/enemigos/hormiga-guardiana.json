@@ -49,5 +49,8 @@
       ]
     }
   ],
-  "ref": "Recursos base #13"
+  "ref": "Recursos base #13",
+  "notas": [
+    "El Escudo 1 de la columna 30 se activa al terminar su turno y dura hasta el fin de la ronda."
+  ]
 }

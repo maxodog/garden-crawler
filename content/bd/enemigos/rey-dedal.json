@@ -69,7 +69,8 @@
     }
   ],
   "ref": "Recursos base #60",
-  "dudas": [
-    "Columna 05 infunde un elemento mixto (hielo o tierra): falta definir cuál elige el enemigo."
+  "notas": [
+    "Columna 05: infunde un elemento mixto (hielo/tierra): queda una sola infusión que puede gastarse como cualquiera de los dos; cuando la gasta un enemigo, elige el jugador.",
+    "El Escudo 2 de la columna 05 se activa al terminar su turno y dura hasta el fin de la ronda."
   ]
 }

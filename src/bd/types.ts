@@ -83,6 +83,7 @@ export type BdEnemy = {
   actions: [BdEnemyAction, BdEnemyAction, BdEnemyAction];
   ref?: string;
   dudas?: string[];
+  notas?: string[];
 };
 
 export type BdItem = {
