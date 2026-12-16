@@ -152,6 +152,8 @@ npm run dev       # servidor local: / = Garden Crawler, /bugs-dungeon/ = Bugs Du
 - Un hilo = una tarea concreta. Cambios pequeños y enfocados; suite completa antes de cerrar.
 - Español neutro en interfaz y commits.
 - Actualizar este archivo al cerrar cada etapa.
+- Equipos de agentes (agent teams) y subagentes: antes de diseñar o lanzar uno, leer `docs/agent-teams.md` (cuándo
+  usarlos, activación, roles, reparto de archivos, hooks, costos y equipos candidatos para este proyecto).
 
 ## Precisiones del reglamento oficial (https://cephalofairgames.github.io/bnb-rules/, revisado 15-dic-2026)
 - Represalia: sus efectos añadidos (estados, empujar) se aplican al atacante después del daño de represalia; no la reduce
