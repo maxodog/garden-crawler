@@ -8,9 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "plantilla": "node scripts/excel/plantilla.ts",
+    "importar": "node scripts/excel/importar.ts"
   },
   "devDependencies": {
+    "exceljs": "^4.4.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",

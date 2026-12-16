@@ -292,6 +292,32 @@ describe('estados', () => {
   });
 });
 
+describe('enemigos élite', () => {
+  const conElite = (effects: Parameters<typeof testEnemy>[0]) => ({
+    ...testEnemy(effects, 5),
+    elite: { hp: 7, shield: 1, attack: 1, move: 2 },
+  });
+
+  it('el élite usa su propia vida y escudo, y el normal los de siempre', () => {
+    const s = makeGame(['a.b...H'], conElite([]));
+    expect(s.enemies.map((e) => [e.name, e.hp, e.shield])).toEqual([
+      ['Bicho 1', 4, 0],
+      ['Bicho élite 2', 7, 1],
+    ]);
+  });
+
+  it('el élite suma sus extras a Mover y Atacar', () => {
+    let s = makeGame(['b......', '.......', '...H...'], conElite([{ type: 'move', value: 1 }, { type: 'attack', value: 2 }]));
+    s = runUntilInput(chooseCards(s, ['piel-gruesa', 'zarpazo'], 'piel-gruesa'));
+    expect(distance(enemy(s).pos, s.hero.pos)).toBe(1);
+    expect(s.pending).toMatchObject({ type: 'damage', amount: 3 });
+  });
+
+  it('no deja poner como élite a un enemigo sin versión élite', () => {
+    expect(() => makeGame(['b.....H'], testEnemy([]))).toThrow('no tiene versión élite');
+  });
+});
+
 describe('daño al héroe', () => {
   const attacked = () => {
     const s = makeGame(['..aH...'], testEnemy([{ type: 'attack', value: 2, conditions: ['wound'] }], 5));

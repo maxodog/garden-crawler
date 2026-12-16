@@ -58,36 +58,39 @@ export function createGame(content: Content, scenarioId: string, heroId: string,
   if (!sc || !hd) throw new Error('Escenario o héroe desconocido');
   const tiles: Record<string, Tile> = {};
   let heroPos: Hex | null = null;
-  const spawns: { defId: string; pos: Hex }[] = [];
+  const spawns: { defId: string; pos: Hex; elite: boolean }[] = [];
   sc.map.forEach((line, row) => {
     [...line].forEach((ch, col) => {
       if (ch === ' ') return;
       const h = fromOffset(col, row);
       tiles[key(h)] = ch === 'R' ? 'obstacle' : ch === 'd' ? 'difficult' : 'floor';
       if (ch === 'H') heroPos = h;
-      else if (sc.enemies[ch]) spawns.push({ defId: sc.enemies[ch], pos: h });
+      else if (sc.enemies[ch]) spawns.push({ defId: sc.enemies[ch], pos: h, elite: !!sc.elites?.includes(ch) });
     });
   });
   if (!heroPos) throw new Error('El mapa no tiene casilla de inicio (H)');
 
   const enemyDefs: GameState['defs']['enemies'] = {};
   const counts: Record<string, number> = {};
-  const enemies: Figure[] = spawns.map(({ defId, pos }) => {
+  const enemies: Figure[] = spawns.map(({ defId, pos, elite }) => {
     const def = content.enemies[defId];
     if (!def) throw new Error(`Enemigo desconocido: ${defId}`);
+    if (elite && !def.elite) throw new Error(`${def.name} no tiene versión élite`);
+    const stats = elite ? def.elite! : def;
     enemyDefs[defId] = def;
     counts[defId] = (counts[defId] ?? 0) + 1;
     return {
       id: `${defId}-${counts[defId]}`,
       kind: 'enemy',
       defId,
-      name: `${def.name} ${counts[defId]}`,
+      name: `${def.name}${elite ? ' élite' : ''} ${counts[defId]}`,
       pos,
-      hp: def.hp,
-      maxHp: def.hp,
-      shield: def.shield ?? 0,
+      hp: stats.hp,
+      maxHp: stats.hp,
+      shield: stats.shield ?? 0,
       roundShield: 0,
       conditions: [],
+      ...(elite ? { elite: true } : {}),
     };
   });
 
@@ -610,7 +613,12 @@ function continueEnemy(s: GameState): void {
   const cur = s.current!;
   const f = figureById(s, cur.figureId);
   const def = s.defs.enemies[f.defId];
-  const effects = def.actions[s.enemyActions[f.defId]].effects;
+  const extra = f.elite ? def.elite : undefined;
+  const effects = def.actions[s.enemyActions[f.defId]].effects.map((e) =>
+    extra && e.type === 'move' ? { ...e, value: e.value + (extra.move ?? 0) }
+    : extra && e.type === 'attack' ? { ...e, value: e.value + (extra.attack ?? 0) }
+    : e,
+  );
   while (cur.effectIndex < effects.length) {
     const eff = effects[cur.effectIndex];
     cur.effectIndex += 1;
