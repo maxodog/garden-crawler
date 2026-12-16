@@ -33,7 +33,11 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
 - `public/bd/`: arte recortado del Free pack (bichos, guerrero, pisos, obstáculos, trampas, papel y botones).
   Animaciones (16-dic): bichos con tiras `-ataque` (fila 4 de Foozle, trae el zarpazo) y `-muere` (fila 7); héroes con
   `-corre` y `-ataque` (cuadros de 128, el doble de tamaño); `fx-corte` (arco del ataque del guerrero), `fx-golpe`, `fx-polvo`.
-  Las genera `gen/fx.py` desde el Free pack. El motor deja sucesos en `s.fx` (mover, atacar, golpe, curar, morir) y la
+  Las genera `gen/fx.py` desde el Free pack. El tejón usa sprites propios de Max (16-dic, `smaller badger sprites.png`
+  del Free pack): cuadros de 128 px, reposo 4, corre 6, ataque 6 (el corte viene dibujado); los recorta `gen/tejon.py`.
+  Una `Look` puede indicar `px` (tamaño de cuadro), `size` y `dur`.
+- Vida de enemigos (16-dic): número junto a la barra en el mapa y fila de fichas bajo el orden de turno (sprite, número,
+  ❤vida/máx, escudo, estados; tocar una ficha equivale a tocar al bicho). Mapa limitado a 36vh de alto. El motor deja sucesos en `s.fx` (mover, atacar, golpe, curar, morir) y la
   pantalla los reproduce en orden antes de mostrar hojas de daño o de fin (`playFx` en `ui.ts`).
 - Cartas en pantalla con forma de carta (cabecera con A/B y nivel, mitades arriba/abajo, iniciativa al centro, básicas ⚔️2/👣2,
   marcas ♾️ ⏳ ✖, elemento). En el turno se toca la mitad de la carta para jugarla.
