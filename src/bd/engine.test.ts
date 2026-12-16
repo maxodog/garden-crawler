@@ -85,6 +85,25 @@ describe('tabla de modificadores', () => {
     expect(mod.cells).toEqual(s.mods.hero.table[2]);
     expect(mod.cells[mod.picks[mod.used]]).toEqual(s.lastMod!.used);
     expect(mod.picks.every((p) => p >= 0 && p < 3)).toBe(true);
+    // La pantalla muestra la tabla completa con la fila en juego y a quién se ataca.
+    expect(mod.table).toEqual(s.mods.hero.table);
+    expect(mod.table[mod.row]).toEqual(mod.cells);
+    expect(mod.to).toBe('e1');
+  });
+
+  it('la tirada de un enemigo trae la tabla de enemigos y apunta al héroe', () => {
+    let s = createGame(bdContent, 1, 'tejon', [], 3);
+    s.enemies[0].pos = at(s, 2, 5);
+    s = chooseCards(s, ['tajo-saltarin', 'lomo-firme'], 'tajo-saltarin');
+    for (let g = 0; g < 20 && !s.fx?.some((e) => e.t === 'mod' && e.id !== 'hero'); g++) {
+      if (s.damage.length) s = resolveDamage(s, { type: 'take' });
+      else if (s.current?.figureId === 'hero') s = heroPlayHalf(s, { ...playableHalves(s)[0], choices: {} });
+      else s = runUntilInput(s);
+    }
+    const mod = s.fx!.find((e) => e.t === 'mod' && e.id !== 'hero');
+    if (mod?.t !== 'mod') throw new Error('el enemigo no atacó');
+    expect(mod.to).toBe('hero');
+    expect(mod.table).toEqual(s.mods.enemy.table);
   });
 });
 
@@ -271,6 +290,34 @@ describe('enemigos', () => {
   });
 });
 
+/** Los caminos animados sin salto van casilla por casilla y nunca cruzan obstáculos. */
+const checkPaths = (s: State) => {
+  for (const e of s.fx ?? []) {
+    if (e.t !== 'move' || e.jump) continue;
+    for (let i = 1; i < e.path.length; i++) {
+      const [q, r] = e.path[i - 1].split(',').map(Number);
+      expect(neighbors({ q, r }).map(key)).toContain(e.path[i]);
+      expect(s.tiles[e.path[i]].kind).not.toBe('obstacle');
+    }
+  }
+};
+
+describe('animaciones de movimiento', () => {
+  it('un empujón deja un movimiento forzado (rápido en pantalla) y el caminar no', () => {
+    let s = game();
+    s.enemies[0].pos = at(s, 2, 5);
+    s = chooseCards(s, ['lomo-firme', 'zarpazo-con-escudo'], 'zarpazo-con-escudo');
+    s = runUntilInput(s);
+    s = heroPlayHalf(s, { cardId: 'lomo-firme', half: 'top', choices: { 0: { targets: ['e1'] } } });
+    const pushed = s.fx!.find((e) => e.t === 'move' && e.id === 'e1');
+    expect(pushed).toMatchObject({ forced: true });
+    const to = [...heroMoveOptions(s, 4)][0].split(',').map(Number);
+    s = heroPlayHalf(s, { cardId: 'zarpazo-con-escudo', half: 'bottom', choices: { 0: { moveTo: { q: to[0], r: to[1] } } } });
+    const walk = s.fx!.find((e) => e.t === 'move' && e.id === 'hero');
+    expect(walk && walk.t === 'move' && walk.forced).toBeFalsy();
+  });
+});
+
 describe('partidas completas al azar (no se rompe)', () => {
   const UPG: Record<string, Record<number, string[]>> = {
     tejon: { 1: [], 2: [], 3: ['muralla-de-puas'], 4: ['empellon'], 5: ['estampida'] },
@@ -337,6 +384,7 @@ describe('partidas completas al azar (no se rompe)', () => {
             });
             s = heroPlayHalf(s, { cardId: p.cardId, half: p.half, choices });
           } else s = runUntilInput(s);
+          checkPaths(s);
         }
         expect(guard).toBeLessThan(2000);
         if (s.phase === 'won') ends++;

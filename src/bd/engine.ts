@@ -48,13 +48,13 @@ export type Actor = { kind: 'hero'; initiative: number } | { kind: 'enemy'; figu
 export type Damage = { amount: number; conditions: BdCondition[]; source: string };
 /** Sucesos para animar en pantalla (no afectan las reglas). */
 export type Fx =
-  | { n: number; t: 'move'; id: string; path: string[]; jump?: boolean }
+  | { n: number; t: 'move'; id: string; path: string[]; jump?: boolean; forced?: boolean }
   | { n: number; t: 'attack'; from: string; to: string; dmg: number; ranged: boolean }
   | { n: number; t: 'hit'; id: string; amount: number }
   | { n: number; t: 'die'; id: string; defId: string; pos: Hex }
   | { n: number; t: 'heal'; id: string }
-  /** Tirada del dado de modificadores: fila de la tabla, columnas salidas (0-2) y cuál se usó. */
-  | { n: number; t: 'mod'; id: string; row: number; rows: number; cells: ModCell[]; picks: number[]; used: number; value: number; total: number; two?: 'adv' | 'dis' };
+  /** Tirada del dado de modificadores: tabla completa, fila en juego, columnas salidas (0-2) y cuál se usó. */
+  | { n: number; t: 'mod'; id: string; to?: string; table: ModTable; row: number; rows: number; cells: ModCell[]; picks: number[]; used: number; value: number; total: number; two?: 'adv' | 'dis' };
 type FxIn = Fx extends infer F ? (F extends Fx ? Omit<F, 'n'> : never) : never;
 export type Phase = 'setup' | 'select' | 'turns' | 'endRound' | 'won' | 'lost';
 
@@ -763,7 +763,7 @@ function drawMod(s: State, who: 'hero' | 'enemy', value: number, adv: boolean, d
   }
   const used = cells[usedAt];
   const damage = cellBonus(used, value);
-  return { cells, used, damage, fx: { row: rowIndex, rows: tb.table.length, cells: row, picks, used: usedAt, value, total: damage, ...(two ? { two: adv ? ('adv' as const) : ('dis' as const) } : {}) } };
+  return { cells, used, damage, fx: { table: tb.table, row: rowIndex, rows: tb.table.length, cells: row, picks, used: usedAt, value, total: damage, ...(two ? { two: adv ? ('adv' as const) : ('dis' as const) } : {}) } };
 }
 
 function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
@@ -786,7 +786,7 @@ function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
     target.pos = opts[0];
     moved = true;
     path.push(key(opts[0]));
-    if (path.length === 2) fx(s, { t: 'move', id: target.id, path });
+    if (path.length === 2) fx(s, { t: 'move', id: target.id, path, forced: true });
     enemyEnters(s, target, key(opts[0]));
     if (target.hp <= 0) return;
   }
@@ -803,7 +803,7 @@ function heroAttack(s: State, eff: AttackEff, target: Fig, extra: { bonus: numbe
   const dis = has(h, 'muddle') || (ranged && distance(h.pos, target.pos) === 1);
   const d = drawMod(s, 'hero', value, adv, dis);
   s.lastMod = { who: h.name, cells: d.cells, used: d.used };
-  fx(s, { t: 'mod', id: h.id, ...d.fx });
+  fx(s, { t: 'mod', id: h.id, to: target.id, ...d.fx });
   const pierce = (eff.pierce ?? 0) + extra.pierce + (d.used.pierce ?? 0);
   const shield = Math.max(0, enemyShield(s, target) - pierce);
   const dmg = Math.max(0, d.damage - shield);
@@ -1108,7 +1108,7 @@ function enemyAttack(s: State, f: Fig, eff: AttackEff) {
   const ranged = (eff.range ?? 1) > 1;
   const d = drawMod(s, 'enemy', value, has(f, 'strengthen'), has(f, 'muddle') || (ranged && distance(f.pos, h.pos) === 1));
   s.lastMod = { who: f.name, cells: d.cells, used: d.used };
-  fx(s, { t: 'mod', id: f.id, ...d.fx });
+  fx(s, { t: 'mod', id: f.id, to: h.id, ...d.fx });
   const shield = Math.max(0, heroShield(s) - (eff.pierce ?? 0) - extra.pierce - (d.used.pierce ?? 0));
   const dmg = Math.max(0, d.damage - shield);
   log(s, `${f.name} ataca: ${value} ${modLabel(d.used)}${shield ? `, escudo ${shield}` : ''} → ${dmg}.`);

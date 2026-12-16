@@ -963,19 +963,33 @@ async function playFx(s: State, list: Fx[]) {
       const el = figEl(e.id);
       if (!el || e.path.length < 2) continue;
       const lk = look(e.id);
-      const step = (e.jump ? 150 : 200) * FAST();
-      const frames = e.path.map((k) => {
+      const segs = e.path.length - 1;
+      // Caminar: 1 a 2 s hasta el destino, casilla por casilla (el camino ya rodea obstáculos).
+      // Saltar o volar: un arco directo. Empujes y atracciones: rápidos.
+      const total = (e.forced ? 260 * segs : e.jump ? Math.min(1600, Math.max(1000, 320 * segs)) : Math.min(2000, Math.max(1000, 420 * segs))) * FAST();
+      const step = total / segs;
+      const rel = (k: string) => {
         const a = center(s, parseKey(k)), b = center(s, pos.get(e.id)!);
-        return { transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` };
+        return { x: a.x - b.x, y: a.y - b.y };
+      };
+      let frames: Keyframe[] = e.path.map((k) => {
+        const o = rel(k);
+        return { transform: `translate(${o.x}px, ${o.y}px)` };
       });
-      if (e.jump) frames.splice(1, frames.length - 2);
-      const goLeft = center(s, parseKey(e.path[e.path.length - 1])).x < center(s, parseKey(e.path[0])).x;
+      if (e.jump) {
+        const a = rel(e.path[0]), b = rel(e.path[segs]);
+        const lift = 18 + 6 * Math.min(segs, 4);
+        frames = Array.from({ length: 11 }, (_, i) => i / 10).map((t) => ({
+          transform: `translate(${a.x + (b.x - a.x) * t}px, ${a.y + (b.y - a.y) * t - lift * 4 * t * (1 - t)}px)`,
+        }));
+      }
+      const goLeft = center(s, parseKey(e.path[segs])).x < center(s, parseKey(e.path[0])).x;
       el.classList.add('moving');
       let runner: Promise<Element> | null = null;
       if (lk.run) {
         el.classList.add('acting');
         const c = center(s, pos.get(e.id)!);
-        const loops = Math.max(1, Math.ceil((step * (e.path.length - 1)) / ((1000 / 14) * lk.run.frames * FAST())));
+        const loops = Math.max(1, Math.ceil(total / ((1000 / 14) * lk.run.frames * FAST())));
         runner = playRun(el, lk.run, loops, c.x, c.y - 2, sizeOf(e.id), goLeft);
       }
       if (!e.jump)
@@ -983,7 +997,7 @@ async function playFx(s: State, list: Fx[]) {
           const p = center(s, parseKey(e.path[i - 1]));
           setTimeout(() => void playStrip(svg, { file: 'fx-polvo.png', frames: 8 }, p.x, p.y + 12, 26, 20, { frame: 48 }), step * (i - 1));
         }
-      await el.animate(frames, { duration: step * (e.path.length - 1), easing: 'linear', fill: 'forwards' }).finished;
+      await el.animate(frames, { duration: total, easing: 'linear', fill: 'forwards' }).finished;
       setOff(e.id, e.path[e.path.length - 1]);
       el.getAnimations().forEach((a) => a.cancel());
       if (runner) await runner;
@@ -1068,30 +1082,56 @@ const FACES: [string, number, number, number][] = [
 ];
 const cubeHtml = () => `<div class="cube">${FACES.map(([f, k]) => `<div class="face ${f}">${SYM[k]}</div>`).join('')}</div>`;
 
-/** Dado de modificadores: rueda, cae en una columna (1-3) y marca la casilla de la fila de la tabla. */
+/**
+ * Dado de modificadores: muestra el dado y la tabla completa con la fila en juego,
+ * espera a que el jugador toque «Tirar», rueda, cae en una columna (1-3) y marca la casilla.
+ */
 async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
-  const wrap = root.querySelector('.mapwrap');
-  if (!wrap) return;
-  const who = e.id === 'hero' ? s.defs.hero.name : s.enemies.find((f) => f.id === e.id)?.name ?? '';
-  const box = document.createElement('div');
-  box.className = `dice ${e.id === 'hero' ? 'mine' : 'foe'}`;
-  const rowDots = Array.from({ length: e.rows }, (_, i) => `<i class="${i === e.row ? 'on' : ''}"></i>`).join('');
-  box.innerHTML = `<div class="d-who">${esc(who)} · ataque ${e.value}${e.two ? ` · <b>${e.two === 'adv' ? 'ventaja' : 'desventaja'}</b>` : ''}</div>
+  const nameOf = (id?: string) => (!id ? '' : id === 'hero' ? s.defs.hero.name : s.enemies.find((f) => f.id === id)?.name ?? '');
+  const mine = e.id === 'hero';
+  const who = mine ? `${esc(nameOf('hero'))} ataca${e.to ? ` a ${esc(nameOf(e.to))}` : ''}` : `${esc(nameOf(e.id))} te ataca`;
+  const table = e.table ?? [e.cells];
+  const rowAt = e.table ? e.row : 0;
+  const ov = document.createElement('div');
+  ov.className = 'dice-ov';
+  const rows = table
+    .map(
+      (r, i) => `<tr class="${i === rowAt ? 'on' : ''}"><th>${i === rowAt ? '▶' : ''}${i + 1}</th>${r
+        .map((c, j) => `<td${i === rowAt ? ` data-col="${j}"` : ''}>${esc(modLabel(c))}</td>`)
+        .join('')}</tr>`,
+    )
+    .join('');
+  ov.innerHTML = `<div class="dice ${mine ? 'd-mine' : 'd-foe'}">
+    <div class="d-who">${who}</div>
+    <div class="d-val">Ataque ${e.value}${e.two ? ` · <b>${e.two === 'adv' ? 'ventaja: 2 dados, el mejor' : 'desventaja: 2 dados, el peor'}</b>` : ''}</div>
     <div class="d-dice">${e.picks.map(() => `<div class="die3d"><div class="shadow"></div>${cubeHtml()}</div>`).join('')}</div>
-    <div class="d-row"><span class="d-dots" title="Fila de la tabla">${rowDots}</span>${e.cells
-      .map((c, i) => `<span class="d-cell" data-col="${i}"><i>${SYM[i]}</i>${esc(modLabel(c))}</span>`)
-      .join('')}</div>
-    <div class="d-res"></div>`;
-  wrap.appendChild(box);
+    <table class="d-table"><thead><tr><th>Fila</th>${SYM.map((x) => `<th><i>${x}</i></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <div class="d-res">&nbsp;</div>
+    <button class="btn d-roll">🎲 Tirar</button>
+  </div>`;
+  root.appendChild(ov);
   const T = FAST();
-  const dice = [...box.querySelectorAll<HTMLElement>('.die3d')];
+  ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 * T });
+  const dice = [...ov.querySelectorAll<HTMLElement>('.die3d')];
+  // En reposo: cada dado muestra una cara al azar y se balancea un poco.
+  const idle = dice.map((d) => {
+    const [, , rx, ry] = FACES[Math.floor(Math.random() * FACES.length)];
+    d.querySelector<HTMLElement>('.cube')!.style.transform = `rotateX(${rx - 18}deg) rotateY(${ry + 24}deg)`;
+    return d.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], { duration: 1200, iterations: Infinity, easing: 'ease-in-out' });
+  });
+  const btn = ov.querySelector<HTMLButtonElement>('.d-roll')!;
+  ov.querySelector<HTMLElement>('tr.on')?.scrollIntoView?.({ block: 'nearest' });
+  await new Promise<void>((r) => (btn.onclick = () => r()));
+  btn.disabled = true;
+  btn.textContent = '…';
+  idle.forEach((a) => a.cancel());
   const rolls = dice.map((d, i) => {
     const opts = FACES.filter((f) => f[1] === e.picks[i]);
     const [, , rx, ry] = opts[Math.floor(Math.random() * opts.length)];
     const sx = (Math.random() < 0.5 ? -1 : 1) * (720 + Math.floor(Math.random() * 3) * 90);
     const sy = (Math.random() < 0.5 ? -1 : 1) * (540 + Math.floor(Math.random() * 3) * 90);
     const cube = d.querySelector<HTMLElement>('.cube')!;
-    const dur = (900 + i * 120) * T;
+    const dur = (1000 + i * 140) * T;
     const spin = cube.animate(
       [
         { transform: `rotateX(${rx + sx}deg) rotateY(${ry + sy}deg) rotateZ(${Math.random() * 90}deg)` },
@@ -1100,15 +1140,16 @@ async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
       ],
       { duration: dur, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' },
     );
-    // Lanzamiento con rebotes: entra desde la izquierda y arriba, pega en la mesa dos veces.
+    // Salta desde la mano y rebota dos veces en la mesa.
     d.animate(
       [
-        { transform: `translate(${-70 - i * 20}px, -34px)`, opacity: 0 },
-        { transform: 'translate(-26px, 4px)', opacity: 1, offset: 0.35 },
-        { transform: 'translate(-12px, -12px)', opacity: 1, offset: 0.55 },
-        { transform: 'translate(-3px, 2px)', opacity: 1, offset: 0.75 },
-        { transform: 'translate(0, -3px)', opacity: 1, offset: 0.88 },
-        { transform: 'translate(0, 0)', opacity: 1 },
+        { transform: 'translate(0, 0)' },
+        { transform: `translate(${(i ? 1 : -1) * 18}px, -46px)`, offset: 0.25 },
+        { transform: 'translate(0, 4px)', offset: 0.5 },
+        { transform: 'translate(0, -14px)', offset: 0.68 },
+        { transform: 'translate(0, 2px)', offset: 0.84 },
+        { transform: 'translate(0, -3px)', offset: 0.93 },
+        { transform: 'translate(0, 0)' },
       ],
       { duration: dur, easing: 'ease-out', fill: 'forwards' },
     );
@@ -1118,18 +1159,19 @@ async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
   dice.forEach((d, i) => {
     if (dice.length > 1 && i !== e.used) d.classList.add('lost');
   });
-  await wait(80 * T);
   const col = e.picks[e.used];
-  for (const c of box.querySelectorAll<HTMLElement>('.d-cell')) {
+  for (const c of ov.querySelectorAll<HTMLElement>('td[data-col]')) {
     const k = Number(c.dataset.col);
     if (k === col) c.classList.add('hit');
     else if (e.picks.includes(k)) c.classList.add('alt');
   }
-  const res = box.querySelector<HTMLElement>('.d-res')!;
+  const res = ov.querySelector<HTMLElement>('.d-res')!;
   res.textContent = `${e.value} ${modLabel(e.cells[col])} → ${e.total}`;
   res.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260 * T, fill: 'forwards' });
-  await wait(560 * T);
-  void box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 * T, fill: 'forwards' }).finished.then(() => box.remove());
+  btn.style.visibility = 'hidden';
+  await wait(1300 * T);
+  await ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 * T, fill: 'forwards' }).finished;
+  ov.remove();
 }
 
 /** Tira de carrera en bucle durante el desplazamiento. */
