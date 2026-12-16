@@ -1,3 +1,4 @@
+import '@fontsource/silkscreen/latin-700.css';
 import './bd.css';
 import { startBd } from './ui';
 

@@ -249,13 +249,16 @@ const savedGame = () => (ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' ?
 
 function homeHtml(): string {
   const g = savedGame();
+  const items: [string, string][] = [
+    ...(g ? ([['data-continue', 'Continuar']] as [string, string][]) : []),
+    ['data-go="heroes"', g ? 'Nueva partida' : 'Jugar'],
+    ['data-login', 'Iniciar sesión'],
+  ];
+  const lk = HERO_SPRITE.tejon;
+  const cursor = `<i class="h-cur" style="background-image:url('${ASSET(lk.file)}');background-size:${lk.frames * 100}% 100%;--f:${lk.frames}"></i>`;
   return `<div class="home">
     <img class="h-cover" src="${ASSET('portada.jpg')}" alt="Portada">
-    <div class="h-btns">
-      ${g ? `<button class="btn" data-continue>Continuar: ${g.scenario.number}. ${esc(g.scenario.name)}</button>` : ''}
-      <button class="btn ${g ? 'red' : ''}" data-go="heroes">${g ? 'Nueva partida' : 'Entrar'}</button>
-      ${CREDITS}
-    </div></div>`;
+    <nav class="h-menu">${items.map(([a, t], i) => `<button class="h-opt ${i === 0 ? 'on' : ''}" ${a}>${i === 0 ? cursor : ''}<span>${esc(t)}</span></button>`).join('')}</nav></div>`;
 }
 
 function heroesHtml(): string {
@@ -735,6 +738,16 @@ function bind() {
       else ui.flipped.add(k);
       f.classList.toggle('flipped');
     };
+  // Menú de inicio: el cursor (el tejón) sigue a la opción que se señala.
+  for (const b of q('.h-opt'))
+    b.onpointerenter = () => {
+      const cur = root.querySelector('.h-cur');
+      if (!cur || b.classList.contains('on')) return;
+      for (const o of q('.h-opt')) o.classList.remove('on');
+      b.classList.add('on');
+      b.prepend(cur);
+    };
+  for (const b of q('[data-login]')) b.onclick = () => toast('Iniciar sesión estará disponible pronto.');
   for (const b of q('[data-continue]'))
     b.onclick = () => {
       ui.flow = { kind: 'game' };
