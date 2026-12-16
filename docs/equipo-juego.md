@@ -35,7 +35,15 @@ Ya configurado en el repo:
 
 ## Cómo lanzarlo (en tu PC con Windows)
 La pestaña Code de la app **no** tiene equipos: hay que usar la terminal.
-1. Abre PowerShell en la carpeta del repo, en la rama `bugs-dungeon` (`git checkout bugs-dungeon` y `git pull`).
+1. La primera vez, clona el repo **fuera de OneDrive** (OneDrive se atraganta con `node_modules`) e instala dependencias:
+   ```powershell
+   cd $HOME
+   git clone -b bugs-dungeon https://github.com/maxodog/garden-crawler.git
+   cd garden-crawler
+   npm install
+   ```
+   Si falta Git o Node: `winget install Git.Git` y `winget install OpenJS.NodeJS.LTS` (luego abre otra PowerShell).
+   Las veces siguientes: `cd $HOME\garden-crawler` y `git pull`.
 2. Ejecuta `claude` (con `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` ya activo en tu `~/.claude/settings.json`).
 3. La primera vez, acepta confiar en la carpeta (necesario para que use `.claude/agents/`).
 4. Pega la orden de abajo. Con ↑/↓ y Enter ves a cada agente; Ctrl+T muestra las tareas.
