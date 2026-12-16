@@ -33,7 +33,7 @@ export function cardHtml(hero: BdHero, id: string, side: 'A' | 'B', extra = '', 
     const txt = k === 'top' ? '⚔️2' : '👣2';
     return a ? `<button class="c-basic ${k === "top" ? "bt" : "bb"}" ${a}>${txt}</button>` : `<span class="c-basic ${k === "top" ? "bt" : "bb"} ${off}">${txt}</span>`;
   };
-  return `<div class="card hero-${hid} side-${side} ${extra}" ${attrs}>
+  return `<div class="card hero-${hid} side-${side} ${extra}" data-cid="${id}" data-cside="${side}" data-hid="${hid}" ${attrs}>
     <div class="c-head"><span class="c-side">${side}</span><b>${esc(c.name)}</b><span class="c-lvl">${def.level}</span></div>
     ${c.element ? `<span class="c-el" title="Elemento">${ELEMENT_ICON[c.element]}</span>` : ''}
     ${halfHtml(c.top, 'top', play?.top ?? '', play && !play.top ? 'off' : '')}

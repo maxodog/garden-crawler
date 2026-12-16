@@ -1,3 +1,4 @@
+import { bdContent } from '../content';
 import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from '../describe';
 import { DIFFICULTIES, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
 import type { HalfName, State } from '../engine';
@@ -11,49 +12,59 @@ import { cardHtml, flipHtml } from './hand';
 import type { CardPlay } from './hand';
 import { damageHtml, endHtml, infoHtml, itemAskHtml } from './sheets';
 
+/** Objetivo del escenario. PUNTO DE ENCHUFE (backend): reemplazar por `objective(s)` cuando exista. */
+export function objectiveText(s: State): string {
+  const n = living(s).length;
+  const sc = bdContent.scenarios[s.scenario.number];
+  if (sc.goal === 'killAll') return n ? `Vence a ${n} ${n === 1 ? 'bicho' : 'bichos'}` : '¡Todos vencidos!';
+  return sc.intro;
+}
+
+const SPEEDS: Record<number, string> = { 1: '1×', 2: '2×', 3: '⚡' };
+
 export function gameHtml(s: State): string {
   const hl = highlights(s);
   const els = available(s)
     .map((i) => i.elements.map((e) => ELEMENT_ICON[e]).join('/'))
     .join(' ');
   const bonus = heroAttackBonus(s);
-  const top = `<div class="top">
-    <button class="mini" data-go="menu">☰</button>
-    <div class="title"><b>${s.scenario.number}. ${esc(s.scenario.name)}</b><span>Ronda ${s.round}${s.difficulty && s.difficulty !== 'estandar' ? ` · ${esc(DIFFICULTIES.find((d) => d.id === s.difficulty)?.name ?? '')}` : ''}</span></div>
-    <div class="hpbox">❤️ ${s.hero.hp}/${s.hero.maxHp}${heroShield(s) ? ` 🛡${heroShield(s)}` : ''}${bonus ? ` ⚔️+${bonus}` : ''}</div></div>
-    <div class="sub"><span>Elementos: ${els || '—'}</span><span>${s.hero.conditions.map((c) => COND_ICON[c.c] + COND_TEXT[c.c]).join(' ')}</span></div>`;
-  const order = s.order.length
-    ? `<div class="order">${s.order
-        .map((a, i) => {
-          const name = a.kind === 'hero' ? '🛡️' : `${figName(s, a.figureId)}`;
-          return `<span class="${i === s.orderIndex ? 'now' : i < s.orderIndex ? 'past' : ''}">${a.initiative} ${name}</span>`;
-        })
-        .join('')}</div>`
-    : '';
-  const foes = living(s);
-  const bugs = foes.length
-    ? `<div class="foes">${foes
-        .map((f) => {
-          const lk = lookOf(s, f.defId);
-          const sh = enemyShield(s, f);
-          const cs = f.conditions.map((x) => COND_ICON[x.c]).join('');
-          const low = f.hp <= Math.ceil(f.maxHp / 3) ? ' low' : '';
-          return `<button class="foe${low}${s.current?.figureId === f.id ? ' now' : ''}" data-fig="${f.id}">
-            <i style="background-image:url('${ASSET(lk.file)}');background-size:${lk.frames * 100}% 100%"></i>
-            <b>${f.n}</b><span class="fhp">❤${f.hp}<small>/${f.maxHp}</small></span>${sh ? `<span>🛡${sh}</span>` : ''}${cs ? `<span>${cs}</span>` : ''}</button>`;
-        })
-        .join('')}</div>`
-    : '';
-  const its = (s.items ?? [])
+  const top = `<header class="top">
+    <button class="mini" data-go="menu" data-pause aria-label="Pausa">☰</button>
+    <div class="title"><b>${s.scenario.number}. ${esc(s.scenario.name)}</b><span class="goal">🎯 ${esc(objectiveText(s))}</span></div>
+    <div class="hpbox" aria-label="Vida">❤️ ${Math.max(0, s.hero.hp)}/${s.hero.maxHp}${heroShield(s) ? ` 🛡${heroShield(s)}` : ''}${bonus ? ` ⚔️+${bonus}` : ''}</div>
+    <button class="mini speed" data-speed aria-label="Velocidad">${SPEEDS[ui.speed]}</button></header>`;
+  const diff = s.difficulty && s.difficulty !== 'estandar' ? ` · ${esc(DIFFICULTIES.find((d) => d.id === s.difficulty)?.name ?? '')}` : '';
+  const status = `<div class="status"><span class="rnd">Ronda ${s.round}${diff}</span><span data-elements>Elem. ${els || '—'}</span>${s.hero.conditions
+    .map((c) => `<span class="cond" data-cond="${c.c}">${COND_ICON[c.c]} ${COND_TEXT[c.c]}</span>`)
+    .join('')}${(s.items ?? [])
     .map((it) => {
       const d = s.defs.items![it.id];
-      return `<span class="itm ${it.status}" title="${esc(d.text)}">${SLOT_ICON[d.slot]}${esc(d.name)}${it.status === 'spent' ? ' ⤵' : it.status === 'lost' ? ' ✖' : ''}</span>`;
+      return `<span class="itm ${it.status}" data-itemid="${it.id}">${SLOT_ICON[d.slot]}${esc(d.name)}${it.status === 'spent' ? ' ⤵' : it.status === 'lost' ? ' ✖' : ''}</span>`;
     })
-    .join('');
-  const lastLog = s.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('');
+    .join('')}</div>`;
+  const order = `<div class="order">${s.order
+    .map((a, i) => {
+      const name = a.kind === 'hero' ? '⭐' : `${figName(s, a.figureId)}`;
+      return `<span class="${i === s.orderIndex ? 'now' : i < s.orderIndex ? 'past' : ''}">${a.initiative} ${name}</span>`;
+    })
+    .join('')}</div>`;
+  const foes = living(s);
+  const bugs = `<div class="foes">${foes
+    .map((f) => {
+      const lk = lookOf(s, f.defId);
+      const sh = enemyShield(s, f);
+      const cs = f.conditions.map((x) => COND_ICON[x.c]).join('');
+      const low = f.hp <= Math.ceil(f.maxHp / 3) ? ' low' : '';
+      return `<button class="foe${low}${s.current?.figureId === f.id ? ' now' : ''}" data-fig="${f.id}" aria-label="${esc(f.name)}">
+        <i style="background-image:url('${ASSET(lk.file)}');background-size:${lk.frames * 100}% 100%"></i>
+        <b>${f.n}</b><span class="fhp">❤${Math.max(0, f.hp)}<small>/${f.maxHp}</small></span>${sh ? `<span>🛡${sh}</span>` : ''}${cs ? `<span>${cs}</span>` : ''}</button>`;
+    })
+    .join('')}</div>`;
+  const lastLog = s.log.slice(-4).map((l) => `<div>${esc(l)}</div>`).join('');
   const mod = s.lastMod ? `<div class="mod">${esc(s.lastMod.who)}: ${s.lastMod.cells.map((c) => esc(modLabel(c))).join(' / ')}</div>` : '';
-  return `<div class="game ${ui.animating ? 'anim' : ''}">${top}${its ? `<div class="itms">${its}</div>` : ''}${order}${bugs}<div class="mapwrap">${mapHtml(s, hl)}</div>
-    <div class="log" data-log>${mod}${lastLog}</div>
+  return `<div class="game ${ui.animating ? 'anim' : ''}">${top}
+    <aside class="side">${order}${bugs}${status}<div class="log" data-log tabindex="-1">${mod}${lastLog}</div></aside>
+    <div class="mapwrap">${mapHtml(s, hl)}</div>
     <div class="panel bottom">${bottomHtml(s)}</div>
     ${ui.showLog ? `<div class="sheet" data-close><div class="panel scroll">${s.log.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>` : ''}
     ${ui.info ? infoHtml(s, ui.info) : ''}
@@ -83,19 +94,18 @@ export function bottomHtml(s: State): string {
           .join(' ')}</div>`
       : '';
     const ready = ui.selected.length === 2;
-    return `<div class="hint">Elige 2 cartas. La marcada con ⭐ da la iniciativa (toca de nuevo una elegida para cambiarla).
-      Mano ${s.hand.length} · Descarte ${s.discard.length} · Perdidas ${s.lost.length}</div>${active}
-      <div class="hand">${hand}</div>
-      <div class="row"><button class="btn red" data-longrest ${s.hand.length + s.discard.length >= 2 ? '' : 'disabled'}>Descanso largo</button>
+    return `<div class="hint hl"><span>Elige 2 cartas · ⭐ da la iniciativa</span><span class="cnt">Mano ${s.hand.length} · Desc. ${s.discard.length} · Perd. ${s.lost.length}</span></div>${active}
+      <div class="hand sel">${hand}</div>
+      <div class="row"><button class="btn alt" data-longrest ${s.hand.length + s.discard.length >= 2 ? '' : 'disabled'}>Descanso largo</button>
       <button class="btn" data-play ${ready ? '' : 'disabled'}>Jugar</button></div>`;
   }
   if (s.phase === 'endRound') {
     if (s.restPick)
       return `<div class="hint">Descanso corto: pierdes <b>${esc(cardDef(s, s.restPick.candidate).sides.A.name)}</b>. Tócala para ver su otro lado.</div>
         <div class="hand pick">${flipHtml(s.defs.hero, s.restPick.candidate, 'A', `rest:${s.restPick.candidate}`)}</div>
-        <div class="row"><button class="btn red" data-reroll ${s.restPick.rerolled ? 'disabled' : ''}>Cambiar (1 daño)</button><button class="btn" data-confirmrest>Aceptar</button></div>`;
+        <div class="row"><button class="btn alt" data-reroll ${s.restPick.rerolled ? 'disabled' : ''}>Cambiar (1 daño)</button><button class="btn" data-confirmrest>Aceptar</button></div>`;
     return `<div class="hint">Fin de ronda. ¿Descanso corto? Recuperas el descarte (${s.discard.length}) y pierdes 1 carta al azar.</div>
-      <div class="row"><button class="btn red" data-shortrest>Descanso corto</button><button class="btn" data-skiprest>Seguir</button></div>`;
+      <div class="row"><button class="btn alt" data-shortrest>Descanso corto</button><button class="btn" data-skiprest>Seguir</button></div>`;
   }
   if (heroTurnInput(s) && s.selection?.longRest) {
     const all = [...s.hand.map((c) => ({ c, where: 'Mano' })), ...s.discard.map((c) => ({ c, where: 'Descarte' }))];
@@ -105,7 +115,7 @@ export function bottomHtml(s: State): string {
     const sel = ui.loseSel && all.some((x) => x.c.id === ui.loseSel) ? ui.loseSel : null;
     return `<div class="hint">Descanso largo: te curas 2 y pierdes 1 carta. Toca una carta para darla vuelta; marca con ✖ la que pierdes.</div>
       <div class="hand pick">${cards}</div>
-      <div class="row"><button class="btn red" data-longlose="${sel ?? ''}" ${sel ? '' : 'disabled'}>${sel ? `Perder «${esc(cardDef(s, sel).sides.A.name)}»` : 'Marca una carta con ✖'}</button></div>`;
+      <div class="row"><button class="btn danger" data-longlose="${sel ?? ''}" ${sel ? '' : 'disabled'}>${sel ? `Perder «${esc(cardDef(s, sel).sides.A.name)}»` : 'Marca una carta con ✖'}</button></div>`;
   }
   if (heroTurnInput(s) && ui.itemUse) return itemUseHtml(s);
   if (heroTurnInput(s)) {
@@ -127,7 +137,7 @@ export function bottomHtml(s: State): string {
         return cardHtml(s.defs.hero, c.id, c.side, used ? 'used' : '', '', play);
       })
       .join('');
-    return `<div class="hint">Tu turno: toca la mitad de arriba de una carta y la de abajo de la otra (⚔️2 / 👣2 = acción básica).</div>${turnItemsHtml(s)}<div class="hand play">${cards}</div>`;
+    return `<div class="hint">Tu turno: arriba de una carta y abajo de la otra.</div>${turnItemsHtml(s)}<div class="hand play">${cards}</div>`;
   }
   return `<div class="hint">${s.current ? `Turno de ${esc(s.current.figureId === 'hero' ? s.hero.name : figure(s, s.current.figureId).name)}…` : 'Los enemigos actúan…'}</div>`;
 }
@@ -154,7 +164,7 @@ export function itemUseHtml(s: State) {
       .map((c) => `<button class="chip" data-itemcond="${c.c}">${COND_ICON[c.c]} ${COND_TEXT[c.c]}</button>`)
       .join(' ')}`;
   return `<div class="hint"><b>${SLOT_ICON[d.slot]} ${esc(d.name)}</b>: ${esc(d.text)}</div><div class="hint">${ask}</div>
-    <div class="row"><button class="btn red" data-itemcancel>Cancelar</button>${u.target ? '<button class="btn" data-itemok>Aceptar</button>' : ''}</div>`;
+    <div class="row"><button class="btn alt" data-itemcancel>Cancelar</button>${u.target ? '<button class="btn" data-itemok>Aceptar</button>' : ''}</div>`;
 }
 
 export function pickHtml(s: State, p: Pick): string {
@@ -164,7 +174,7 @@ export function pickHtml(s: State, p: Pick): string {
     const ids = attackItems(s, e);
     return `<div class="hint"><b>${esc(describeEffect(e))}</b></div><div class="hint">¿Usas un objeto en este ataque? Toca para marcarlo.</div>
       <div class="items">${ids.map((id) => itemHtml(s.defs.items![id], chosen.includes(id) ? 'on' : '', `data-atkitem="${id}"`, chosen.includes(id) ? '✔ se usa' : '')).join('')}</div>
-      <div class="row"><button class="btn red" data-cancel>Cancelar</button><button class="btn" data-atkgo>${chosen.length ? 'Atacar con objeto' : 'Atacar sin objeto'}</button></div>`;
+      <div class="row"><button class="btn alt" data-cancel>Cancelar</button><button class="btn" data-atkgo>${chosen.length ? 'Atacar con objeto' : 'Atacar sin objeto'}</button></div>`;
   }
   const eff = p.effects[p.index];
   let ask = '';
@@ -186,7 +196,7 @@ export function pickHtml(s: State, p: Pick): string {
   else ask = esc(describeEffect(eff));
   const needs = eff.type === 'move' || eff.type === 'control' || eff.type === 'condition' || (eff.type === 'attack' && !eff.targetMovedThrough && !eff.allAdjacent);
   return `<div class="hint"><b>${esc(describeEffect(eff))}</b></div><div class="hint">${ask}</div>
-    <div class="row"><button class="btn red" data-cancel>Cancelar</button>
-    ${needs ? '<button class="btn red" data-skip>Saltar</button>' : ''}
+    <div class="row"><button class="btn alt" data-cancel>Cancelar</button>
+    ${needs ? '<button class="btn alt" data-skip>Saltar</button>' : ''}
     <button class="btn" data-next ${eff.type === 'attack' && eff.area && p.choices[p.index]?.area === undefined ? 'disabled' : ''}>${needs && !p.choices[p.index] ? 'Continuar' : 'Aceptar'}</button></div>`;
 }

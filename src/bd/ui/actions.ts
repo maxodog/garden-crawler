@@ -6,10 +6,12 @@ import { heroesHtml, homeHtml, menuHtml, prepHtml } from './screens';
 import { previewState } from './board';
 import { gameHtml } from './game';
 import { bind } from './bind';
-import { playFx } from './fx';
+import { afterRender, initInput } from './input';
+import { playFx, speedK } from './fx';
 
 export function startBd(el: HTMLElement) {
   setRoot(el);
+  initInput();
   try {
     const saved = localStorage.getItem(SAVE);
     if (saved) {
@@ -63,7 +65,7 @@ export function autoStep() {
   setTimeout(() => {
     ui.busy = false;
     if (ui.s && ui.flow.kind === 'game' && canStep(ui.s)) act(() => step(ui.s!));
-  }, 550);
+  }, 550 * speedK());
 }
 
 // ---------- Render ----------
@@ -76,6 +78,7 @@ export function render() {
   else if (f.kind === 'prep') root.innerHTML = prepHtml(f);
   else root.innerHTML = gameHtml(ui.s!);
   bind();
+  afterRender();
 }
 
 export function beginPick(cardId: string, half: HalfName, basic: boolean) {

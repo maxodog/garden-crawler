@@ -4,14 +4,17 @@ import type { Fx, State } from '../engine';
 import type { Hex } from '../../engine/types';
 import { ASSET } from './assets';
 import type { Strip } from './assets';
-import { esc, root } from './state';
+import { esc, root, ui } from './state';
+import { applyCursor, refocus, tagFocusables } from './focus';
 import { center, figSize, lookOf, sprite } from './board';
 
 // ---------- Animaciones ----------
 
 export const SVGNS = 'http://www.w3.org/2000/svg';
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-export const FAST = () => (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1);
+/** Multiplicador de tiempos: velocidad elegida (1×, 2×, casi instantánea) y «reducir movimiento». */
+export const speedK = () => (ui.speed === 3 ? 0.05 : ui.speed === 2 ? 0.5 : 1);
+export const FAST = () => speedK() * (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1);
 
 /** Tira de cuadros que se reproduce una vez sobre el mapa (o dentro de una figura). */
 export function playStrip(parent: Element, st: Strip, x: number, y: number, size: number, fps: number, opts: { flip?: boolean; frame?: number; keep?: boolean; rot?: number; loops?: number } = {}) {
@@ -274,7 +277,13 @@ export async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
   });
   const btn = ov.querySelector<HTMLButtonElement>('.d-roll')!;
   ov.querySelector<HTMLElement>('tr.on')?.scrollIntoView?.({ block: 'nearest' });
-  await new Promise<void>((r) => (btn.onclick = () => r()));
+  // El dado siempre se tira a mano (decisión de Max): Enter, Espacio, T o tocar el recuadro.
+  refocus();
+  await new Promise<void>((r) => {
+    const go = () => r();
+    btn.onclick = go;
+    ov.querySelector<HTMLElement>('.dice')!.onclick = go;
+  });
   btn.disabled = true;
   btn.textContent = '…';
   idle.forEach((a) => a.cancel());
@@ -325,6 +334,8 @@ export async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
   await wait(1300 * T);
   await ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 * T, fill: 'forwards' }).finished;
   ov.remove();
+  tagFocusables();
+  applyCursor();
 }
 
 /** Tira de carrera en bucle durante el desplazamiento. */

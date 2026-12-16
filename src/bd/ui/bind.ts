@@ -1,3 +1,4 @@
+import { ask } from './dialog';
 import { key, parseKey } from '../../engine/hex';
 import { bdContent } from '../content';
 import { NEGATIVE, answerItemAsk, chooseCards, chooseLongRest, confirmShortRest, controlMoveOptions, dismissActive, equipError, heroLongRest, heroMoveOptions, heroUseItem, resolveDamage, shortRest, shortRestReroll, skipRest, targetsInRange } from '../engine';
@@ -12,20 +13,25 @@ import { act, advancePick, autoStep, beginPick, render, startGame } from './acti
 export function bind() {
   const q = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
   for (const b of q('[data-go]'))
-    b.onclick = () => {
+    b.onclick = async () => {
       const go = b.dataset.go as 'menu' | 'home' | 'heroes';
-      if (ui.flow.kind === 'game' && ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && !confirm('¿Salir? La partida se guarda.')) return;
+      if (ui.flow.kind === 'game' && ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && !(await ask('¿Salir al menú? La partida se guarda.', 'Salir', 'Seguir jugando'))) return;
       ui.flow = { kind: go };
       render();
     };
-  for (const b of q('[data-sc]'))
+  for (const b of q('[data-speed]'))
     b.onclick = () => {
+      ui.speed = ui.speed === 1 ? 2 : ui.speed === 2 ? 3 : 1;
+      render();
+    };
+  for (const b of q('[data-sc]'))
+    b.onclick = async () => {
       const n = Number(b.dataset.sc);
       const sc = bdContent.scenarios[n];
       ui.selected = [];
       ui.initiative = null;
       ui.pick = null;
-      if (ui.flow.kind === 'menu' && ui.s && ui.s.scenario.number === n && ui.s.defs.hero.id === currentHero() && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && confirm('Hay una partida guardada de este escenario. ¿Continuarla?')) {
+      if (ui.flow.kind === 'menu' && ui.s && ui.s.scenario.number === n && ui.s.defs.hero.id === currentHero() && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && (await ask('Hay una partida guardada de este escenario. ¿Continuarla?', 'Continuar', 'Empezar de nuevo'))) {
         ui.flow = { kind: 'game' };
         render();
         autoStep();
@@ -179,9 +185,9 @@ export function bind() {
       advancePick();
     };
   for (const b of q('[data-dismiss]'))
-    b.onclick = () => {
+    b.onclick = async () => {
       const a = s.active.find((x) => x.card.id === b.dataset.dismiss);
-      if (a?.duration === 'persistent' && confirm('¿Retirar esta carta activa? Pierdes su efecto y vuelve a tu mano o descarte.')) act(() => dismissActive(s, b.dataset.dismiss!));
+      if (a?.duration === 'persistent' && (await ask('¿Retirar esta carta activa? Pierdes su efecto y vuelve a tu mano o descarte.', 'Retirar', 'Dejarla'))) act(() => dismissActive(s, b.dataset.dismiss!));
     };
   for (const b of q('[data-shortrest]')) b.onclick = () => act(() => shortRest(s));
   for (const b of q('[data-skiprest]')) b.onclick = () => act(() => skipRest(s));

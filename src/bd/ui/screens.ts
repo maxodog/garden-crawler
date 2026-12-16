@@ -30,7 +30,8 @@ export function homeHtml(): string {
   const lk = HERO_SPRITE.tejon;
   const cursor = `<i class="h-cur" style="background-image:url('${ASSET(lk.file)}');background-size:${lk.frames * 100}% 100%;--f:${lk.frames}"></i>`;
   return `<div class="home">
-    <img class="h-cover" src="${ASSET('portada.jpg')}" alt="Portada">
+    <h1 class="sr-only">Garden Crawler</h1>
+    <img class="h-cover" src="${ASSET('portada.jpg')}" alt="Garden Crawler">
     <nav class="h-menu">${items.map(([a, t], i) => `<button class="h-opt ${i === 0 ? 'on' : ''}" ${a}>${i === 0 ? cursor : ''}<span>${esc(t)}</span></button>`).join('')}</nav></div>`;
 }
 
@@ -41,10 +42,10 @@ export function heroesHtml(): string {
       <img src="${portraitOf(h.id)}" alt=""><span>${esc(h.name)}</span></button>`)
     .join('');
   const soon = SOON.map(([img, name]) => `<div class="hero-pick soon"><img src="${ASSET(`retrato-${img}.jpg`)}" alt=""><span>${name}</span><em>Próximamente</em></div>`).join('');
-  return `<div class="menu">
+  return `<div class="menu"><div class="brand">Garden Crawler</div>
     <div class="ribbon">Elige tu héroe</div>
     <div class="panel"><div class="hero-grid">${playable}${soon}</div>
-      <div class="row"><button class="btn red" data-go="home">Volver</button><button class="btn" data-go="menu">Elegir etapa ›</button></div></div></div>`;
+      <div class="row"><button class="btn alt" data-go="home">Volver</button><button class="btn" data-go="menu">Elegir etapa ›</button></div></div></div>`;
 }
 
 export function menuHtml(): string {
@@ -62,12 +63,12 @@ export function menuHtml(): string {
     })
     .join('');
   const h = bdContent.heroes[HERO];
-  return `<div class="menu">
+  return `<div class="menu"><div class="brand">Garden Crawler</div>
     <div class="ribbon">Elige la etapa</div>
     <div class="panel">
       <button class="who" data-go="heroes"><img src="${portraitOf(HERO)}" alt=""><span><b>${esc(h.name)}</b><small>Cambiar héroe</small></span></button>
       <p class="hint">Con ${esc(h.name.toLowerCase())} la historia va ${ROUTE[HERO] ?? '1 → 2 → 3 → 5'}.</p>${rows}
-      <div class="row"><button class="btn red" data-go="home">Inicio</button></div></div>
+      <div class="row"><button class="btn alt" data-go="home">Inicio</button></div></div>
     ${CREDITS}</div>`;
 }
 
@@ -122,11 +123,11 @@ export function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
         </div></div>`;
     })
     .join('');
-  return `<div class="menu"><div class="ribbon">${sc.number}. ${esc(sc.name)}</div>
+  return `<div class="menu"><div class="brand">Garden Crawler</div><div class="ribbon">${sc.number}. ${esc(sc.name)}</div>
     <div class="panel"><div class="ribbon small">Dificultad de los enemigos</div>
     <div class="diffs">${DIFFICULTIES.map((d) => `<button class="chip ${f.difficulty === d.id ? 'on' : ''}" data-diff="${d.id}">${esc(d.name)}</button>`).join('')}</div>
     <p class="hint">Cambia la tabla de modificadores de los enemigos.</p>
     ${need ? '<div class="ribbon small">Cartas de nivel 2</div>' : ''}${ups}${pairs}${itemsPrepHtml(f)}
-    <div class="row"><button class="btn red" data-go="menu">Volver</button>
+    <div class="row"><button class="btn alt" data-go="menu">Volver</button>
     <button class="btn" data-start ${f.upgrades.length === need ? '' : 'disabled'}>Empezar</button></div></div></div>`;
 }

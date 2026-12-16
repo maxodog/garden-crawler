@@ -69,7 +69,17 @@ export const ui = {
   busy: false,
   fxSeen: 0,
   animating: false,
+  /** Teclado: el cursor de foco vive aquí (no en el DOM) y se vuelve a dibujar tras cada render. */
+  kb: false,
+  cursor: null as null | { zone: Zone; fid: string; x: number; y: number },
+  memX: 0,
+  memY: 0,
+  /** Ayuda de teclas visible. */
+  hints: true,
+  /** Velocidad de animaciones: 1 normal, 2 doble, 3 casi instantánea. */
+  speed: 1 as 1 | 2 | 3,
 };
+export type Zone = 'map' | 'main' | 'foes' | 'modal';
 
 export let root: HTMLElement;
 export function setRoot(el: HTMLElement) { root = el; }

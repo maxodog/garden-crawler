@@ -23,9 +23,9 @@ export function infoHtml(s: State, id: string) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="sheet" data-close><div class="panel"><b>${esc(f.name)}</b> ❤️ ${f.hp}/${f.maxHp}
+  return `<div class="sheet" data-close><div class="panel"><b>${esc(f.name)}</b> ❤️ ${Math.max(0, f.hp)}/${f.maxHp}
     ${f.conditions.length ? ' · ' + f.conditions.map((c) => COND_ICON[c.c] + COND_TEXT[c.c]).join(' ') : ''}
-    <div class="hint">${perm}</div><div class="cols">${cols}</div><p class="hint">Toca para cerrar.</p></div></div>`;
+    <div class="hint">${perm}</div><div class="cols">${cols}</div></div></div>`;
 }
 
 export function itemAskHtml(s: State) {
@@ -35,7 +35,7 @@ export function itemAskHtml(s: State) {
     <b>${esc(who)} te va a atacar</b>
     <div class="hint">¿Usas un objeto contra este ataque?</div>
     <div class="items">${a.ids.map((id) => itemHtml(s.defs.items![id], '', `data-askuse="${id}"`, 'Usar')).join('')}</div>
-    <div class="row"><button class="btn red" data-askno>No usar</button></div></div></div>`;
+    <div class="row"><button class="btn alt" data-askno>No usar</button></div></div></div>`;
 }
 
 export function damageHtml(s: State) {
@@ -55,7 +55,7 @@ export function damageHtml(s: State) {
     ${o.discardA.length ? `<div class="hint"><b>Descartar 1 carta</b> que está por su lado A:</div>${row(o.discardA, () => 'A', 'A', (id) => n?.type === 'discardA' && n.id === id)}` : ''}
     ${o.discardB.length >= 2 ? `<div class="hint"><b>Descartar 2 cartas</b> que están por su lado B (${ui.discardB.length}/2):</div>${row(o.discardB, () => 'B', 'B', (id) => ui.discardB.includes(id))}` : ''}
     ${o.lose.length ? `<div class="hint"><b>Perder 1 carta</b> de la mano o del descarte:</div>${row(o.lose, (id) => sideOf(s, id), 'L', (id) => n?.type === 'lose' && n.id === id)}` : ''}
-    <div class="row sticky"><button class="btn red" data-take>Recibir el daño (❤️ ${s.hero.hp} → ${s.hero.hp - d.amount})</button>
+    <div class="row sticky"><button class="btn danger" data-take>Recibir el daño (❤️ ${Math.max(0, s.hero.hp)} → ${Math.max(0, s.hero.hp - d.amount)})</button>
     ${confirmTxt ? `<button class="btn" data-negok>${confirmTxt}</button>` : ''}</div>
     </div></div>`;
 }
@@ -69,7 +69,7 @@ export function endHtml(s: State) {
     <div class="ribbon small">${won ? '¡Victoria!' : 'Derrota'}</div>
     <p>${esc(won ? sc.outro : (s.endReason ?? ''))}</p>
     ${won && sc.items.length ? `<div class="hint">Objetos de esta carta para ${esc(s.defs.hero.name)}:</div><div class="items">${sc.items.map((id) => bdContent.items?.[id]).filter((d): d is BdItem => !!d).map((d) => itemHtml(d)).join('')}</div>` : ''}
-    <div class="row"><button class="btn red" data-go="menu">Menú</button>
+    <div class="row"><button class="btn alt" data-go="menu">Menú</button>
     ${won && nextSc ? `<button class="btn" data-sc="${nextSc.number}">Seguir: ${nextSc.number}. ${esc(nextSc.name)}</button>` : ''}
     ${!won ? `<button class="btn" data-sc="${s.scenario.number}">Reintentar</button>` : ''}
     ${won && !nextSc ? '<span class="hint">Por ahora hay 5 escenarios.</span>' : ''}</div></div></div>`;

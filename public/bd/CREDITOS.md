@@ -1,0 +1,14 @@
+# Créditos de arte y fuentes (Garden Crawler / Bugs Dungeon)
+
+Inspirado en las reglas de Buttons & Bugs (solo mecánicas por equivalencia; nombres, textos y arte son propios o con licencia).
+
+| Recurso | Origen / autor | Licencia |
+| :- | :- | :- |
+| Bichos (`bicho-*.png`) | Spire Enemy Pack, Foozle | CC0 |
+| Terreno, obstáculos, trampas, héroes base | Tiny Swords, Pixel Frog | Licencia de Pixel Frog (uso libre, ver su página) |
+| Interior / decorados | Interior Small Fantasy, Nimbekit | Licencia de Nimbekit |
+| Sprites y retratos de héroes (`heroe-*`, `retrato-*`), portada | Max (portada generada con Gemini por Max) | Propio |
+| Pisos 1–5, `Hex Samples`, `terrain 2` | Librerías gratuitas para uso no comercial (según Max) | Sin fines comerciales |
+| Efectos (`fx-*`), iconos de la app | Derivados del Free pack por `gen/fx.py` | Igual que su origen |
+| Fuente Silkscreen (`@fontsource/silkscreen`) | Jason Kottke | SIL OFL 1.1 |
+| Fuente Pixelify Sans (`@fontsource/pixelify-sans`) | Stefie Justprince | SIL OFL 1.1 |
