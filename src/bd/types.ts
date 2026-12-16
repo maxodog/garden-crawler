@@ -66,6 +66,7 @@ export type BdHero = {
   modifiers: Record<string, ModTable>;
   ref?: string;
   dudas?: string[];
+  revisado?: string;
 };
 
 export type BdEnemyAction = { initiative: number; effects: BdEffect[] };

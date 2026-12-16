@@ -83,7 +83,8 @@ Falta o difiere (por orden de prioridad):
   reglas especiales impresas.
 - Enemigos de esos escenarios: 6 (incluye el jefe del 5).
 - Objetos: los 10 de las cartas de los escenarios 1–5.
-- Héroe 1 (equivalente a Bruiser): ficha, 8 cartas (nivel 1 y 2) y tablas de modificadores 1–5.
+- Héroe 1 (equivalente a Bruiser): ficha, 8 cartas (nivel 1 y 2) y tablas de modificadores 1–5. **Revisado por Max** contra
+  las cartas físicas (15-dic): pares A/B, iniciativas y tablas correctos. Hoja de revisión: `Bugs_Dungeon_revision_cartas.html` en su carpeta.
 - Dudas abiertas: ver campo `dudas` de cada JSON y la lista al final de este archivo.
 - Pendiente: escenarios 6–20 y bonus, 5 héroes (solo hay fotos del 2.º, Silent Knife), resto de enemigos y objetos.
 
@@ -100,7 +101,6 @@ npm run dev       # servidor local (contenido propio de Garden Crawler)
 - Actualizar este archivo al cerrar cada etapa.
 
 ## Dudas abiertas para Max
-- Emparejamiento A/B de las cartas del héroe 1: se asumió por orden de foto (4-5, 6-7, 8-9, 10-11 y 42-43 … 48-49).
 - Escenario 5 (mapa de lado plano): bordes del plato; se tomaron como casillas las de contorno completo (ver `dudas`).
 - Ratón: la casilla morada con Herida bajo «Represalia 1» de la columna 06 se leyó como «represalia que aplica herida».
 - Elementos mixtos de enemigos (Rey, columna 05): ¿quién elige el elemento infundido?
