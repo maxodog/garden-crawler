@@ -44,6 +44,10 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
   del doble (`atk2`). La ardilla es el sprite de la comadreja y el héroe se llama «Ardilla sigilosa» (decisión de Max; el id sigue siendo `comadreja` para no perder partidas ni progreso); gato y zorro esperan sus héroes.
 - Selección de héroe con retratos (`bd/retrato-*.jpg`, recortados de `Heroes.jpeg` de Max): tejón y ardilla (comadreja)
   jugables; gato, zorro, erizo y búho como «Próximamente».
+- Flujo de pantallas (16-dic): inicio (`homeHtml`, con «Continuar» si hay partida guardada) → héroe (`heroesHtml`) →
+  etapa (`menuHtml`) → mejoras (`prepHtml`) → juego. La partida guardada ya no se abre sola al cargar.
+- Cartas volteables (`flipHtml`): al tocarlas giran A ↔ B; una marca en la esquina (✖ o ✔) las elige. Se usan en el
+  descanso largo, el descanso corto, evitar daño (descartar A, 2 por B o perder) y en las mejoras de nivel (nivel 1 y 2 lado a lado).
 - App en pantalla de inicio: Bugs Dungeon tiene su propio `public/bugs-dungeon/manifest.webmanifest` e íconos `bd/icono-*.png`
   (tejón). Si un archivo del juego no carga (página vieja guardada), `bugs-dungeon/index.html` recarga una vez sin caché y,
   si sigue fallando, muestra el error en pantalla (también los de promesas).

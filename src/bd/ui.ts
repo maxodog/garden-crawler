@@ -106,6 +106,8 @@ const saveProgress = (p: Progress) => {
 // ---------- Estado de la pantalla ----------
 
 type Flow =
+  | { kind: 'home' }
+  | { kind: 'heroes' }
   | { kind: 'menu' }
   | { kind: 'prep'; number: number; upgrades: string[] }
   | { kind: 'game' };
@@ -121,12 +123,18 @@ type Pick = {
 };
 
 const ui = {
-  flow: { kind: 'menu' } as Flow,
+  flow: { kind: 'home' } as Flow,
   s: null as State | null,
   selected: [] as string[],
   initiative: null as string | null,
   pick: null as Pick | null,
   discardB: [] as string[],
+  /** Cartas volteadas en los selectores (clave del selector + id). */
+  flipped: new Set<string>(),
+  /** Carta marcada con ✖ en el descanso largo. */
+  loseSel: null as string | null,
+  /** Opción marcada para evitar daño. */
+  negSel: null as null | { type: 'discardA' | 'lose'; id: string },
   showLog: false,
   info: null as string | null,
   busy: false,
@@ -143,7 +151,6 @@ export function startBd(el: HTMLElement) {
     if (saved) {
       ui.s = JSON.parse(saved) as State;
       ui.fxSeen = ui.s.fxSeq ?? 0;
-      ui.flow = { kind: 'game' };
     }
   } catch {
     /* nada guardado */
@@ -196,11 +203,11 @@ function act(fn: () => State) {
 
 function autoStep() {
   const s = ui.s;
-  if (!s || ui.busy || ui.animating || !canStep(s)) return;
+  if (!s || ui.flow.kind !== 'game' || ui.busy || ui.animating || !canStep(s)) return;
   ui.busy = true;
   setTimeout(() => {
     ui.busy = false;
-    if (ui.s && canStep(ui.s)) act(() => step(ui.s!));
+    if (ui.s && ui.flow.kind === 'game' && canStep(ui.s)) act(() => step(ui.s!));
   }, 550);
 }
 
@@ -218,7 +225,9 @@ const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 function render() {
   const f = ui.flow;
-  if (f.kind === 'menu') root.innerHTML = menuHtml();
+  if (f.kind === 'home') root.innerHTML = homeHtml();
+  else if (f.kind === 'heroes') root.innerHTML = heroesHtml();
+  else if (f.kind === 'menu') root.innerHTML = menuHtml();
   else if (f.kind === 'prep') root.innerHTML = prepHtml(f);
   else root.innerHTML = gameHtml(ui.s!);
   bind();
@@ -233,16 +242,41 @@ const SOON: [string, string][] = [
   ['buho', 'Búho mentalista'],
 ];
 
+const CREDITS = `<p class="credits">Inspirado en las reglas de Buttons &amp; Bugs. Arte: Spire Enemy Pack (Foozle, CC0),
+    Tiny Swords (Pixel Frog), Interior Small Fantasy (Nimbekit). Retratos y sprites de héroes: Max.</p>`;
+const portraitOf = (id: string) => ASSET(`retrato-${PORTRAIT[id] ?? id}.jpg`);
+const savedGame = () => (ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' ? ui.s : null);
+
+function homeHtml(): string {
+  const g = savedGame();
+  const tiles = ['gato', 'zorro', 'tejon', 'ardilla', 'erizo', 'buho'].map((n, i) => `<img src="${ASSET(`retrato-${n}.jpg`)}" alt="" style="--i:${i}">`).join('');
+  return `<div class="home">
+    <div class="h-art">${tiles}</div>
+    <div class="h-title"><div class="ribbon big">Bugs Dungeon</div><p>Encogido al tamaño de un bicho, abre camino entre plagas a punta de cartas.</p></div>
+    <div class="h-btns">
+      ${g ? `<button class="btn" data-continue>Continuar: ${g.scenario.number}. ${esc(g.scenario.name)}</button>` : ''}
+      <button class="btn ${g ? 'red' : ''}" data-go="heroes">${g ? 'Nueva partida' : 'Entrar'}</button>
+    </div>
+    ${CREDITS}</div>`;
+}
+
+function heroesHtml(): string {
+  const HERO = currentHero();
+  const playable = Object.values(bdContent.heroes)
+    .map((h) => `<button class="hero-pick ${h.id === HERO ? 'on' : ''}" data-hero="${h.id}">
+      <img src="${portraitOf(h.id)}" alt=""><span>${esc(h.name)}</span></button>`)
+    .join('');
+  const soon = SOON.map(([img, name]) => `<div class="hero-pick soon"><img src="${ASSET(`retrato-${img}.jpg`)}" alt=""><span>${name}</span><em>Próximamente</em></div>`).join('');
+  return `<div class="menu">
+    <div class="ribbon">Elige tu héroe</div>
+    <div class="panel"><div class="hero-grid">${playable}${soon}</div>
+      <div class="row"><button class="btn red" data-go="home">Volver</button><button class="btn" data-go="menu">Elegir etapa ›</button></div></div></div>`;
+}
+
 function menuHtml(): string {
   const p = loadProgress();
   const HERO = currentHero();
   const doneList = doneFor(p, HERO);
-  const playable = Object.values(bdContent.heroes)
-    .map((h) => `<button class="hero-pick ${h.id === HERO ? 'on' : ''}" data-hero="${h.id}">
-      <img src="${ASSET(`retrato-${PORTRAIT[h.id] ?? h.id}.jpg`)}" alt=""><span>${esc(h.name)}</span></button>`)
-    .join('');
-  const soon = SOON.map(([img, name]) => `<div class="hero-pick soon"><img src="${ASSET(`retrato-${img}.jpg`)}" alt=""><span>${name}</span><em>Próximamente</em></div>`).join('');
-  const heroes = `<div class="hero-grid">${playable}${soon}</div>`;
   const scs = Object.values(bdContent.scenarios).sort((a, b) => a.number - b.number);
   const rows = scs
     .map((sc) => {
@@ -253,12 +287,14 @@ function menuHtml(): string {
         <small>${esc(sc.intro)}</small></button>`;
     })
     .join('');
+  const h = bdContent.heroes[HERO];
   return `<div class="menu">
-    <div class="ribbon">Bugs Dungeon</div>
-    <div class="panel"><p class="hint">Elige tu héroe:</p>${heroes}
-      <p class="hint">Elige un escenario. Con ${esc(bdContent.heroes[HERO].name.toLowerCase())} la historia va ${ROUTE[HERO] ?? '1 → 2 → 3 → 5'}.</p>${rows}</div>
-    <p class="credits">Inspirado en las reglas de Buttons &amp; Bugs. Arte: Spire Enemy Pack (Foozle, CC0),
-    Tiny Swords (Pixel Frog), Interior Small Fantasy (Nimbekit). Retratos y sprites de héroes: Max.</p></div>`;
+    <div class="ribbon">Elige la etapa</div>
+    <div class="panel">
+      <button class="who" data-go="heroes"><img src="${portraitOf(HERO)}" alt=""><span><b>${esc(h.name)}</b><small>Cambiar héroe</small></span></button>
+      <p class="hint">Con ${esc(h.name.toLowerCase())} la historia va ${ROUTE[HERO] ?? '1 → 2 → 3 → 5'}.</p>${rows}
+      <div class="row"><button class="btn red" data-go="home">Inicio</button></div></div>
+    ${CREDITS}</div>`;
 }
 
 function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
@@ -270,13 +306,17 @@ function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
     .map((c) => {
       const base = hero.cards.find((x) => x.id === c.replaces)!;
       const on = f.upgrades.includes(c.id);
-      return `<div class="upc"><div class="hint">en lugar de <b>${esc(base.sides.A.name)}</b></div>
-        <div class="hand">${cardHtml(hero, c.id, 'A', on ? 'sel' : '', `data-up="${c.id}"`)}${cardHtml(hero, c.id, 'B', on ? 'sel' : '', `data-up="${c.id}"`)}</div></div>`;
+      return `<div class="upc ${on ? 'on' : ''}">
+        <div class="up-pair">
+          <div class="pick-it"><small>Nivel 1${on ? ' · sale' : ''}</small>${flipHtml(hero, base.id, 'A', `up:${base.id}`, undefined, on ? 'out' : '')}</div>
+          <span class="up-arrow">${on ? '➜' : '⇄'}</span>
+          <div class="pick-it"><small>Nivel 2${on ? ' · entra' : ''}</small>${flipHtml(hero, c.id, 'A', `up:${c.id}`, { attr: `data-up="${c.id}"`, on, icon: '✔' })}</div>
+        </div></div>`;
     })
     .join('');
   return `<div class="menu"><div class="ribbon">${sc.number}. ${esc(sc.name)}</div>
     <div class="panel"><p class="hint">Nivel ${sc.level}: cambia ${need} carta(s) de nivel 1 por su versión de nivel 2
-    (${f.upgrades.length}/${need}).</p>${pairs}
+    (${f.upgrades.length}/${need}). Toca una carta para ver su lado B; marca con ✔ la de nivel 2 que quieres.</p>${pairs}
     <div class="row"><button class="btn red" data-go="menu">Volver</button>
     <button class="btn" data-start ${f.upgrades.length === need ? '' : 'disabled'}>Empezar</button></div></div></div>`;
 }
@@ -498,6 +538,16 @@ function cardHtml(hero: BdHero, id: string, side: 'A' | 'B', extra = '', attrs =
     <div class="c-foot"><span class="c-emb" style="background-image:url('${ASSET(look.file)}');background-size:${look.frames * 100}% 100%"></span></div></div>`;
 }
 
+/** Carta que se da vuelta al tocarla (A ↔ B), con una marca opcional en la esquina para elegirla. */
+function flipHtml(hero: BdHero, id: string, side: 'A' | 'B', key: string, mark?: { attr: string; on: boolean; icon: string }, extra = '') {
+  const other = side === 'A' ? 'B' : 'A';
+  return `<div class="flip ${ui.flipped.has(key) ? 'flipped' : ''} ${mark?.on ? 'marked' : ''} ${extra}" data-flip="${key}">
+    <div class="flip-in"><div class="fside front">${cardHtml(hero, id, side)}</div><div class="fside back">${cardHtml(hero, id, other)}</div></div>
+    ${mark ? `<button class="mark ${mark.on ? 'on' : ''}" ${mark.attr} aria-label="Elegir">${mark.icon}</button>` : ''}
+    <span class="flip-hint">↻</span></div>`;
+}
+const sideOf = (s: State, id: string): 'A' | 'B' => [...s.hand, ...s.discard, ...s.inPlay].find((c) => c.id === id)?.side ?? 'A';
+
 function bottomHtml(s: State): string {
   if (s.phase === 'won' || s.phase === 'lost') return '';
   if (s.phase === 'select') {
@@ -522,15 +572,21 @@ function bottomHtml(s: State): string {
   }
   if (s.phase === 'endRound') {
     if (s.restPick)
-      return `<div class="hint">Descanso corto: pierdes <b>${esc(cardDef(s, s.restPick.candidate).sides.A.name)}</b>.</div>
+      return `<div class="hint">Descanso corto: pierdes <b>${esc(cardDef(s, s.restPick.candidate).sides.A.name)}</b>. Tócala para ver su otro lado.</div>
+        <div class="hand pick">${flipHtml(s.defs.hero, s.restPick.candidate, 'A', `rest:${s.restPick.candidate}`)}</div>
         <div class="row"><button class="btn red" data-reroll ${s.restPick.rerolled ? 'disabled' : ''}>Cambiar (1 daño)</button><button class="btn" data-confirmrest>Aceptar</button></div>`;
     return `<div class="hint">Fin de ronda. ¿Descanso corto? Recuperas el descarte (${s.discard.length}) y pierdes 1 carta al azar.</div>
       <div class="row"><button class="btn red" data-shortrest>Descanso corto</button><button class="btn" data-skiprest>Seguir</button></div>`;
   }
   if (heroTurnInput(s) && s.selection?.longRest) {
-    const cards = s.hand.map((c) => `<button class="chip" data-longlose="${c.id}">${esc(cardDef(s, c.id).sides.A.name)}</button>`).join(' ');
-    const disc = s.discard.map((c) => `<button class="chip" data-longlose="${c.id}">${esc(cardDef(s, c.id).sides.A.name)}</button>`).join(' ');
-    return `<div class="hint">Descanso largo: elige la carta que pierdes (te curas 2).</div><div>${cards} ${disc}</div>`;
+    const all = [...s.hand.map((c) => ({ c, where: 'Mano' })), ...s.discard.map((c) => ({ c, where: 'Descarte' }))];
+    const cards = all
+      .map(({ c, where }) => `<div class="pick-it"><small>${where}</small>${flipHtml(s.defs.hero, c.id, c.side, `long:${c.id}`, { attr: `data-longmark="${c.id}"`, on: ui.loseSel === c.id, icon: '✖' })}</div>`)
+      .join('');
+    const sel = ui.loseSel && all.some((x) => x.c.id === ui.loseSel) ? ui.loseSel : null;
+    return `<div class="hint">Descanso largo: te curas 2 y pierdes 1 carta. Toca una carta para darla vuelta; marca con ✖ la que pierdes.</div>
+      <div class="hand pick">${cards}</div>
+      <div class="row"><button class="btn red" data-longlose="${sel ?? ''}" ${sel ? '' : 'disabled'}>${sel ? `Perder «${esc(cardDef(s, sel).sides.A.name)}»` : 'Marca una carta con ✖'}</button></div>`;
   }
   if (heroTurnInput(s)) {
     if (ui.pick) return pickHtml(s, ui.pick);
@@ -587,13 +643,22 @@ function pickHtml(s: State, p: Pick): string {
 function damageHtml(s: State) {
   const d = s.damage[0];
   const o = damageOptions(s);
-  const nm = (id: string) => esc(cardDef(s, id).sides.A.name);
+  const hero = s.defs.hero;
+  const n = ui.negSel;
+  const row = (ids: string[], side: (id: string) => 'A' | 'B', tag: string, on: (id: string) => boolean) =>
+    `<div class="hand pick">${ids.map((id) => flipHtml(hero, id, side(id), `dmg:${tag}:${id}`, { attr: `data-negsel="${tag}|${id}"`, on: on(id), icon: '✖' })).join('')}</div>`;
+  let confirmTxt = '';
+  if (n?.type === 'discardA') confirmTxt = `Descartar «${esc(cardDef(s, n.id).sides.A.name)}»`;
+  if (n?.type === 'lose') confirmTxt = `Perder «${esc(cardDef(s, n.id).sides.A.name)}»`;
+  if (ui.discardB.length === 2) confirmTxt = 'Descartar las 2 cartas por su lado B';
   return `<div class="sheet"><div class="panel">
     <b>Recibes ${d.amount} de daño</b> <span class="hint">(${esc(d.source)})${d.conditions.length ? ' + ' + d.conditions.map((c) => COND_ICON[c] + COND_TEXT[c]).join(' ') : ''}</span>
-    <div class="row"><button class="btn red" data-take>Recibir el daño (❤️ ${s.hero.hp} → ${s.hero.hp - d.amount})</button></div>
-    ${o.discardA.length ? `<div class="hint">O evítalo descartando 1 carta por su lado A:</div><div>${o.discardA.map((id) => `<button class="chip" data-negA="${id}">${nm(id)}</button>`).join(' ')}</div>` : ''}
-    ${o.discardB.length >= 2 ? `<div class="hint">…o 2 cartas por su lado B:</div><div>${o.discardB.map((id) => `<button class="chip ${ui.discardB.includes(id) ? 'on' : ''}" data-negB="${id}">${nm(id)}</button>`).join(' ')}</div>` : ''}
-    ${o.lose.length ? `<div class="hint">…o perdiendo 1 carta (mano o descarte):</div><div>${o.lose.map((id) => `<button class="chip" data-negL="${id}">${nm(id)}</button>`).join(' ')}</div>` : ''}
+    <div class="hint">Toca una carta para darla vuelta. Marca con ✖ la que usas para evitar el daño.</div>
+    ${o.discardA.length ? `<div class="hint"><b>Descartar 1 carta</b> que está por su lado A:</div>${row(o.discardA, () => 'A', 'A', (id) => n?.type === 'discardA' && n.id === id)}` : ''}
+    ${o.discardB.length >= 2 ? `<div class="hint"><b>Descartar 2 cartas</b> que están por su lado B (${ui.discardB.length}/2):</div>${row(o.discardB, () => 'B', 'B', (id) => ui.discardB.includes(id))}` : ''}
+    ${o.lose.length ? `<div class="hint"><b>Perder 1 carta</b> de la mano o del descarte:</div>${row(o.lose, (id) => sideOf(s, id), 'L', (id) => n?.type === 'lose' && n.id === id)}` : ''}
+    <div class="row sticky"><button class="btn red" data-take>Recibir el daño (❤️ ${s.hero.hp} → ${s.hero.hp - d.amount})</button>
+    ${confirmTxt ? `<button class="btn" data-negok>${confirmTxt}</button>` : ''}</div>
     </div></div>`;
 }
 
@@ -640,11 +705,10 @@ function bind() {
   const q = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
   for (const b of q('[data-go]'))
     b.onclick = () => {
-      if (b.dataset.go === 'menu') {
-        if (ui.flow.kind === 'game' && ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && !confirm('¿Salir? La partida se guarda.')) return;
-        ui.flow = { kind: 'menu' };
-        render();
-      }
+      const go = b.dataset.go as 'menu' | 'home' | 'heroes';
+      if (ui.flow.kind === 'game' && ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && !confirm('¿Salir? La partida se guarda.')) return;
+      ui.flow = { kind: go };
+      render();
     };
   for (const b of q('[data-sc]'))
     b.onclick = () => {
@@ -665,13 +729,28 @@ function bind() {
         render();
       }
     };
+  for (const f of q('[data-flip]'))
+    f.onclick = (ev) => {
+      if ((ev.target as HTMLElement).closest('.mark')) return;
+      const k = f.dataset.flip!;
+      if (ui.flipped.has(k)) ui.flipped.delete(k);
+      else ui.flipped.add(k);
+      f.classList.toggle('flipped');
+    };
+  for (const b of q('[data-continue]'))
+    b.onclick = () => {
+      ui.flow = { kind: 'game' };
+      render();
+      autoStep();
+    };
   for (const b of q('[data-hero]'))
     b.onclick = () => {
       saveProgress({ ...loadProgress(), hero: b.dataset.hero! });
       render();
     };
   for (const b of q('[data-up]'))
-    b.onclick = () => {
+    b.onclick = (ev) => {
+      ev.stopPropagation();
       const f = ui.flow as Extract<Flow, { kind: 'prep' }>;
       const id = b.dataset.up!;
       const need = Math.min(4, bdContent.scenarios[f.number].level - 1);
@@ -721,7 +800,19 @@ function bind() {
   for (const b of q('[data-skiprest]')) b.onclick = () => act(() => skipRest(s));
   for (const b of q('[data-reroll]')) b.onclick = () => act(() => shortRestReroll(s));
   for (const b of q('[data-confirmrest]')) b.onclick = () => act(() => confirmShortRest(s));
-  for (const b of q('[data-longlose]')) b.onclick = () => act(() => heroLongRest(s, b.dataset.longlose!));
+  for (const b of q('[data-longmark]'))
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      ui.loseSel = ui.loseSel === b.dataset.longmark ? null : b.dataset.longmark!;
+      render();
+    };
+  for (const b of q('[data-longlose]'))
+    b.onclick = () => {
+      const id = b.dataset.longlose;
+      if (!id) return;
+      ui.loseSel = null;
+      act(() => heroLongRest(s, id));
+    };
   for (const b of q('[data-half]'))
     b.onclick = () => {
       const [cardId, half, basic] = b.dataset.half!.split('|');
@@ -826,21 +917,35 @@ function bind() {
       ui.showLog = true;
       render();
     };
-  for (const b of q('[data-take]')) b.onclick = () => act(() => resolveDamage(s, { type: 'take' }));
-  for (const b of q('[data-negA]')) b.onclick = () => act(() => resolveDamage(s, { type: 'discardA', cardId: b.dataset.nega! }));
-  for (const b of q('[data-negL]'))
+  for (const b of q('[data-take]'))
     b.onclick = () => {
-      if (confirm('¿Perder esta carta para el resto del escenario?')) act(() => resolveDamage(s, { type: 'lose', cardId: b.dataset.negl! }));
+      ui.negSel = null;
+      ui.discardB = [];
+      act(() => resolveDamage(s, { type: 'take' }));
     };
-  for (const b of q('[data-negB]'))
-    b.onclick = () => {
-      const id = b.dataset.negb!;
-      ui.discardB = ui.discardB.includes(id) ? ui.discardB.filter((x) => x !== id) : [...ui.discardB, id];
-      if (ui.discardB.length === 2) {
-        const ids = ui.discardB;
+  for (const b of q('[data-negsel]'))
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      const [tag, id] = b.dataset.negsel!.split('|');
+      if (tag === 'B') {
+        ui.negSel = null;
+        ui.discardB = ui.discardB.includes(id) ? ui.discardB.filter((x) => x !== id) : [...ui.discardB, id].slice(-2);
+      } else {
         ui.discardB = [];
-        act(() => resolveDamage(s, { type: 'discardB', cardIds: ids }));
-      } else render();
+        const type = tag === 'A' ? 'discardA' : 'lose';
+        ui.negSel = ui.negSel?.type === type && ui.negSel.id === id ? null : { type, id };
+      }
+      render();
+    };
+  for (const b of q('[data-negok]'))
+    b.onclick = () => {
+      const n = ui.negSel;
+      const ids = ui.discardB;
+      ui.negSel = null;
+      ui.discardB = [];
+      if (ids.length === 2) act(() => resolveDamage(s, { type: 'discardB', cardIds: ids }));
+      else if (n?.type === 'discardA') act(() => resolveDamage(s, { type: 'discardA', cardId: n.id }));
+      else if (n?.type === 'lose') act(() => resolveDamage(s, { type: 'lose', cardId: n.id }));
     };
 }
 

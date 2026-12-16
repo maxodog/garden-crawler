@@ -145,3 +145,41 @@ button.c-basic { font-size: 12px; padding: 3px 7px; box-shadow: 0 2px 0 #0006; }
 .hero-pick.soon img { filter: grayscale(.85) brightness(.55); }
 .hero-pick.soon span { background: #d8cbb0; color: #6b5a44; }
 .hero-pick.soon em { position: absolute; left: 0; right: 0; top: 38%; font-style: normal; font-weight: 800; font-size: 12px; color: #fff3d6; text-shadow: 0 1px 3px #000; letter-spacing: .5px; }
+/* Cartas que se dan vuelta */
+.hand.pick { gap: 10px; padding: 6px 2px 10px; }
+.pick-it { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pick-it small { font-size: 11px; color: #6b5a44; font-weight: 700; }
+.flip { position: relative; flex: 0 0 auto; width: 140px; height: 216px; perspective: 700px; cursor: pointer; scroll-snap-align: start; }
+.flip-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,.7,.3,1); }
+.flip.flipped .flip-in { transform: rotateY(180deg); }
+.fside { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fside.back { transform: rotateY(180deg); }
+.fside .card { width: 100%; height: 100%; min-height: 0; font-size: 10.5px; }
+.flip-hint { position: absolute; left: 6px; bottom: 26px; width: 20px; height: 20px; border-radius: 50%; background: #2a2018cc; color: #fff; font-size: 12px; display: grid; place-items: center; pointer-events: none; }
+.flip .mark { position: absolute; top: -8px; right: -8px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; background: #8a6d4b; color: #fff;
+  font-size: 16px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 2px 4px #0007; padding: 0; }
+.flip .mark.on { background: #b3261e; transform: scale(1.12); }
+.flip.marked .fside .card { box-shadow: 0 0 0 3px #b3261e, 0 0 10px #b3261e; }
+.upc .flip .mark { background: #8a6d4b; } .upc .flip .mark.on { background: #2f8a3b; }
+.upc.on .flip.marked .fside .card { box-shadow: 0 0 0 3px #2f8a3b, 0 0 10px #2f8a3b; }
+.flip.out { opacity: .45; filter: grayscale(.7); }
+.upc { margin: 6px 0 10px; padding-bottom: 8px; border-bottom: 1px dashed #cdbb9c; }
+.up-pair { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.up-arrow { font-size: 20px; color: #8a6d4b; font-weight: 900; }
+/* Inicio y menús */
+.home { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 12px; gap: 14px; }
+.h-art { position: relative; width: 320px; height: 210px; }
+.h-art img { position: absolute; width: 140px; border-radius: 10px; border: 3px solid #8a6d4b; box-shadow: 0 6px 14px #000a;
+  left: calc(10px + var(--i) * 34px); top: calc(20px + (var(--i) - 2.5) * (var(--i) - 2.5) * 4px); transform: rotate(calc((var(--i) - 2.5) * 7deg));
+  animation: h-in .6s calc(var(--i) * 80ms) both cubic-bezier(.3,.8,.3,1.2); }
+.h-art img:nth-child(3) { z-index: 3; width: 160px; left: 80px; top: 30px; transform: rotate(0); }
+@keyframes h-in { from { opacity: 0; translate: 0 40px; } }
+.h-title { text-align: center; }
+.ribbon.big { font-size: 40px; margin: 0; }
+.h-title p { color: #d9cbe4; font-size: 14px; max-width: 300px; margin: 6px auto 0; }
+.h-btns { display: flex; flex-direction: column; gap: 10px; width: min(320px, 100%); }
+.h-btns .btn { min-height: 56px; font-size: 17px; }
+.who { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px; margin-bottom: 6px; border: 2px solid #8a6d4b; border-radius: 10px; background: #fbf3df; text-align: left; }
+.who img { width: 84px; border-radius: 6px; }
+.who b { display: block; font-size: 16px; color: #2a2018; } .who small { color: #2f7f9a; font-weight: 700; }
+.row.sticky { position: sticky; bottom: -2px; z-index: 3; background: #f1e5cc; padding: 6px 0 2px; margin-top: 4px; }
