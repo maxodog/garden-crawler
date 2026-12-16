@@ -7,16 +7,39 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Bugs Dungeon" />
+    <link rel="apple-touch-icon" href="../bd/icono-180.png" />
     <title>Bugs Dungeon</title>
+    <style>html, body { background: #2b2232; }</style>
+    <script>
+      // Errores a la vista (también los de promesas y los de archivos que no cargan).
+      // Si un archivo del juego no carga (la app guardó una página vieja), se recarga una vez sin caché.
+      (function () {
+        function show(m) {
+          var a = document.getElementById('app');
+          if (a) a.insertAdjacentHTML('beforeend', '<p style="color:#ffb3b3;padding:10px;font:13px sans-serif">Error: ' + m + '</p>');
+        }
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t !== window && (t.src || t.href)) {
+            var k = 'bd.recarga';
+            if (!sessionStorage.getItem(k)) {
+              sessionStorage.setItem(k, '1');
+              location.replace(location.pathname + '?v=' + Date.now());
+              return;
+            }
+            show('no se pudo cargar ' + (t.src || t.href));
+            return;
+          }
+          show(e.message || e);
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          show((e.reason && e.reason.message) || e.reason);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="app"><p style="color:#fff;padding:20px;font-family:sans-serif">Cargando Bugs Dungeon… Si esto no cambia, recarga la página.</p></div>
-    <script>
-      window.addEventListener('error', function (e) {
-        var a = document.getElementById('app');
-        if (a) a.insertAdjacentHTML('beforeend', '<p style="color:#ffb3b3;padding:10px;font:13px sans-serif">Error: ' + (e.message || e) + '</p>');
-      });
-    </script>
     <script type="module" src="/src/bd/main.ts"></script>
   </body>
 </html>

@@ -40,13 +40,6 @@ import type { Fx } from './engine';
 const ASSET = (f: string) => new URL(`../bd/${f}`, location.href).href;
 const SAVE = 'bd.partida.v1';
 const PROG = 'bd.progreso.v1';
-const heroLook = (name: string): Look => ({
-  file: `heroe-${name}.png`,
-  frames: 8,
-  run: { file: `heroe-${name}-corre.png`, frames: 6 },
-  atk: { file: `heroe-${name}-ataque.png`, frames: 4 },
-  atkScale: 2,
-});
 // Héroes con sprites propios de Max: cuadros de 128 px; reposo 4, corre 6, ataque 6.
 // Si el ataque trae flechas o rayos, va en un cuadro del doble (atk2) para que no se corten.
 const ownLook = (name: string, atk2 = false): Look => ({
@@ -60,7 +53,7 @@ const ownLook = (name: string, atk2 = false): Look => ({
   dur: 0.8,
 });
 const tejonLook = ownLook('tejon');
-const HERO_SPRITE: Record<string, Look> = { tejon: tejonLook, comadreja: heroLook('comadreja') };
+const HERO_SPRITE: Record<string, Look> = { tejon: tejonLook, comadreja: ownLook('ardilla', true) };
 const ROUTE: Record<string, string> = { tejon: '1 → 2 → 4 → 5', comadreja: '1 → 2 → 3 → 5' };
 
 type Strip = { file: string; frames: number; px?: number };
