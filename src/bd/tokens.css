@@ -1,0 +1,23 @@
+/* Garden Crawler · tokens visuales. Un color = un significado:
+   oro = «ahora / tu foco», verde = «puedes ir», rojo = «recibe daño», azul = «tuyo», rojo oscuro = «enemigo». */
+:root {
+  --font-title: 'Silkscreen', 'Courier New', monospace;
+  --font-read: 'Pixelify Sans', 'Courier New', monospace;
+  --c-night: #2b2232; --c-ink: #1d1424; --c-ink2: #3d3146; --c-ink3: #5a4766;
+  --c-paper: #fbf3df; --c-paper2: #f1e5cc; --c-paper3: #cdbb9c;
+  --c-wood: #8a6d4b; --c-wood2: #5a3f26;
+  --c-hero: #5fb0e0; --c-hero2: #2f7f9a;
+  --c-foe: #e24b3b; --c-foe2: #a2332f;
+  --c-gold: #f3c64e; --c-go: #67d16b; --c-hit: #ff4d4d; --c-poison: #9a5ac8;
+  --c-text: #2a2018; --c-text2: #5b4a35; --c-light: #fff3d6; --c-mute: #c9b8d6;
+  /* tiempos */
+  --t-micro: 110ms; --t-screen: 220ms; --t-flip: 500ms; --t-hold: 400ms;
+  /* tamaños */
+  --tap: 44px; --bw: 3px; --shadow: 0 3px 0 #0007; --focus: 3px;
+  --top-h: 56px; --bottom-h: 272px;
+}
+
+/* Pixelify Sans dibuja el 5 casi como una S: los dígitos se toman de Silkscreen para que los números se lean sin duda. */
+@font-face { font-family: 'Num'; font-weight: 400; src: url('../../node_modules/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2') format('woff2'); unicode-range: U+0030-0039; size-adjust: 92%; }
+@font-face { font-family: 'Num'; font-weight: 700; src: url('../../node_modules/@fontsource/silkscreen/files/silkscreen-latin-700-normal.woff2') format('woff2'); unicode-range: U+0030-0039; size-adjust: 92%; }
+:root { --font-read: 'Num', 'Pixelify Sans', 'Courier New', monospace; }

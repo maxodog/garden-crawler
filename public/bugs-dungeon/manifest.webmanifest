@@ -1,6 +1,6 @@
 {
-  "name": "Bugs Dungeon",
-  "short_name": "Bugs Dungeon",
+  "name": "Garden Crawler",
+  "short_name": "Garden Crawler",
   "description": "Juego táctico de cartas para una persona.",
   "lang": "es",
   "start_url": "./",

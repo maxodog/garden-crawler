@@ -1,5 +1,10 @@
-import '@fontsource/silkscreen/latin-700.css';
-import './bd.css';
+import "@fontsource/silkscreen/latin-400.css";
+import "@fontsource/silkscreen/latin-700.css";
+import "@fontsource/pixelify-sans/latin-400.css";
+import "@fontsource/pixelify-sans/latin-600.css";
+import "@fontsource/pixelify-sans/latin-700.css";
+import "./tokens.css";
+import "./bd.css";
 import { startBd } from './ui';
 
 // El SW de Garden Crawler cubre esta carpeta: se le pide actualizarse y, si cambia, se recarga una vez
