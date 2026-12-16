@@ -44,7 +44,7 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
   del doble (`atk2`). La ardilla es el sprite de la comadreja y el héroe se llama «Ardilla sigilosa» (decisión de Max; el id sigue siendo `comadreja` para no perder partidas ni progreso); gato y zorro esperan sus héroes.
 - Selección de héroe con retratos (`bd/retrato-*.jpg`, recortados de `Heroes.jpeg` de Max): tejón y ardilla (comadreja)
   jugables; gato, zorro, erizo y búho como «Próximamente».
-- Flujo de pantallas (16-dic): inicio (`homeHtml`, con «Continuar» si hay partida guardada) → héroe (`heroesHtml`) →
+- Flujo de pantallas (16-dic): inicio (`homeHtml`: portada de Max `bd/portada.jpg` a pantalla completa, «Continuar» si hay partida guardada) → héroe (`heroesHtml`) →
   etapa (`menuHtml`) → mejoras (`prepHtml`) → juego. La partida guardada ya no se abre sola al cargar.
 - Cartas volteables (`flipHtml`): al tocarlas giran A ↔ B; una marca en la esquina (✖ o ✔) las elige. Se usan en el
   descanso largo, el descanso corto, evitar daño (descartar A, 2 por B o perder) y en las mejoras de nivel (nivel 1 y 2 lado a lado).

@@ -249,15 +249,13 @@ const savedGame = () => (ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' ?
 
 function homeHtml(): string {
   const g = savedGame();
-  const tiles = ['gato', 'zorro', 'tejon', 'ardilla', 'erizo', 'buho'].map((n, i) => `<img src="${ASSET(`retrato-${n}.jpg`)}" alt="" style="--i:${i}">`).join('');
   return `<div class="home">
-    <div class="h-art">${tiles}</div>
-    <div class="h-title"><div class="ribbon big">Bugs Dungeon</div><p>Encogido al tamaño de un bicho, abre camino entre plagas a punta de cartas.</p></div>
+    <img class="h-cover" src="${ASSET('portada.jpg')}" alt="Portada">
     <div class="h-btns">
       ${g ? `<button class="btn" data-continue>Continuar: ${g.scenario.number}. ${esc(g.scenario.name)}</button>` : ''}
       <button class="btn ${g ? 'red' : ''}" data-go="heroes">${g ? 'Nueva partida' : 'Entrar'}</button>
-    </div>
-    ${CREDITS}</div>`;
+      ${CREDITS}
+    </div></div>`;
 }
 
 function heroesHtml(): string {
