@@ -29,7 +29,7 @@ button { font: inherit; cursor: pointer; }
 .order span { background: #3d3146; color: #e3d6ec; border-radius: 10px; padding: 2px 7px; white-space: nowrap; }
 .order .now { background: #f3c64e; color: #2a2018; font-weight: 700; } .order .past { opacity: .45; }
 .mapwrap { padding: 2px 6px; }
-.map { width: 100%; max-height: 46vh; display: block; touch-action: manipulation; }
+.map { width: 100%; max-height: 36vh; display: block; touch-action: manipulation; }
 .tile { stroke: #2b2232; stroke-width: 1.5; }
 .tile.obstacle { filter: brightness(.75); }
 .tile.difficult { stroke: #9a5ac8; stroke-width: 3; }
@@ -100,3 +100,10 @@ button.c-basic { font-size: 12px; padding: 3px 7px; box-shadow: 0 2px 0 #0006; }
 .shot { fill: #fff2a8; stroke: #7a4a12; stroke-width: 1.5; }
 .card:has(.c-el) .c-top { padding-left: 28px; }
 .c-half:has(.mk) { padding-right: 22px; }
+.hpn { font-size: 10px; font-weight: 800; fill: #ffd9d4; paint-order: stroke; stroke: #000; stroke-width: 2.5px; }
+.foes { display: flex; gap: 4px; overflow-x: auto; padding: 2px 10px 4px; }
+.foe { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; padding: 2px 7px 2px 2px; border: 2px solid #5a4766; border-radius: 10px; background: #3d3146; color: #f3e9f8; font-size: 12px; }
+.foe i { width: 24px; height: 24px; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.foe b { font-size: 11px; background: #000a; border-radius: 6px; padding: 0 4px; }
+.foe .fhp { font-weight: 800; } .foe small { font-weight: 400; opacity: .7; }
+.foe.low { border-color: #e24b3b; } .foe.now { border-color: #f3c64e; background: #5a4a2a; }

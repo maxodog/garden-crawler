@@ -47,11 +47,21 @@ const heroLook = (name: string): Look => ({
   atk: { file: `heroe-${name}-ataque.png`, frames: 4 },
   atkScale: 2,
 });
-const HERO_SPRITE: Record<string, Look> = { tejon: heroLook('tejon'), comadreja: heroLook('comadreja') };
+// Tejón con sprites propios de Max: cuadros de 128 px; idle 4, corre 6, ataque 6 (el corte viene en el dibujo).
+const tejonLook: Look = {
+  file: 'heroe-tejon.png',
+  frames: 4,
+  px: 128,
+  run: { file: 'heroe-tejon-corre.png', frames: 6, px: 128 },
+  atk: { file: 'heroe-tejon-ataque.png', frames: 6, px: 128 },
+  size: 60,
+  dur: 0.8,
+};
+const HERO_SPRITE: Record<string, Look> = { tejon: tejonLook, comadreja: heroLook('comadreja') };
 const ROUTE: Record<string, string> = { tejon: '1 → 2 → 4 → 5', comadreja: '1 → 2 → 3 → 5' };
 
-type Strip = { file: string; frames: number };
-type Look = Strip & { atk: Strip; die?: Strip; run?: Strip; atkScale?: number };
+type Strip = { file: string; frames: number; px?: number };
+type Look = Strip & { atk: Strip; die?: Strip; run?: Strip; atkScale?: number; size?: number; dur?: number };
 const bug = (name: string, idle: number, atk: number, die: number): Look => ({
   file: `bicho-${name}.png`,
   frames: idle,
@@ -280,15 +290,15 @@ function corners(s: State, h: Hex, size = S - 1) {
 }
 const hash = (k: string) => [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-function sprite(file: string, frames: number, x: number, y: number, size: number, dur = 1) {
-  const vals = Array.from({ length: frames }, (_, i) => -i * 64).join(';');
-  return `<svg class="idle" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 64 64">
-    <image href="${ASSET(file)}" width="${64 * frames}" height="64" style="image-rendering:pixelated">
+function sprite(file: string, frames: number, x: number, y: number, size: number, dur = 1, px = 64) {
+  const vals = Array.from({ length: frames }, (_, i) => -i * px).join(';');
+  return `<svg class="idle" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 ${px} ${px}">
+    <image href="${ASSET(file)}" width="${px * frames}" height="${px}" style="image-rendering:pixelated">
     <animate attributeName="x" values="${vals}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></image></svg>`;
 }
 
 const lookOf = (s: State, defId: string): Look => (defId === 'hero' ? HERO_SPRITE[s.defs.hero.id] ?? HERO_SPRITE.tejon : SPRITE[defId]);
-const figSize = (s: State, defId: string) => (defId === 'hero' ? 52 : s.defs.enemies[defId]?.boss ? 54 : 44);
+const figSize = (s: State, defId: string) => (defId === 'hero' ? lookOf(s, 'hero').size ?? 52 : s.defs.enemies[defId]?.boss ? 54 : 44);
 
 function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?: string[] }) {
   const keys = Object.keys(s.tiles);
@@ -326,9 +336,10 @@ function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?
     const chosen = ui.pick?.choices[ui.pick.index]?.targets?.includes(f.id);
     out += `<g class="fig ${isHero ? 'hero' : 'enemy'} ${active ? 'active' : ''} ${tgt ? 'target' : ''} ${chosen ? 'sel' : ''}" data-fig="${f.id}">
       <circle cx="${c.x}" cy="${c.y}" r="${S - 4}" class="ring"/>
-      ${sprite(sp.file, sp.frames, c.x, c.y - 2, figSize(s, f.id === 'hero' ? 'hero' : f.defId), isHero ? 1 : 0.7)}`;
-    const w = 36, frac = Math.max(0, f.hp / f.maxHp);
-    out += `<rect x="${c.x - w / 2}" y="${c.y + 17}" width="${w}" height="5" rx="2" class="hpbg"/><rect x="${c.x - w / 2}" y="${c.y + 17}" width="${w * frac}" height="5" rx="2" class="hp ${isHero ? 'h' : ''}"/>`;
+      ${sprite(sp.file, sp.frames, c.x, c.y - 2, figSize(s, f.id === 'hero' ? 'hero' : f.defId), isHero ? sp.dur ?? 1 : 0.7, sp.px)}`;
+    const w = 34, frac = Math.max(0, f.hp / f.maxHp), by = c.y + 19;
+    out += `<rect x="${c.x - w / 2}" y="${by}" width="${w}" height="6" rx="2" class="hpbg"/><rect x="${c.x - w / 2}" y="${by}" width="${w * frac}" height="6" rx="2" class="hp ${isHero ? 'h' : ''}"/>`;
+    if (!isHero) out += `<text x="${c.x + w / 2 + 2}" y="${by + 7}" class="hpn">${f.hp}</text>`;
     if (!isHero) out += `<text x="${c.x - 19}" y="${c.y - 13}" class="num">${f.n}</text>`;
     const sh = isHero ? heroShield(s) : enemyShield(s, f);
     if (sh) out += `<text x="${c.x + 12}" y="${c.y - 12}" class="sh">🛡${sh}</text>`;
@@ -393,9 +404,23 @@ function gameHtml(s: State): string {
         })
         .join('')}</div>`
     : '';
+  const foes = living(s);
+  const bugs = foes.length
+    ? `<div class="foes">${foes
+        .map((f) => {
+          const lk = lookOf(s, f.defId);
+          const sh = enemyShield(s, f);
+          const cs = f.conditions.map((x) => COND_ICON[x.c]).join('');
+          const low = f.hp <= Math.ceil(f.maxHp / 3) ? ' low' : '';
+          return `<button class="foe${low}${s.current?.figureId === f.id ? ' now' : ''}" data-fig="${f.id}">
+            <i style="background-image:url('${ASSET(lk.file)}');background-size:${lk.frames * 100}% 100%"></i>
+            <b>${f.n}</b><span class="fhp">❤${f.hp}<small>/${f.maxHp}</small></span>${sh ? `<span>🛡${sh}</span>` : ''}${cs ? `<span>${cs}</span>` : ''}</button>`;
+        })
+        .join('')}</div>`
+    : '';
   const lastLog = s.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('');
   const mod = s.lastMod ? `<div class="mod">${esc(s.lastMod.who)}: ${s.lastMod.cells.map((c) => esc(modLabel(c))).join(' / ')}</div>` : '';
-  return `<div class="game ${ui.animating ? 'anim' : ''}">${top}${order}<div class="mapwrap">${mapHtml(s, hl)}</div>
+  return `<div class="game ${ui.animating ? 'anim' : ''}">${top}${order}${bugs}<div class="mapwrap">${mapHtml(s, hl)}</div>
     <div class="log" data-log>${mod}${lastLog}</div>
     <div class="panel bottom">${bottomHtml(s)}</div>
     ${ui.showLog ? `<div class="sheet" data-close><div class="panel scroll">${s.log.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>` : ''}
@@ -465,7 +490,7 @@ function cardHtml(hero: BdHero, id: string, side: 'A' | 'B', extra = '', attrs =
     ${halfHtml(c.top, 'top', play?.top ?? '', play && !play.top ? 'off' : '')}
     <div class="c-mid">${tag('top')}<span class="c-ini">${c.initiative}</span>${tag('bottom')}</div>
     ${halfHtml(c.bottom, 'bottom', play?.bottom ?? '', play && !play.bottom ? 'off' : '')}
-    <div class="c-foot"><span class="c-emb" style="background-image:url('${ASSET(look.file)}')"></span></div></div>`;
+    <div class="c-foot"><span class="c-emb" style="background-image:url('${ASSET(look.file)}');background-size:${look.frames * 100}% 100%"></span></div></div>`;
 }
 
 function bottomHtml(s: State): string {
@@ -832,7 +857,7 @@ const FAST = () => (typeof matchMedia !== 'undefined' && matchMedia('(prefers-re
 
 /** Tira de cuadros que se reproduce una vez sobre el mapa (o dentro de una figura). */
 function playStrip(parent: Element, st: Strip, x: number, y: number, size: number, fps: number, opts: { flip?: boolean; frame?: number; keep?: boolean; rot?: number; loops?: number } = {}) {
-  const fs = opts.frame ?? 64;
+  const fs = opts.frame ?? st.px ?? 64;
   const g = document.createElementNS(SVGNS, 'g');
   const tf: string[] = [];
   if (opts.flip) tf.push(`translate(${2 * x} 0) scale(-1 1)`);
@@ -897,7 +922,7 @@ async function playFx(s: State, list: Fx[]) {
       const g = document.createElementNS(SVGNS, 'g');
       g.setAttribute('class', 'fig enemy ghost');
       g.setAttribute('data-fig', e.id);
-      g.innerHTML = sprite(lookOf(s, e.defId).file, lookOf(s, e.defId).frames, c.x, c.y - 2, figSize(s, e.defId), 0.7);
+      g.innerHTML = sprite(lookOf(s, e.defId).file, lookOf(s, e.defId).frames, c.x, c.y - 2, figSize(s, e.defId), 0.7, lookOf(s, e.defId).px);
       svg.appendChild(g);
       pos.set(e.id, e.pos);
     }
@@ -968,7 +993,7 @@ async function playFx(s: State, list: Fx[]) {
         a.classList.add('acting');
         const sc = lk.atkScale ?? 1;
         const c = center(s, pos.get(e.from)!);
-        anim.push(playStrip(a, lk.atk, c.x, c.y - 2, sizeOf(e.from) * sc, 12, { frame: 64 * sc, flip: e.from === 'hero' ? left : false }));
+        anim.push(playStrip(a, lk.atk, c.x, c.y - 2, sizeOf(e.from) * sc, 12, { frame: lk.atk.px ?? 64 * sc, flip: e.from === 'hero' ? left : false }));
         if (!e.ranged) {
           const dx = (pb.x - pa.x) * 0.3, dy = (pb.y - pa.y) * 0.3;
           const o = off.get(e.from) ?? { x: 0, y: 0 };
