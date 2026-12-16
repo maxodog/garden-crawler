@@ -1,6 +1,8 @@
 // Formato del contenido equivalente de Bugs Dungeon (content/bd). Aún no lo usa el motor:
 // describe lo que hay en las cartas para que el motor lo pueda leer después sin cambiar los datos.
 
+import type { Hex } from '../engine/types';
+
 export type BdElement = 'fire' | 'ice' | 'air' | 'earth' | 'light' | 'dark';
 export type BdCondition =
   | 'wound'
@@ -137,3 +139,51 @@ export type BdScenario = {
   ref?: string;
   dudas?: string[];
 };
+
+// ---------- Sucesos para la pantalla (s.fx) ----------
+
+/** De dónde viene un daño. */
+export type HitSource = 'attack' | 'trap' | 'wound' | 'poison' | 'retaliate' | 'ambush' | 'item' | 'rest';
+export type CardZone = 'hand' | 'inPlay' | 'active' | 'discard' | 'lost';
+export type BonusKind = 'attack' | 'nextAttack' | 'advantage' | 'negateNext' | 'ambush' | 'conds';
+
+/**
+ * Sucesos en orden causal (n estrictamente creciente): turn → column → mod → attack → cond/hit → die.
+ * Regla: la suma de hit.amount del héroe es la vida que perdió; cada cond coincide con un cambio en conditions.
+ */
+export type Fx =
+  /** forced: empuje/atracción (pull); un suceso por casilla recorrida. */
+  | { n: number; t: 'move'; id: string; path: string[]; jump?: boolean; forced?: boolean; pull?: boolean; from?: string }
+  | { n: number; t: 'attack'; from: string; to: string; dmg: number; ranged: boolean; retaliate?: boolean }
+  /** amount = daño REAL aplicado (≥ 1); hp = vida restante. animated: ya se mostró con un suceso attack. */
+  | {
+      n: number;
+      t: 'hit';
+      id: string;
+      amount: number;
+      source: HitSource;
+      fromId?: string;
+      base?: number;
+      mod?: number;
+      shielded?: number;
+      hp: number;
+      animated?: boolean;
+    }
+  | { n: number; t: 'die'; id: string; defId: string; pos: Hex; source?: HitSource }
+  | { n: number; t: 'heal'; id: string; amount: number; blockedByPoison?: boolean }
+  /** Tirada del dado de modificadores: tabla completa, fila en juego, columnas salidas (0-2) y cuál se usó. */
+  | { n: number; t: 'mod'; id: string; to?: string; table: ModTable; row: number; rows: number; cells: ModCell[]; picks: number[]; used: number; value: number; total: number; two?: 'adv' | 'dis' }
+  | { n: number; t: 'round'; round: number; op: 'start' | 'end' }
+  | { n: number; t: 'turn'; actor: string; initiative: number; kind: 'hero' | 'enemy' | 'rest' }
+  | { n: number; t: 'column'; defId: string; col: number; initiative: number }
+  | { n: number; t: 'hazard'; id: string; hex: string; damage: number; conditions: BdCondition[] }
+  | { n: number; t: 'cond'; id: string; c: BdCondition; op: 'add' | 'refresh' | 'remove' | 'expire'; source?: string }
+  | { n: number; t: 'shield'; id: string; value: number; op: 'gain' | 'absorb' | 'end'; absorbed?: number }
+  | { n: number; t: 'retaliate'; id: string; value: number; range: number; op: 'gain' | 'end' }
+  | { n: number; t: 'element'; key: string; el: BdElement; op: 'infuse' | 'consume' | 'refresh'; source: 'card' | 'enemy' | 'item'; by?: string }
+  | { n: number; t: 'bonus'; id: string; kind: BonusKind; value?: number; op: 'gain' | 'use' | 'end' }
+  | { n: number; t: 'item'; itemId: string; op: 'use' | 'spent' | 'lost' | 'recovered' }
+  | { n: number; t: 'card'; cardId: string; from: CardZone; to: CardZone; side: 'A' | 'B' }
+  | { n: number; t: 'rest'; kind: 'short' | 'long' | 'skip'; lost?: string }
+  | { n: number; t: 'skip'; id: string; why: 'disarm' | 'immobilize' | 'invisible' | 'noPath' }
+  | { n: number; t: 'end'; result: 'objective' | 'won' | 'lost'; why?: string };
