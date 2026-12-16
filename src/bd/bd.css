@@ -301,3 +301,6 @@ button.c-basic { font-size: 12px; padding: 3px 7px; box-shadow: 0 2px 0 #0006; }
   .hero-grid { grid-template-columns: repeat(3, 1fr); }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.turn-banner { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 40; pointer-events: none; padding: 6px 16px; background: #2b3a1c; color: #f3e9c6; border: 3px solid #f3e9c6; font-family: 'Silkscreen', monospace; font-size: 14px; box-shadow: 0 3px 0 #0008; }
+.turn-banner.foe { background: #5a2218; }

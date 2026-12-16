@@ -1,4 +1,4 @@
-import { bdContent } from '../content';
+import { objective } from '../api';
 import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from '../describe';
 import { DIFFICULTIES, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
 import type { HalfName, State } from '../engine';
@@ -12,12 +12,9 @@ import { cardHtml, flipHtml } from './hand';
 import type { CardPlay } from './hand';
 import { damageHtml, endHtml, infoHtml, itemAskHtml } from './sheets';
 
-/** Objetivo del escenario. PUNTO DE ENCHUFE (backend): reemplazar por `objective(s)` cuando exista. */
+/** Objetivo del escenario (lo calcula `objective(s)` de la API). */
 export function objectiveText(s: State): string {
-  const n = living(s).length;
-  const sc = bdContent.scenarios[s.scenario.number];
-  if (sc.goal === 'killAll') return n ? `Vence a ${n} ${n === 1 ? 'bicho' : 'bichos'}` : '¡Todos vencidos!';
-  return sc.intro;
+  return objective(s).text;
 }
 
 const SPEEDS: Record<number, string> = { 1: '1×', 2: '2×', 3: '⚡' };

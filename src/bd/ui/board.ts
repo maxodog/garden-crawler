@@ -27,7 +27,10 @@ export const hash = (k: string) => [...k].reduce((a, c) => (a * 31 + c.charCodeA
 
 export function sprite(file: string, frames: number, x: number, y: number, size: number, dur = 1, px = 64) {
   const vals = Array.from({ length: frames }, (_, i) => -i * px).join(';');
-  return `<svg class="idle" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 ${px} ${px}">
+  // La tira ancha hace que la caja de la figura sea más ancha que la casilla; un punto invisible a la izquierda
+  // la vuelve simétrica, para que su centro sea el de la casilla (lo usan el cursor y las pruebas).
+  const pad = `<rect x="${x + size / 2 - size * frames}" y="${y}" width="1" height="1" fill="none" class="noev"/>`;
+  return `${pad}<svg class="idle" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 ${px} ${px}">
     <image href="${ASSET(file)}" width="${px * frames}" height="${px}" style="image-rendering:pixelated">
     <animate attributeName="x" values="${vals}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></image></svg>`;
 }

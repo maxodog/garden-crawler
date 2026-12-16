@@ -1,4 +1,5 @@
 import { parseKey } from '../../engine/hex';
+import { COND_ICON } from '../describe';
 import { modLabel } from '../engine';
 import type { Fx, State } from '../engine';
 import type { Hex } from '../../engine/types';
@@ -68,6 +69,17 @@ export function popup(svg: Element, x: number, y: number, text: string, cls: str
     easing: 'ease-out',
   });
   setTimeout(() => el.remove(), 950 * FAST());
+}
+
+/** Aviso breve de turno o ronda, sobre el mapa; no recibe toques. */
+async function banner(text: string, foe = false) {
+  const el = document.createElement('div');
+  el.className = `turn-banner${foe ? ' foe' : ''}`;
+  el.textContent = text;
+  root.appendChild(el);
+  const T = FAST();
+  void el.animate([{ opacity: 0, transform: 'translate(-50%,6px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 650 * T, fill: 'forwards' }).finished.then(() => el.remove());
+  await wait(140 * T);
 }
 
 export async function playFx(s: State, list: Fx[]) {
@@ -202,6 +214,7 @@ export async function playFx(s: State, list: Fx[]) {
     } else if (e.t === 'mod') {
       await playDice(s, e);
     } else if (e.t === 'hit') {
+      if (e.animated) continue; // el ataque ya mostró su número
       const p = at(e.id);
       const b = figEl(e.id);
       b?.classList.add('flash');
@@ -209,6 +222,16 @@ export async function playFx(s: State, list: Fx[]) {
       popup(svg, p.x, p.y - 18, `−${e.amount}`, e.id === 'hero' ? 'bad' : 'dmg');
       await wait(420 * FAST());
       b?.classList.remove('flash');
+    } else if (e.t === 'cond') {
+      if (e.op !== 'add' && e.op !== 'remove') continue;
+      const p = at(e.id);
+      popup(svg, p.x, p.y - 22, `${e.op === 'add' ? '' : '✕'}${COND_ICON[e.c]}`, e.op === 'add' ? 'bad' : 'heal');
+      await wait(100 * FAST());
+    } else if (e.t === 'round' && e.op === 'start') {
+      await banner(`Ronda ${e.round}`);
+    } else if (e.t === 'turn' && e.kind !== 'rest') {
+      const nm = e.actor === 'hero' ? 'Tu turno' : s.enemies.find((x) => x.id === e.actor)?.name ?? '';
+      if (nm) await banner(nm, e.kind === 'enemy');
     } else if (e.t === 'heal') {
       const p = at(e.id);
       popup(svg, p.x, p.y - 18, '+', 'heal');
@@ -285,7 +308,7 @@ export async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
     ov.querySelector<HTMLElement>('.dice')!.onclick = go;
   });
   btn.disabled = true;
-  btn.textContent = '…';
+  btn.style.visibility = 'hidden';
   idle.forEach((a) => a.cancel());
   const rolls = dice.map((d, i) => {
     const opts = FACES.filter((f) => f[1] === e.picks[i]);

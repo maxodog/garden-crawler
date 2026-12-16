@@ -80,17 +80,29 @@ function heroPolygon(): HTMLElement | null {
   return s ? document.querySelector<HTMLElement>(`polygon[data-hex="${key(s.hero.pos)}"]`) : null;
 }
 
-/** Casilla inicial del mapa: una verde/roja si hay, si no la del héroe. */
-function mapDefault(): HTMLElement | null {
-  const mv = document.querySelector<HTMLElement>('polygon.move, polygon.area');
-  if (mv) return mv;
-  const tg = document.querySelector<HTMLElement>('g.fig.target');
+/** Casillas elegibles ahora: verdes/rojas (mover, área) y las de los enemigos marcados como objetivo. */
+function validHexes(): HTMLElement[] {
+  const out = [...document.querySelectorAll<HTMLElement>('polygon.move, polygon.area')];
   const s = ui.s;
-  if (tg && s) {
-    const f = s.enemies.find((e) => e.id === tg.dataset.fig);
-    if (f) return document.querySelector<HTMLElement>(`polygon[data-hex="${key(f.pos)}"]`);
+  if (s)
+    for (const g of document.querySelectorAll<HTMLElement>('g.fig.target')) {
+      const f = s.enemies.find((e) => e.id === g.dataset.fig);
+      const p = f && document.querySelector<HTMLElement>(`polygon[data-hex="${key(f.pos)}"]`);
+      if (p) out.push(p);
+    }
+  return out;
+}
+
+/** Casilla inicial del mapa: la elegible más cercana al héroe; si no hay elección, la del héroe. */
+function mapDefault(): HTMLElement | null {
+  const v = validHexes();
+  const h = heroPolygon();
+  if (v.length && h) {
+    const c = center(h);
+    const d = (e: Element) => { const p = center(e); return (p.x - c.x) ** 2 + (p.y - c.y) ** 2; };
+    return v.reduce((a, b) => (d(b) < d(a) ? b : a));
   }
-  return heroPolygon();
+  return v[0] ?? h;
 }
 
 function fallback(list: HTMLElement[]) {
@@ -183,15 +195,50 @@ export function moveCursor(dir: Dir) {
   if (!cur || !list.includes(cur)) return applyCursor();
   const c = center(cur);
   const horiz = dir === 'left' || dir === 'right';
+  const alongOf = (p: { x: number; y: number }) => (dir === 'right' ? p.x - c.x : dir === 'left' ? c.x - p.x : dir === 'down' ? p.y - c.y : c.y - p.y);
+  const perpOf = (p: { x: number; y: number }) => (horiz ? Math.abs(p.y - ui.memY) : Math.abs(p.x - ui.memX));
   let best: HTMLElement | null = null, bs = Infinity;
-  for (const e of list) {
-    if (e === cur) continue;
-    const p = center(e);
-    const along = dir === 'right' ? p.x - c.x : dir === 'left' ? c.x - p.x : dir === 'down' ? p.y - c.y : c.y - p.y;
-    if (along < 3) continue;
-    const perp = horiz ? Math.abs(p.y - ui.memY) : Math.abs(p.x - ui.memX);
-    const sc = along + perp * 2;
-    if (sc < bs) { bs = sc; best = e; }
+  const isHex = cur.tagName.toLowerCase() === 'polygon';
+  if (isHex) {
+    // Vecinos reales de la cuadrícula: los que están a una casilla de distancia (con tolerancia).
+    const hexes = list.filter((e) => e !== cur && e.tagName.toLowerCase() === 'polygon');
+    const dists = hexes.map((e) => { const p = center(e); return Math.hypot(p.x - c.x, p.y - c.y); });
+    const w = Math.min(...dists, Infinity);
+    const valid = new Set(validHexes());
+    const near = hexes.filter((e, i) => dists[i] <= w * 1.15 && alongOf(center(e)) > 3);
+    const pickBy = (arr: HTMLElement[]) => {
+      let b: HTMLElement | null = null, s = Infinity;
+      for (const e of arr) {
+        const p = center(e);
+        const sc = Math.round(perpOf(p)) * 1000 + alongOf(p);
+        if (sc < s) { s = sc; b = e; }
+      }
+      return b;
+    };
+    if (valid.size) {
+      // Eligiendo: salta entre casillas elegibles (vecina primero, si no la más cercana en esa dirección).
+      best = pickBy(near.filter((e) => valid.has(e)));
+      if (!best) {
+        for (const e of hexes) {
+          if (!valid.has(e)) continue;
+          const p = center(e), al = alongOf(p);
+          if (al < 3) continue;
+          const sc = al + perpOf(p) * 2;
+          if (sc < bs) { bs = sc; best = e; }
+        }
+      }
+    }
+    best = best ?? pickBy(near);
+  }
+  if (!best) {
+    for (const e of list) {
+      if (e === cur) continue;
+      const p = center(e);
+      const along = alongOf(p);
+      if (along < 3) continue;
+      const sc = along + perpOf(p) * 2;
+      if (sc < bs) { bs = sc; best = e; }
+    }
   }
   if (!best) return;
   setCursor(best, false);

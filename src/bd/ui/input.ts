@@ -54,8 +54,11 @@ function numberKey(n: number, shift: boolean) {
   const s = ui.s;
   if (ui.flow.kind !== 'game' || !s || hasModal()) return;
   if (s.phase === 'select') return void document.querySelectorAll<HTMLElement>('[data-card]')[n - 1]?.click();
-  const card = document.querySelectorAll<HTMLElement>('.hand.play .card')[n - 1];
-  card?.querySelector<HTMLElement>(`[data-half$="|${shift ? 'bottom' : 'top'}|0"]`)?.click();
+  const sel = `[data-half$="|${shift ? 'bottom' : 'top'}|0"]`;
+  const cards = [...document.querySelectorAll<HTMLElement>('.hand.play .card')];
+  // El número elige esa carta; si ya no ofrece esa mitad y solo otra la ofrece, se usa esa.
+  const offering = cards.filter((c) => c.querySelector(sel));
+  (cards[n - 1]?.querySelector<HTMLElement>(sel) ?? (offering.length === 1 ? offering[0].querySelector<HTMLElement>(sel) : null))?.click();
 }
 
 export function onKey(e: KeyboardEvent) {
@@ -136,7 +139,7 @@ export function hintsRefresh() {
 // ---------- Mantener el dedo ----------
 const HOLD = 400;
 const INFO_SEL = '[data-cid],[data-fig],[data-hex],[data-cond],[data-elements],[data-itemid]';
-let lpAt = 0;
+let lpAt = -1e9;
 
 function pointerDown(e: PointerEvent) {
   ui.kb = false;
@@ -180,7 +183,7 @@ export function initInput() {
     if (performance.now() - lpAt < 700) {
       e.stopPropagation();
       e.preventDefault();
-      lpAt = 0;
+      lpAt = -1e9;
     }
   }, true);
   document.addEventListener('contextmenu', (e) => e.preventDefault());
