@@ -5,7 +5,7 @@ import { irAlEscenario1, quietud, toca, vigilar } from './helpers';
 
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'celular', 'solo celular'); });
 
-const INFO = '[data-info], [role=dialog]';
+const INFO = '[data-info], [role=dialog], .sheet';
 
 async function visibleSinScroll(page: Page, sel: string) {
   return page.evaluate((s) => {
@@ -90,8 +90,11 @@ test('mantener el dedo ~400 ms sobre una carta muestra su información; soltar l
   await expect(page.locator(INFO).first(), 'información visible mientras se mantiene el dedo').toBeVisible({ timeout: 500 });
   await page.screenshot({ path: 'test/capturas/celular-mantener-carta.png' });
   await dedo.soltar();
-  await expect(page.locator(INFO).first()).toBeHidden({ timeout: 1500 });
+  // Diseño nuevo (frontend f2): la información queda abierta al soltar y se cierra con un toque («Toca o pulsa Esc para cerrar»).
   await expect(page.locator('[data-card].sel'), 'soltar tras mantener no debe elegir la carta').toHaveCount(0);
+  await page.locator('.info-ov').tap();
+  await expect(page.locator(INFO).first()).toBeHidden({ timeout: 1500 });
+  await expect(page.locator('[data-card].sel'), 'el toque que cierra la información no debe elegir la carta').toHaveCount(0);
 });
 
 test('mantener el dedo sobre la ficha de un enemigo muestra su información', async ({ page }, info) => {

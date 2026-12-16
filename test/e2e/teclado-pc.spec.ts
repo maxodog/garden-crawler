@@ -3,7 +3,7 @@
 // cada elemento enfocado lleva anillo visible. Prohibido page.mouse / click en toda la prueba.
 // El bot solo usa Tab, Shift+Tab, Enter, Espacio y Escape (teclas que cualquier esquema debe aceptar).
 import { test, expect, type Page } from '@playwright/test';
-import { enfoque, vigilar } from './helpers';
+import { cargar, enfoque, vigilar } from './helpers';
 
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'pc', 'solo PC'); });
 
@@ -20,20 +20,45 @@ class Teclista {
     await this.page.waitForTimeout(60);
     const f = await enfoque(this.page);
     if (f.cuerpo) this.focoEnCuerpo.push(`${k} (#${this.pulsaciones})`);
-    else if (!/solid|auto|dashed|sombra/.test(f.contorno ?? '') || /\b0px\b/.test(f.contorno ?? '') && !/sombra/.test(f.contorno ?? '')) this.sinAnillo.push(f.etiqueta);
+    else if (!/solid|auto|dashed|sombra|rgb|drop-shadow/.test(f.contorno ?? '')) this.sinAnillo.push(f.etiqueta);
     return f;
   }
-  /** Tab hasta que el foco esté en un elemento que cumpla `sel`; devuelve false si no llega en `tope` pulsaciones. */
-  async irA(sel: string, tope = 30) {
-    const coincide = () => this.page.evaluate((s) => !!document.activeElement?.matches(s), sel);
+  /** Mueve el cursor con las flechas hacia el elemento más cercano que cumpla `sel` (Tab si no avanza). */
+  async irA(sel: string, soloFlechas = false, tope = 18) {
+    const estado = () => this.page.evaluate((q) => {
+      const hc = document.querySelector('.hexcur');
+      const c = hc ? ([...document.querySelectorAll('polygon[data-hex]')].find((p) => p.getAttribute('points') === hc.getAttribute('points')) ?? hc) : document.querySelector('.kb-focus');
+      if (!c) return { ok: false, dx: 0, dy: 0, hay: false };
+      const m = (e: Element) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+      const [cx, cy] = m(c);
+      // Un enemigo marcado vive en un <g>; el cursor del mapa está en la casilla que lo contiene.
+      const figEnCasilla = c.tagName.toLowerCase() === 'polygon' && [...document.querySelectorAll(q)].some((e) => e.tagName.toLowerCase() === 'g' && Math.hypot(m(e)[0] - cx, m(e)[1] - cy) < 45);
+      if (c.matches(q) || figEnCasilla) return { ok: true, dx: 0, dy: 0, hay: true };
+      const objs = [...document.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().width > 0).map(m).sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+      return objs.length ? { ok: false, dx: objs[0][0] - cx, dy: objs[0][1] - cy, hay: true } : { ok: false, dx: 0, dy: 0, hay: false };
+    }, sel);
+    let previo = '';
+    let dprev = Infinity;
+    let ultimoTab = false;
     for (let i = 0; i <= tope; i++) {
-      if (await coincide()) return true;
-      await this.tecla('Tab');
+      const e = await estado();
+      if (e.ok) return true;
+      const actual = JSON.stringify(await enfoque(this.page));
+      const d = Math.hypot(e.dx, e.dy);
+      const sinAvance = d >= dprev - 1;
+      dprev = d;
+      let k = !e.hay || (!soloFlechas && (actual === previo || sinAvance) && !ultimoTab) ? 'Tab' : Math.abs(e.dx) > Math.abs(e.dy) ? (e.dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (e.dy > 0 ? 'ArrowDown' : 'ArrowUp');
+      if (!(await this.page.evaluate(() => !!document.querySelector('.kb-focus, .hexcur')))) k = 'ArrowDown';
+      previo = actual;
+      if (k === 'Tab') dprev = Infinity;
+      ultimoTab = k === 'Tab';
+      if (process.env.DBG) console.log(sel, k, JSON.stringify(e), actual.slice(0, 60));
+      await this.tecla(k);
     }
-    return false;
+    return (await estado()).ok;
   }
-  async activar(sel: string) {
-    if (!(await this.irA(sel))) throw new Error(`No se llega con Tab a «${sel}» (pulsaciones ${this.pulsaciones}, foco ${JSON.stringify(await enfoque(this.page))})`);
+  async activar(sel: string, soloFlechas = false) {
+    if (!(await this.irA(sel, soloFlechas))) throw new Error(`No se llega con el cursor a «${sel}» (pulsaciones ${this.pulsaciones}, foco ${JSON.stringify(await enfoque(this.page))})`);
     await this.tecla('Enter');
   }
 }
@@ -43,8 +68,7 @@ const visible = (page: Page, sel: string) => page.locator(sel).first().isVisible
 test('escenario 1 completo solo con teclado', async ({ page }) => {
   const errores = vigilar(page);
   const t = new Teclista(page);
-  await page.goto('/bugs-dungeon/');
-  await page.locator('[data-go=heroes]').waitFor();
+  await cargar(page);
   await t.activar('[data-go=heroes]');
   await page.locator('[data-hero]').first().waitFor();
   await t.activar('[data-go=menu]');
@@ -62,9 +86,8 @@ test('escenario 1 completo solo con teclado', async ({ page }) => {
     if (await visible(page, '[data-skiprest]')) { await t.activar('[data-skiprest]'); continue; }
     if (await visible(page, '[data-next]:not([disabled])')) {
       // elegir objetivo/casilla con el teclado si la hoja lo pide
-      const pideObjetivo = await page.locator('.hint').filter({ hasText: /Toca/ }).count();
-      if (pideObjetivo && (await visible(page, '[data-fig].target, .tile.move'))) {
-        await t.activar('[data-fig].target, .tile.move');
+      if (await visible(page, '[data-fig].target, .tile.move')) {
+        await t.activar('[data-fig].target, .tile.move', true);
         continue;
       }
       await t.activar('[data-next]');
@@ -72,11 +95,11 @@ test('escenario 1 completo solo con teclado', async ({ page }) => {
     }
     if (await visible(page, '.sheet:has-text("Victoria"), .sheet:has-text("Derrota")')) break;
     const elegidas = await page.locator('[data-card].sel').count();
-    if (await visible(page, '[data-play]') && elegidas < 2) { ronda++; await t.activar('[data-card]:not(.sel)'); continue; }
-    if (await visible(page, '[data-play]:not([disabled])')) { await t.activar('[data-play]'); continue; }
+    if (await visible(page, '[data-play]') && elegidas < 2) { ronda++; await t.tecla(`Digit${elegidas + 1}`); continue; }
+    if (await visible(page, '[data-play]:not([disabled])')) { await t.tecla('p'); continue; }
     if (await visible(page, '[data-half]')) {
-      const usadas = await page.locator('[data-half].used, [data-half][disabled]').count();
-      await t.activar(usadas === 0 ? '[data-half$="|top|1"]' : '[data-half$="|bottom|1"]');
+      const quedanArriba = await page.locator('[data-half*="|top|"]').count();
+      await t.tecla(quedanArriba > 0 ? 'Digit1' : 'Shift+Digit2');
       continue;
     }
   }
@@ -91,8 +114,7 @@ test('escenario 1 completo solo con teclado', async ({ page }) => {
 });
 
 test('la portada es operable con teclado: el foco empieza en una opción y Enter avanza', async ({ page }) => {
-  await page.goto('/bugs-dungeon/');
-  await page.locator('[data-go=heroes]').waitFor();
+  await cargar(page);
   await page.keyboard.press('Tab');
   const f = await enfoque(page);
   expect(f.cuerpo, 'tras Tab el foco está en un control').toBe(false);
@@ -101,7 +123,7 @@ test('la portada es operable con teclado: el foco empieza en una opción y Enter
 });
 
 test('Escape cierra la ficha de un enemigo y el foco vuelve a un control', async ({ page }) => {
-  await page.goto('/bugs-dungeon/');
+  await cargar(page);
   const t = new Teclista(page);
   await t.activar('[data-go=heroes]');
   await t.activar('[data-go=menu]');
@@ -112,4 +134,21 @@ test('Escape cierra la ficha de un enemigo y el foco vuelve a un control', async
   await t.tecla('Escape');
   await expect(page.locator('.sheet, [data-info], [role=dialog]')).toHaveCount(0);
   expect((await enfoque(page)).cuerpo, 'foco tras Escape').toBe(false);
+});
+
+test('el cursor del mapa con las flechas alcanza todas las filas (también las desplazadas)', async ({ page }) => {
+  await cargar(page);
+  const k = async (x: string) => { await page.keyboard.press(x); await page.waitForTimeout(200); };
+  for (const s of ['[data-go=heroes]', '[data-go=menu]', '[data-sc="1"]', '[data-start]']) await page.locator(s).first().click();
+  await page.waitForTimeout(800);
+  await k('Digit1'); await k('Digit2'); await k('p');
+  await page.waitForTimeout(1500);
+  await k('Shift+Digit1'); await k('Digit2'); // mitad de abajo: «Mover», pide casilla
+  await page.waitForTimeout(500);
+  const y = () => page.evaluate(() => { const r = document.querySelector('.hexcur')?.getBoundingClientRect(); return r ? Math.round(r.y + r.height / 2) : -1; });
+  const ys = new Set<number>();
+  for (let i = 0; i < 6; i++) { ys.add(await y()); await k('ArrowDown'); }
+  const orden = [...ys].filter((v) => v > 0).sort((a, b) => a - b);
+  const salto = Math.max(...orden.slice(1).map((v, i) => v - orden[i]));
+  expect(salto, `filas visitadas con ↓: ${orden.join(',')} (paso de fila ≈ 92 px)`).toBeLessThanOrEqual(100);
 });

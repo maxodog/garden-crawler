@@ -1,10 +1,12 @@
-button data-go=menu
+button data-go=menu data-pause=
+button data-speed=
 button.foe data-fig=e1
 button.foe data-fig=e2
+span data-elements=
+div data-log=
 g data-fig=e1
 g data-fig=e2
 g data-fig=hero
-div data-log=
 button.btn data-cancel=
 button.btn data-skip=
 button.btn data-next=

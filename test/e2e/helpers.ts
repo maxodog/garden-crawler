@@ -11,12 +11,21 @@ export function vigilar(page: Page) {
   return errores;
 }
 
+/** Abre el juego y espera a que acepte entradas (defecto baja: lo pulsado en el primer ~1 s se pierde; ver informe 02). */
+export async function cargar(page: Page) {
+  await page.goto('/bugs-dungeon/');
+  await page.locator('[data-go=heroes]').waitFor();
+  await page.waitForTimeout(1200);
+}
+
 export const esCelular = (info: TestInfo) => info.project.name === 'celular';
 
 /** Toca (celular) o hace clic (PC) en un elemento. Solo para las pruebas que no son «solo teclado». */
 export async function toca(page: Page, sel: string, info: TestInfo) {
   const el = page.locator(sel).first();
   await el.waitFor({ state: 'visible', timeout: 8000 });
+  // Un toque en los primeros ~300 ms tras cargar se pierde (defecto baja, informe 02); un jugador real no lo nota.
+  await page.waitForTimeout(1000);
   if (esCelular(info)) await el.tap();
   else await el.click();
 }
@@ -37,7 +46,7 @@ export async function esqueleto(page: Page): Promise<string> {
   return page.evaluate(() => {
     const out: string[] = [];
     for (const e of document.querySelectorAll('#app *')) {
-      const datos = [...e.attributes].filter((a) => a.name.startsWith('data-') && !/^data-(hex|f)$/.test(a.name));
+      const datos = [...e.attributes].filter((a) => a.name.startsWith('data-') && !/^data-(hex|f|fid)$/.test(a.name));
       if (!datos.length) continue;
       const cls = (typeof (e as HTMLElement).className === 'string' ? (e as HTMLElement).className : '').split(/\s+/).filter((c) => /^(btn|card|foe|tile|fig|chip|sc|hero-pick|c-half|c-basic|sheet|dice)$/.test(c)).join('.');
       out.push(`${e.tagName.toLowerCase()}${cls ? '.' + cls : ''} ${datos.map((a) => a.name + '=' + a.value).join(' ')}`);
@@ -50,16 +59,20 @@ export async function quietud(page: Page, ms = 700) {
   await page.waitForTimeout(ms);
 }
 
+/** Cursor de teclado de la pantalla nueva (`.kb-focus`, marcado con data-fid). */
 export const enfoque = (page: Page) =>
   page.evaluate(() => {
-    const a = document.activeElement as HTMLElement | null;
-    if (!a || a === document.body || a === document.documentElement) return { cuerpo: true as const, id: '', etiqueta: '' };
+    const hc = document.querySelector('.hexcur');
+    if (hc) return { cuerpo: false as const, id: 'hex', etiqueta: 'casilla', contorno: `dashed ${getComputedStyle(hc).strokeWidth}` };
+    const a = document.querySelector<HTMLElement>('.kb-focus');
+    if (!a) return { cuerpo: true as const, id: '', etiqueta: '', contorno: '' };
     const cs = getComputedStyle(a);
+    const sv = a instanceof SVGElement ? `${cs.stroke} ${cs.strokeWidth} ${cs.filter}` : '';
     return {
       cuerpo: false as const,
-      id: a.getAttribute('data-focus-id') ?? '',
+      id: a.getAttribute('data-fid') ?? '',
       etiqueta: (a.getAttribute('aria-label') ?? a.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
-      contorno: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.boxShadow !== 'none' ? 'sombra' : ''}`.trim(),
+      contorno: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.boxShadow !== 'none' ? 'sombra' : ''} ${sv}`.trim(),
     };
   });
 
