@@ -158,6 +158,20 @@ npm run dev       # servidor local: / = Garden Crawler, /bugs-dungeon/ = Bugs Du
   meta, dueños de archivos, fases y orden de lanzamiento en `docs/equipo-juego.md`. Pruebas de QA en `test/`
   (`test/e2e/` = Playwright, Vitest lo ignora); informes en `docs/qa/`.
 
+## Decisiones de Max para terminar el juego (16-dic-2026)
+- Título visible del juego: **Garden Crawler** (la portada móvil de Max se hizo con Gemini; la de PC se hace a partir de ella).
+- Historia: tomar la del juego de referencia (cartas de historia de cada escenario: introducción, conclusión y
+  bifurcaciones) como medida de **profundidad y complejidad**; hay libertad total para inventar la propia.
+- Celular: **solo vertical**. PC: aprovechar el ancho para que quepan la mano, la fila de vida de los enemigos y toda la
+  información posible; el mapa puede ocupar menos del 50 % de la pantalla.
+- **El dado siempre se tira a mano** (también el de los enemigos). Criterio general de Max: no automatizar decisiones ni
+  momentos que hacen que el jugador mire el tablero y calcule (p. ej. «¿qué necesito sacar para no morir?»).
+- Represalia y agotamiento según el reglamento: si un ataque te agota (vida 0), la represalia no ocurre y **pierdes en
+  ese momento**.
+- Sonido: solo si hay recursos buenos; si no, sin sonido.
+- Hay que crear el escenario 6 y **todo lo que falte del juego** (escenarios 6–20, enemigos y objetos). Material privado
+  de referencia (fotos, no publicar) en la carpeta del proyecto `ref-privado/` y en el PC de Max.
+
 ## Precisiones del reglamento oficial (https://cephalofairgames.github.io/bnb-rules/, revisado 15-dic-2026)
 - Represalia: sus efectos añadidos (estados, empujar) se aplican al atacante después del daño de represalia; no la reduce
   el escudo y no ocurre si quien la tiene muere.
