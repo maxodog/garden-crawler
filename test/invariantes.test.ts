@@ -54,7 +54,7 @@ describe('600 partidas al azar: invariantes del estado', () => {
   });
 
   // pendiente fase 2 – backend-dev: engine.ts resolveDamage/shortRestReroll dejan hp < 0 (se arregla en origen, B0).
-  it.fails('la vida nunca es menor que 0 ni mayor que el máximo (pendiente fase 2 – backend-dev)', () => {
+  it('la vida nunca es menor que 0 ni mayor que el máximo', () => {
     const fallos: string[] = [];
     for (const { hero, n, d } of lotes)
       for (let seed = 1; seed <= SEMILLAS; seed++) {

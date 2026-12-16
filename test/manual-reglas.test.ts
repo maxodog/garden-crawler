@@ -219,7 +219,7 @@ describe('CLAUDE.md · represalia y agotamiento (decisión de Max, 16-dic)', () 
     expect(s.phase).toBe('lost');
   });
   // pendiente fase 2 – backend-dev: la represalia se aplica en enemyAttack antes de saber si el héroe cae (engine.ts ~1331).
-  it.fails('si el ataque agota al héroe, la represalia NO ocurre (el enemigo conserva su vida)', () => {
+  it('si el ataque agota al héroe, la represalia NO ocurre (el enemigo conserva su vida)', () => {
     let { s, foe } = cercado();
     const vida = foe.hp;
     s = chooseCards(s, ['zarpazo-con-escudo', 'aguijon-de-repuesto'], 'zarpazo-con-escudo');
@@ -242,7 +242,7 @@ describe('CLAUDE.md · represalia y agotamiento (decisión de Max, 16-dic)', () 
     expect(s.enemies[0].hp).toBeLessThan(vida);
   });
   // pendiente fase 2 – backend-dev: hp = max(0, hp) en resolveDamage y shortRestReroll (B0).
-  it.fails('la vida del héroe nunca queda negativa tras un golpe de sobra', () => {
+  it('la vida del héroe nunca queda negativa tras un golpe de sobra', () => {
     let s = game();
     s.hero.hp = 1;
     s.damage = [{ amount: 3, conditions: [], source: 'prueba' }];
@@ -293,7 +293,7 @@ describe('sucesos (s.fx): lo que no deja suceso no se puede animar', () => {
     expect(antes.filter((t) => t === 'attack').length).toBeGreaterThan(20);
   });
   // pendiente fase 2 – backend-dev (A3): solo las trampas dejan `hit` al héroe; el daño de un ataque no deja suceso.
-  it.fails('toda vida que pierde el héroe (sin curas en el mismo paso) deja sucesos hit con id «hero» por esa cantidad', () => {
+  it('toda vida que pierde el héroe (sin curas en el mismo paso) deja sucesos hit con id «hero» por esa cantidad', () => {
     const malos: string[] = [];
     for (const hero of HEROES)
       for (const n of ESCENARIOS) {
@@ -312,7 +312,7 @@ describe('sucesos (s.fx): lo que no deja suceso no se puede animar', () => {
     expect(malos).toEqual([]);
   });
   // pendiente fase 2 – backend-dev (A3): sucesos round / turn / rest / column / cond / shield / element / item / card.
-  it.fails('existen los sucesos nuevos de la ronda: round, turn, column, rest, cond, shield', () => {
+  it('existen los sucesos nuevos de la ronda: round, turn, column, rest, cond, shield', () => {
     const vistos = new Set<string>();
     recoger((e) => vistos.add(e.t));
     for (const t of ['round', 'turn', 'column', 'rest', 'cond', 'shield']) expect([...vistos], t).toContain(t);
