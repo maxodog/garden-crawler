@@ -101,8 +101,8 @@ Comadreja (16-dic): Invisible propio, +X al próximo ataque con Invisible, +X si
 daño (y sus efectos), emboscada (enemigo que entra a alcance N sufre X), estados en todos tus ataques, ventaja por ronda,
 controlar a un enemigo (mover N + estados; el jugador elige destino y el camino prefiere trampas), estado a un enemigo a alcance,
 ataque a todos los adyacentes, ataques de varios objetivos en la interfaz. Las bonificaciones de un uso se retiran al usarse.
-Falta: objetos (se ganan pero aún no se equipan), dificultad de enemigos (Esfuerzo/Alivio),
-línea de visión con casillas infranqueables (no hay en 1–5), control de enemigos, bot de equilibrio.
+Objetos y dificultad (16-dic): ver la sección «Objetos y dificultad» más abajo.
+Falta: línea de visión con casillas infranqueables (no hay en 1–5), control de enemigos, bot de equilibrio.
 
 ## Motor antiguo de Garden Crawler (`src/engine`, revisado 15-dic-2026) frente al modo equivalencia
 Ya está (sirve tal cual o casi):
@@ -175,6 +175,18 @@ npm run dev       # servidor local: / = Garden Crawler, /bugs-dungeon/ = Bugs Du
 - Objetos: se ganan como indican las cartas de escenario; cada héroe guarda los suyos; espacios de equipo según el manual
   (bolsillos ⌈N/2⌉ + 2 manos o 1 a dos manos), elegidos en la preparación; el juego pregunta en el momento justo si usar
   un objeto (p. ej. Escudo de botón al recibir un ataque) en vez de un botón aparte.
+
+## Objetos y dificultad (hecho 16-dic-2026)
+- Dificultad de enemigos: las fotos #97–#100 son 4 cartas de tabla de enemigos (fácil #97, muy fácil #98, difícil #99,
+  muy difícil #100); con la estándar son 5 tablas en `modificadores.json` (`enemigos.<id>`). Se elige en la preparación de
+  cada escenario (`createGame(..., { difficulty })`, `DIFFICULTIES`); la pantalla recuerda la última. Las cartas de
+  Esfuerzo/Alivio (Struggle/Ease) del reglamento son otro sistema y no hay fotos de ellas.
+- Objetos: `itemsOwned(ct, ganados, escenario)` = los de las cartas resueltas o saltadas por ese héroe (≤ mayor ganado y
+  < el que empieza; ninguno antes de ganar el 1). Equipo validado por `equipError` (2 manos o 1 a dos manos, bolsillos
+  ⌈N/2⌉, uno por carta de escenario). Estado `items` (listo/gastado/perdido); descanso largo recupera gastados.
+- Uso: ataque (`EffectChoice.items`, la pantalla pregunta antes de resolver la mitad); turno (`turnItems`/`heroUseItem`,
+  la pantalla los ofrece en «Puedes usar ahora»); ataque enemigo (`itemAsk` antes de la tirada, `answerItemAsk`).
+  Tests en `src/bd/items.test.ts` (incluye partidas al azar con objetos).
 
 ## Dudas abiertas para Max
 - Ninguna por ahora. Criterio confirmado por Max: solo cuentan las casillas con el contorno completo; las cortadas

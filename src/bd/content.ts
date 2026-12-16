@@ -16,5 +16,7 @@ export const bdContent: BdContent = {
   heroes: Object.fromEntries(heroes.map((h) => [h.id, h])),
   baseTable: mods.base,
   enemyTable: mods.enemigos.estandar,
+  enemyTables: mods.enemigos,
+  items: Object.fromEntries(items.map((i) => [i.id, i])),
 };
-export const bdItems: Record<string, BdItem> = Object.fromEntries(items.map((i) => [i.id, i]));
+export const bdItems: Record<string, BdItem> = bdContent.items!;

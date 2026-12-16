@@ -3,7 +3,9 @@ import type { Hex } from '../engine/types';
 import { bdContent } from './content';
 import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from './describe';
 import {
+  answerItemAsk,
   areaOptions,
+  attackItems,
   available,
   canStep,
   cardDef,
@@ -13,14 +15,19 @@ import {
   confirmShortRest,
   createGame,
   damageOptions,
+  DIFFICULTIES,
   dismissActive,
   enemyShield,
+  equipError,
+  equipSlots,
   halfDef,
   heroAttackBonus,
   heroLongRest,
   heroMoveOptions,
   heroPlayHalf,
   heroShield,
+  heroUseItem,
+  itemsOwned,
   living,
   modLabel,
   playableHalves,
@@ -30,11 +37,13 @@ import {
   skipRest,
   step,
   targetsInRange,
+  turnItems,
+  NEGATIVE,
   type EffectChoice,
   type HalfName,
   type State,
 } from './engine';
-import type { BdEffect, BdHalf, BdHero } from './types';
+import type { BdCondition, BdEffect, BdHalf, BdHero, BdItem } from './types';
 import type { Fx } from './engine';
 
 const ASSET = (f: string) => new URL(`../bd/${f}`, location.href).href;
@@ -81,7 +90,7 @@ const OBSTACLES: Record<number, string[]> = {
 };
 
 /** done: lo superado con el tejón (formato antiguo); doneBy: por héroe. */
-type Progress = { done: number[]; hero?: string; doneBy?: Record<string, number[]> };
+type Progress = { done: number[]; hero?: string; doneBy?: Record<string, number[]>; equipBy?: Record<string, string[]>; difficulty?: string };
 const loadProgress = (): Progress => {
   try {
     const p = JSON.parse(localStorage.getItem(PROG) ?? '') as Progress;
@@ -109,7 +118,7 @@ type Flow =
   | { kind: 'home' }
   | { kind: 'heroes' }
   | { kind: 'menu' }
-  | { kind: 'prep'; number: number; upgrades: string[] }
+  | { kind: 'prep'; number: number; upgrades: string[]; items: string[]; difficulty: string }
   | { kind: 'game' };
 
 type Pick = {
@@ -120,10 +129,14 @@ type Pick = {
   index: number;
   choices: Record<number, EffectChoice>;
   preview: Hex;
+  /** Índice del ataque para el que se pregunta si usar objetos. */
+  itemAt?: number;
 };
 
 const ui = {
   flow: { kind: 'home' } as Flow,
+  /** Objeto de turno que pide elegir enemigo/casilla o estado. */
+  itemUse: null as null | { id: string; target?: string; moveTo?: Hex },
   s: null as State | null,
   selected: [] as string[],
   initiative: null as string | null,
@@ -298,12 +311,46 @@ function menuHtml(): string {
     ${CREDITS}</div>`;
 }
 
+const SLOT_ICON: Record<BdItem['slot'], string> = { hand: '✋', twoHands: '🙌', pocket: '👝' };
+const USE_TXT: Record<BdItem['use'], string> = { spent: 'se gasta', lost: 'se pierde', passive: 'sin límite' };
+const itemHtml = (d: BdItem, extra = '', attrs = '', status = '') =>
+  `<button class="item ${extra}" ${attrs}><b>${SLOT_ICON[d.slot]} ${esc(d.name)}</b><small>${esc(d.text)}</small><i>${status || USE_TXT[d.use]}</i></button>`;
+
+/** Objetos del héroe para este escenario. */
+const ownedItems = (n: number) => itemsOwned(bdContent, doneFor(loadProgress(), currentHero()), n);
+
+function itemsPrepHtml(f: Extract<Flow, { kind: 'prep' }>) {
+  const owned = ownedItems(f.number);
+  if (!owned.length) return '';
+  const sc = bdContent.scenarios[f.number];
+  const sl = equipSlots(sc.level);
+  const defs = f.items.map((id) => bdContent.items![id]);
+  const hands = defs.reduce((n, d) => n + (d.slot === 'twoHands' ? 2 : d.slot === 'hand' ? 1 : 0), 0);
+  const pockets = defs.filter((d) => d.slot === 'pocket').length;
+  const list = owned
+    .map((id) => {
+      const d = bdContent.items![id];
+      const on = f.items.includes(id);
+      const ok = on || !equipError([...defs, d], sc.level);
+      return itemHtml(d, `${on ? 'on' : ''} ${ok ? '' : 'off'}`, `data-equip="${id}"`, on ? '✔ equipado' : ok ? '' : 'no entra');
+    })
+    .join('');
+  return `<div class="ribbon small">Objetos</div>
+    <p class="hint">Lleva hasta 2 manos (✋ ocupa 1, 🙌 ocupa 2: ${hands}/${sl.hands}) y ${sl.pockets} de bolsillo (👝 ${pockets}/${sl.pockets}).
+    Solo uno de cada carta de escenario a la vez. El juego te preguntará en el momento justo si quieres usarlos.</p>
+    <div class="items">${list}</div>`;
+}
+
 function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
   const sc = bdContent.scenarios[f.number];
   const need = Math.min(4, sc.level - 1);
   const hero = bdContent.heroes[currentHero()];
+  const ups = need
+    ? `<p class="hint">Nivel ${sc.level}: cambia ${need} carta(s) de nivel 1 por su versión de nivel 2
+    (${f.upgrades.length}/${need}). Toca una carta para ver su lado B; marca con ✔ la de nivel 2 que quieres.</p>`
+    : '';
   const pairs = hero.cards
-    .filter((c) => c.level === 2)
+    .filter((c) => c.level === 2 && need > 0)
     .map((c) => {
       const base = hero.cards.find((x) => x.id === c.replaces)!;
       const on = f.upgrades.includes(c.id);
@@ -316,8 +363,10 @@ function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
     })
     .join('');
   return `<div class="menu"><div class="ribbon">${sc.number}. ${esc(sc.name)}</div>
-    <div class="panel"><p class="hint">Nivel ${sc.level}: cambia ${need} carta(s) de nivel 1 por su versión de nivel 2
-    (${f.upgrades.length}/${need}). Toca una carta para ver su lado B; marca con ✔ la de nivel 2 que quieres.</p>${pairs}
+    <div class="panel"><div class="ribbon small">Dificultad de los enemigos</div>
+    <div class="diffs">${DIFFICULTIES.map((d) => `<button class="chip ${f.difficulty === d.id ? 'on' : ''}" data-diff="${d.id}">${esc(d.name)}</button>`).join('')}</div>
+    <p class="hint">Cambia la tabla de modificadores de los enemigos.</p>
+    ${need ? '<div class="ribbon small">Cartas de nivel 2</div>' : ''}${ups}${pairs}${itemsPrepHtml(f)}
     <div class="row"><button class="btn red" data-go="menu">Volver</button>
     <button class="btn" data-start ${f.upgrades.length === need ? '' : 'disabled'}>Empezar</button></div></div></div>`;
 }
@@ -402,8 +451,20 @@ function heroTurnInput(s: State) {
   return s.phase === 'turns' && s.current?.figureId === 'hero' && !s.damage.length;
 }
 
+function itemHighlights(s: State) {
+  const empty = { moves: new Set<string>(), targets: new Set<string>() };
+  const u = ui.itemUse;
+  const d = u && s.defs.items?.[u.id];
+  if (!u || !d || Array.isArray(d.effects) || !('control' in d.effects)) return empty;
+  const ctl = d.effects.control;
+  const mv = ctl.effects.find((e) => e.type === 'move');
+  if (!u.target) return { moves: new Set<string>(), targets: new Set(targetsInRange(s, ctl.range).map((f) => f.id)) };
+  return { moves: controlMoveOptions(s, u.target, mv?.type === 'move' ? mv.value : 0), targets: new Set([u.target]) };
+}
+
 function highlights(s: State) {
   const empty = { moves: new Set<string>(), targets: new Set<string>() };
+  if (ui.itemUse) return itemHighlights(s);
   const p = ui.pick;
   if (!p) return empty;
   const eff = p.effects[p.index];
@@ -439,7 +500,7 @@ function gameHtml(s: State): string {
   const bonus = heroAttackBonus(s);
   const top = `<div class="top">
     <button class="mini" data-go="menu">☰</button>
-    <div class="title"><b>${s.scenario.number}. ${esc(s.scenario.name)}</b><span>Ronda ${s.round}</span></div>
+    <div class="title"><b>${s.scenario.number}. ${esc(s.scenario.name)}</b><span>Ronda ${s.round}${s.difficulty && s.difficulty !== 'estandar' ? ` · ${esc(DIFFICULTIES.find((d) => d.id === s.difficulty)?.name ?? '')}` : ''}</span></div>
     <div class="hpbox">❤️ ${s.hero.hp}/${s.hero.maxHp}${heroShield(s) ? ` 🛡${heroShield(s)}` : ''}${bonus ? ` ⚔️+${bonus}` : ''}</div></div>
     <div class="sub"><span>Elementos: ${els || '—'}</span><span>${s.hero.conditions.map((c) => COND_ICON[c.c] + COND_TEXT[c.c]).join(' ')}</span></div>`;
   const order = s.order.length
@@ -464,13 +525,20 @@ function gameHtml(s: State): string {
         })
         .join('')}</div>`
     : '';
+  const its = (s.items ?? [])
+    .map((it) => {
+      const d = s.defs.items![it.id];
+      return `<span class="itm ${it.status}" title="${esc(d.text)}">${SLOT_ICON[d.slot]}${esc(d.name)}${it.status === 'spent' ? ' ⤵' : it.status === 'lost' ? ' ✖' : ''}</span>`;
+    })
+    .join('');
   const lastLog = s.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('');
   const mod = s.lastMod ? `<div class="mod">${esc(s.lastMod.who)}: ${s.lastMod.cells.map((c) => esc(modLabel(c))).join(' / ')}</div>` : '';
-  return `<div class="game ${ui.animating ? 'anim' : ''}">${top}${order}${bugs}<div class="mapwrap">${mapHtml(s, hl)}</div>
+  return `<div class="game ${ui.animating ? 'anim' : ''}">${top}${its ? `<div class="itms">${its}</div>` : ''}${order}${bugs}<div class="mapwrap">${mapHtml(s, hl)}</div>
     <div class="log" data-log>${mod}${lastLog}</div>
     <div class="panel bottom">${bottomHtml(s)}</div>
     ${ui.showLog ? `<div class="sheet" data-close><div class="panel scroll">${s.log.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>` : ''}
     ${ui.info ? infoHtml(s, ui.info) : ''}
+    ${s.itemAsk && !ui.animating ? itemAskHtml(s) : ''}
     ${s.damage.length && !ui.animating ? damageHtml(s) : ''}
     ${(s.phase === 'won' || s.phase === 'lost') && !ui.animating ? endHtml(s) : ''}</div>`;
 }
@@ -589,6 +657,7 @@ function bottomHtml(s: State): string {
       <div class="hand pick">${cards}</div>
       <div class="row"><button class="btn red" data-longlose="${sel ?? ''}" ${sel ? '' : 'disabled'}>${sel ? `Perder «${esc(cardDef(s, sel).sides.A.name)}»` : 'Marca una carta con ✖'}</button></div>`;
   }
+  if (heroTurnInput(s) && ui.itemUse) return itemUseHtml(s);
   if (heroTurnInput(s)) {
     if (ui.pick) return pickHtml(s, ui.pick);
     const opts = playableHalves(s);
@@ -608,14 +677,45 @@ function bottomHtml(s: State): string {
         return cardHtml(s.defs.hero, c.id, c.side, used ? 'used' : '', '', play);
       })
       .join('');
-    return `<div class="hint">Tu turno: toca la mitad de arriba de una carta y la de abajo de la otra (⚔️2 / 👣2 = acción básica).</div><div class="hand play">${cards}</div>`;
+    return `<div class="hint">Tu turno: toca la mitad de arriba de una carta y la de abajo de la otra (⚔️2 / 👣2 = acción básica).</div>${turnItemsHtml(s)}<div class="hand play">${cards}</div>`;
   }
   return `<div class="hint">${s.current ? `Turno de ${esc(s.current.figureId === 'hero' ? s.hero.name : figure(s, s.current.figureId).name)}…` : 'Los enemigos actúan…'}</div>`;
 }
 
 const figure = (s: State, id: string) => s.enemies.find((e) => e.id === id)!;
 
+/** Objetos de «en tu turno» que se pueden usar ahora: el juego los ofrece en el turno. */
+function turnItemsHtml(s: State) {
+  const ids = turnItems(s);
+  if (!ids.length) return '';
+  return `<div class="hint">Puedes usar ahora: ${ids.map((id) => `<button class="chip itemchip" data-useitem="${id}">${SLOT_ICON[s.defs.items![id].slot]} ${esc(s.defs.items![id].name)}</button>`).join(' ')}</div>`;
+}
+
+/** Objeto que pide elegir (enemigo y casilla, o estado a quitar). */
+function itemUseHtml(s: State) {
+  const u = ui.itemUse!;
+  const d = s.defs.items![u.id];
+  let ask = '';
+  if (!Array.isArray(d.effects) && 'control' in d.effects)
+    ask = u.target ? 'Toca la casilla verde adonde lo mueves (o Aceptar para no moverlo).' : `Toca un enemigo a ${d.effects.control.range} casillas o menos.`;
+  else
+    ask = `Elige el estado que te quitas: ${s.hero.conditions
+      .filter((c) => NEGATIVE.includes(c.c))
+      .map((c) => `<button class="chip" data-itemcond="${c.c}">${COND_ICON[c.c]} ${COND_TEXT[c.c]}</button>`)
+      .join(' ')}`;
+  return `<div class="hint"><b>${SLOT_ICON[d.slot]} ${esc(d.name)}</b>: ${esc(d.text)}</div><div class="hint">${ask}</div>
+    <div class="row"><button class="btn red" data-itemcancel>Cancelar</button>${u.target ? '<button class="btn" data-itemok>Aceptar</button>' : ''}</div>`;
+}
+
 function pickHtml(s: State, p: Pick): string {
+  if (p.itemAt !== undefined) {
+    const e = p.effects[p.itemAt] as Extract<BdEffect, { type: 'attack' }>;
+    const chosen = p.choices[p.itemAt]?.items ?? [];
+    const ids = attackItems(s, e);
+    return `<div class="hint"><b>${esc(describeEffect(e))}</b></div><div class="hint">¿Usas un objeto en este ataque? Toca para marcarlo.</div>
+      <div class="items">${ids.map((id) => itemHtml(s.defs.items![id], chosen.includes(id) ? 'on' : '', `data-atkitem="${id}"`, chosen.includes(id) ? '✔ se usa' : '')).join('')}</div>
+      <div class="row"><button class="btn red" data-cancel>Cancelar</button><button class="btn" data-atkgo>${chosen.length ? 'Atacar con objeto' : 'Atacar sin objeto'}</button></div>`;
+  }
   const eff = p.effects[p.index];
   let ask = '';
   if (eff.type === 'move') ask = `Toca una casilla verde para ${eff.jump ? 'saltar' : 'moverte'} (hasta ${eff.value}).`;
@@ -639,6 +739,16 @@ function pickHtml(s: State, p: Pick): string {
     <div class="row"><button class="btn red" data-cancel>Cancelar</button>
     ${needs ? '<button class="btn red" data-skip>Saltar</button>' : ''}
     <button class="btn" data-next ${eff.type === 'attack' && eff.area && p.choices[p.index]?.area === undefined ? 'disabled' : ''}>${needs && !p.choices[p.index] ? 'Continuar' : 'Aceptar'}</button></div>`;
+}
+
+function itemAskHtml(s: State) {
+  const a = s.itemAsk!;
+  const who = s.enemies.find((e) => e.id === a.attacker)?.name ?? 'Un enemigo';
+  return `<div class="sheet"><div class="panel">
+    <b>${esc(who)} te va a atacar</b>
+    <div class="hint">¿Usas un objeto contra este ataque?</div>
+    <div class="items">${a.ids.map((id) => itemHtml(s.defs.items![id], '', `data-askuse="${id}"`, 'Usar')).join('')}</div>
+    <div class="row"><button class="btn red" data-askno>No usar</button></div></div></div>`;
 }
 
 function damageHtml(s: State) {
@@ -671,6 +781,7 @@ function endHtml(s: State) {
   return `<div class="sheet"><div class="panel">
     <div class="ribbon small">${won ? '¡Victoria!' : 'Derrota'}</div>
     <p>${esc(won ? sc.outro : (s.endReason ?? ''))}</p>
+    ${won && sc.items.length ? `<div class="hint">Objetos de esta carta para ${esc(s.defs.hero.name)}:</div><div class="items">${sc.items.map((id) => bdContent.items?.[id]).filter((d): d is BdItem => !!d).map((d) => itemHtml(d)).join('')}</div>` : ''}
     <div class="row"><button class="btn red" data-go="menu">Menú</button>
     ${won && nextSc ? `<button class="btn" data-sc="${nextSc.number}">Seguir: ${nextSc.number}. ${esc(nextSc.name)}</button>` : ''}
     ${!won ? `<button class="btn" data-sc="${s.scenario.number}">Reintentar</button>` : ''}
@@ -696,6 +807,17 @@ function advancePick() {
       (e.type === 'attack' && !e.targetMovedThrough && !e.allAdjacent && (e.area ? areaOptions(previewState(ui.s!, p), e.area).length > 0 : targetsInRange(previewState(ui.s!, p), e.range ?? 1).length > 0));
     if (asks && !p.choices[p.index]) return render();
     p.index += 1;
+  }
+  // Antes de resolver: ¿usar objetos en algún ataque de esta mitad?
+  for (let i = 0; i < p.effects.length; i++) {
+    const e = p.effects[i];
+    if (e.type !== 'attack' || p.choices[i]?.items) continue;
+    const c = p.choices[i] ?? {};
+    const hits = e.targetMovedThrough || e.allAdjacent || (c.targets?.length ?? 0) > 0 || c.area !== undefined;
+    if (!hits || !attackItems(ui.s!, e).length) continue;
+    p.choices[i] = { ...c, items: [] };
+    p.itemAt = i;
+    return render();
   }
   const play = { cardId: p.cardId, half: p.half, basic: p.basic, choices: p.choices };
   ui.pick = null;
@@ -724,11 +846,13 @@ function bind() {
         autoStep();
         return;
       }
-      if (sc.level <= 1) startGame(n, []);
-      else {
-        ui.flow = { kind: 'prep', number: n, upgrades: [] };
-        render();
-      }
+      // Preparación: dificultad, cartas de nivel 2 y objetos. Se propone el último equipo del héroe que siga valiendo.
+      const owned = ownedItems(n);
+      const last = (loadProgress().equipBy?.[currentHero()] ?? []).filter((id) => owned.includes(id));
+      const items: string[] = [];
+      for (const id of last) if (!equipError([...items, id].map((x) => bdContent.items![x]), sc.level)) items.push(id);
+      ui.flow = { kind: 'prep', number: n, upgrades: [], items, difficulty: loadProgress().difficulty ?? 'estandar' };
+      render();
     };
   for (const f of q('[data-flip]'))
     f.onclick = (ev) => {
@@ -772,7 +896,32 @@ function bind() {
   for (const b of q('[data-start]'))
     b.onclick = () => {
       const f = ui.flow as Extract<Flow, { kind: 'prep' }>;
-      startGame(f.number, f.upgrades);
+      startGame(f.number, f.upgrades, f.items, f.difficulty);
+    };
+  for (const b of q('[data-diff]'))
+    b.onclick = () => {
+      (ui.flow as Extract<Flow, { kind: 'prep' }>).difficulty = b.dataset.diff!;
+      render();
+    };
+  for (const b of q('[data-equip]'))
+    b.onclick = () => {
+      const f = ui.flow as Extract<Flow, { kind: 'prep' }>;
+      const id = b.dataset.equip!;
+      if (f.items.includes(id)) f.items = f.items.filter((x) => x !== id);
+      else {
+        const lvl = bdContent.scenarios[f.number].level;
+        const err = equipError([...f.items, id].map((x) => bdContent.items![x]), lvl);
+        if (err) {
+          // Si choca con otro de la misma carta o no hay lugar, se cambia por el nuevo cuando se puede.
+          const d = bdContent.items![id];
+          const rest = f.items.filter((x) => bdContent.items![x].scenario !== d.scenario && (d.slot === 'pocket') === (bdContent.items![x].slot === 'pocket'));
+          const others = f.items.filter((x) => (d.slot === 'pocket') !== (bdContent.items![x].slot === 'pocket'));
+          const swap = [...others, ...rest, id];
+          if (!equipError(swap.map((x) => bdContent.items![x]), lvl)) f.items = swap;
+          else return toast(err);
+        } else f.items.push(id);
+      }
+      render();
     };
   const s = ui.s;
   if (!s || ui.flow.kind !== 'game') return;
@@ -802,6 +951,48 @@ function bind() {
       act(() => chooseCards(s, cards, ini));
     };
   for (const b of q('[data-longrest]')) b.onclick = () => act(() => chooseLongRest(s));
+  for (const b of q('[data-askuse]')) b.onclick = () => act(() => answerItemAsk(s, [b.dataset.askuse!]));
+  for (const b of q('[data-askno]')) b.onclick = () => act(() => answerItemAsk(s, []));
+  for (const b of q('[data-useitem]'))
+    b.onclick = () => {
+      const id = b.dataset.useitem!;
+      const d = s.defs.items![id];
+      if (Array.isArray(d.effects)) return act(() => heroUseItem(s, id));
+      const conds = s.hero.conditions.filter((c) => NEGATIVE.includes(c.c));
+      if (!('control' in d.effects) && conds.length === 1) return act(() => heroUseItem(s, id, { condition: conds[0].c }));
+      ui.itemUse = { id };
+      render();
+    };
+  for (const b of q('[data-itemcond]'))
+    b.onclick = () => {
+      const id = ui.itemUse!.id;
+      ui.itemUse = null;
+      act(() => heroUseItem(s, id, { condition: b.dataset.itemcond as BdCondition }));
+    };
+  for (const b of q('[data-itemcancel]'))
+    b.onclick = () => {
+      ui.itemUse = null;
+      render();
+    };
+  for (const b of q('[data-itemok]'))
+    b.onclick = () => {
+      const u = ui.itemUse!;
+      ui.itemUse = null;
+      act(() => heroUseItem(s, u.id, { targets: [u.target!], ...(u.moveTo ? { moveTo: u.moveTo } : {}) }));
+    };
+  for (const b of q('[data-atkitem]'))
+    b.onclick = () => {
+      const p = ui.pick!;
+      const c = p.choices[p.itemAt!];
+      const id = b.dataset.atkitem!;
+      c.items = c.items?.includes(id) ? c.items.filter((x) => x !== id) : [...(c.items ?? []), id];
+      render();
+    };
+  for (const b of q('[data-atkgo]'))
+    b.onclick = () => {
+      ui.pick!.itemAt = undefined;
+      advancePick();
+    };
   for (const b of q('[data-dismiss]'))
     b.onclick = () => {
       const a = s.active.find((x) => x.card.id === b.dataset.dismiss);
@@ -858,6 +1049,12 @@ function bind() {
     t.onclick = () => {
       const p = ui.pick;
       const k = t.dataset.hex!;
+      const u = ui.itemUse;
+      if (u?.target && itemHighlights(s).moves.has(k)) {
+        ui.itemUse = null;
+        act(() => heroUseItem(s, u.id, { targets: [u.target!], moveTo: parseKey(k) }));
+        return;
+      }
       if (!p) return;
       const e = p.effects[p.index];
       const ctl = p.choices[p.index]?.targets?.[0];
@@ -877,6 +1074,12 @@ function bind() {
   for (const g of q<SVGElement & HTMLElement>('[data-fig]'))
     g.onclick = (ev) => {
       const id = g.dataset.fig!;
+      const u = ui.itemUse;
+      if (u && !u.target && itemHighlights(s).targets.has(id)) {
+        u.target = id;
+        render();
+        return;
+      }
       const p = ui.pick;
       const e = p?.effects[p.index];
       if (p && e?.type === 'attack' && !e.area && !e.targetMovedThrough && !e.allAdjacent && targetsInRange(previewState(s, p), e.range ?? 1).some((f) => f.id === id)) {
@@ -960,8 +1163,12 @@ function bind() {
     };
 }
 
-function startGame(n: number, upgrades: string[]) {
-  ui.s = createGame(bdContent, n, currentHero(), upgrades, Date.now() % 2147483647);
+function startGame(n: number, upgrades: string[], items: string[], difficulty: string) {
+  const hero = currentHero();
+  ui.s = createGame(bdContent, n, hero, upgrades, Date.now() % 2147483647, { items, difficulty });
+  const p = loadProgress();
+  saveProgress({ ...p, difficulty, equipBy: { ...p.equipBy, [hero]: items } });
+  ui.itemUse = null;
   ui.fxSeen = ui.s.fxSeq ?? 0;
   ui.flow = { kind: 'game' };
   ui.pick = null;

@@ -115,6 +115,10 @@ for (const h of heroes)
       expect(isTable(mods.base)).toBe(true);
       expect(isTable(mods.enemigos.estandar)).toBe(true);
     });
+    it('cinco tablas de dificultad de enemigos (muy fácil a muy difícil)', () => {
+      expect(Object.keys(mods.enemigos).sort()).toEqual(['dificil', 'estandar', 'facil', 'muy-dificil', 'muy-facil']);
+      for (const t of Object.values(mods.enemigos)) expect(isTable(t)).toBe(true);
+    });
     it('iniciativas entre 1 y 99, nombres propios y sin ids repetidos', () => {
       const names = new Set<string>();
       for (const c of h.cards)
