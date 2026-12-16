@@ -1,0 +1,130 @@
+import { parseKey, sameHex } from '../../engine/hex';
+import { COND_ICON } from '../describe';
+import { areaOptions, controlMoveOptions, enemyShield, heroMoveOptions, heroShield, living, targetsInRange } from '../engine';
+import type { State } from '../engine';
+import type { Hex } from '../../engine/types';
+import { ASSET, HERO_SPRITE, OBSTACLES, SPRITE } from './assets';
+import type { Look } from './assets';
+import { ui } from './state';
+import type { Pick } from './state';
+
+// ---------- Mapa ----------
+
+export const S = 30;
+export function center(s: State, h: Hex) {
+  if (s.scenario.layout === 'flat') return { x: S * 1.5 * h.q, y: S * Math.sqrt(3) * (h.r + h.q / 2) };
+  return { x: S * Math.sqrt(3) * (h.q + h.r / 2), y: S * 1.5 * h.r };
+}
+export function corners(s: State, h: Hex, size = S - 1) {
+  const { x, y } = center(s, h);
+  const off = s.scenario.layout === 'flat' ? 0 : -30;
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = ((60 * i + off) * Math.PI) / 180;
+    return `${(x + size * Math.cos(a)).toFixed(1)},${(y + size * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+}
+export const hash = (k: string) => [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+export function sprite(file: string, frames: number, x: number, y: number, size: number, dur = 1, px = 64) {
+  const vals = Array.from({ length: frames }, (_, i) => -i * px).join(';');
+  return `<svg class="idle" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 ${px} ${px}">
+    <image href="${ASSET(file)}" width="${px * frames}" height="${px}" style="image-rendering:pixelated">
+    <animate attributeName="x" values="${vals}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></image></svg>`;
+}
+
+export const lookOf = (s: State, defId: string): Look => (defId === 'hero' ? HERO_SPRITE[s.defs.hero.id] ?? HERO_SPRITE.tejon : SPRITE[defId]);
+export const figSize = (s: State, defId: string) => (defId === 'hero' ? lookOf(s, 'hero').size ?? 52 : s.defs.enemies[defId]?.boss ? 54 : 44);
+
+export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?: string[] }) {
+  const keys = Object.keys(s.tiles);
+  const pts = keys.map((k) => center(s, parseKey(k)));
+  const minX = Math.min(...pts.map((p) => p.x)) - S, maxX = Math.max(...pts.map((p) => p.x)) + S;
+  const minY = Math.min(...pts.map((p) => p.y)) - S, maxY = Math.max(...pts.map((p) => p.y)) + S;
+  const floor = `piso${s.scenario.number}.png`;
+  const obs = OBSTACLES[s.scenario.number] ?? ['roca.png'];
+  let out = `<defs><pattern id="fl" patternUnits="userSpaceOnUse" width="32" height="32"><image href="${ASSET(floor)}" width="32" height="32" style="image-rendering:pixelated"/></pattern></defs>`;
+  for (const k of keys) {
+    const t = s.tiles[k];
+    const h = parseKey(k);
+    const c = center(s, h);
+    const cls = ['tile', t.kind, hl.moves.has(k) ? 'move' : '', hl.area?.includes(k) ? 'area' : ''].join(' ');
+    out += `<polygon points="${corners(s, h)}" class="${cls}" data-hex="${k}" fill="url(#fl)"/>`;
+    if (t.kind === 'obstacle') out += `<image href="${ASSET(obs[hash(k) % obs.length])}" x="${c.x - 22}" y="${c.y - 22}" width="44" height="44" class="noev" style="image-rendering:pixelated"/>`;
+    if (t.kind === 'hazard') {
+      const cond = t.hazard?.conditions?.[0];
+      const img = cond === 'poison' ? 'veneno.png' : cond === 'wound' ? 'herida.png' : cond === 'muddle' ? 'aturdir.png' : 'trampa.png';
+      out += `<image href="${ASSET(img)}" x="${c.x - 18}" y="${c.y - 18}" width="36" height="36" class="noev" style="image-rendering:pixelated"/>`;
+      out += `<text x="${c.x + 12}" y="${c.y + 20}" class="hz noev">${t.hazard?.damage ?? 1}${cond ? COND_ICON[cond] : ''}</text>`;
+    }
+  }
+  if (hl.moves.size || hl.area) for (const k of hl.moves) {
+    const c = center(s, parseKey(k));
+    out += `<circle cx="${c.x}" cy="${c.y}" r="5" class="dot noev"/>`;
+  }
+  const figs = [...living(s), ...(s.hero.hp > 0 ? [s.hero] : [])];
+  for (const f of figs) {
+    const c = center(s, f.pos);
+    const isHero = f.kind === 'hero';
+    const sp = lookOf(s, f.id === 'hero' ? 'hero' : f.defId);
+    const active = s.current?.figureId === f.id;
+    const tgt = hl.targets.has(f.id);
+    const chosen = ui.pick?.choices[ui.pick.index]?.targets?.includes(f.id);
+    out += `<g class="fig ${isHero ? 'hero' : 'enemy'} ${active ? 'active' : ''} ${tgt ? 'target' : ''} ${chosen ? 'sel' : ''}" data-fig="${f.id}">
+      <circle cx="${c.x}" cy="${c.y}" r="${S - 4}" class="ring"/>
+      ${sprite(sp.file, sp.frames, c.x, c.y - 2, figSize(s, f.id === 'hero' ? 'hero' : f.defId), isHero ? sp.dur ?? 1 : 0.7, sp.px)}`;
+    if (!isHero) out += `<text x="${c.x - 19}" y="${c.y - 13}" class="num">${f.n}</text>`;
+    const sh = isHero ? heroShield(s) : enemyShield(s, f);
+    if (sh) out += `<text x="${c.x + 12}" y="${c.y - 12}" class="sh">🛡${sh}</text>`;
+    const cs = f.conditions.map((x) => COND_ICON[x.c]).join('');
+    if (cs) out += `<text x="${c.x - 18}" y="${c.y + 33}" class="cs">${cs}</text>`;
+    out += '</g>';
+  }
+  return `<svg class="map" viewBox="${minX} ${minY} ${maxX - minX} ${maxY - minY}">${out}</svg>`;
+}
+
+// ---------- Juego ----------
+
+export function heroTurnInput(s: State) {
+  return s.phase === 'turns' && s.current?.figureId === 'hero' && !s.damage.length;
+}
+
+export function itemHighlights(s: State) {
+  const empty = { moves: new Set<string>(), targets: new Set<string>() };
+  const u = ui.itemUse;
+  const d = u && s.defs.items?.[u.id];
+  if (!u || !d || Array.isArray(d.effects) || !('control' in d.effects)) return empty;
+  const ctl = d.effects.control;
+  const mv = ctl.effects.find((e) => e.type === 'move');
+  if (!u.target) return { moves: new Set<string>(), targets: new Set(targetsInRange(s, ctl.range).map((f) => f.id)) };
+  return { moves: controlMoveOptions(s, u.target, mv?.type === 'move' ? mv.value : 0), targets: new Set([u.target]) };
+}
+
+export function highlights(s: State) {
+  const empty = { moves: new Set<string>(), targets: new Set<string>() };
+  if (ui.itemUse) return itemHighlights(s);
+  const p = ui.pick;
+  if (!p) return empty;
+  const eff = p.effects[p.index];
+  const pv = previewState(s, p);
+  if (eff?.type === 'move') return { moves: heroMoveOptions(pv, eff.value, !!eff.jump), targets: new Set<string>() };
+  if (eff?.type === 'attack' && !eff.area && !eff.targetMovedThrough && !eff.allAdjacent)
+    return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range ?? 1).map((f) => f.id)) };
+  if (eff?.type === 'condition' && eff.target === 'enemyInRange')
+    return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range ?? 1).map((f) => f.id)) };
+  if (eff?.type === 'control') {
+    const id = p.choices[p.index]?.targets?.[0];
+    if (!id) return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range).map((f) => f.id)) };
+    return { moves: controlMoveOptions(pv, id, eff.move), targets: new Set([id]) };
+  }
+  if (eff?.type === 'attack' && eff.area) {
+    const sel = p.choices[p.index]?.area;
+    const o = areaOptions(pv, eff.area);
+    return { moves: new Set<string>(), targets: new Set(sel !== undefined ? o[sel]?.targets ?? [] : []), area: sel !== undefined ? o[sel]?.hexes : undefined };
+  }
+  return empty;
+}
+
+export function previewState(s: State, p: Pick): State {
+  if (sameHex(p.preview, s.hero.pos)) return s;
+  return { ...s, hero: { ...s.hero, pos: p.preview } };
+}
