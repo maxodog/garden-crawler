@@ -1,20 +1,108 @@
-# Garden Crawler (Guerra en el jardín)
+# Bugs Dungeon (sobre la base de Garden Crawler) — MODO EQUIVALENCIA
 
-Juego táctico de cartas para una persona, para celular (PWA instalable, funciona sin internet en Android y iPhone).
-Diseño completo (fuente de verdad): https://claude.ai/artifact/3khGC5J4KwEE61uty2Moh6
+Juego táctico de cartas para una persona, para celular (PWA). Rama de trabajo: `bugs-dungeon`.
+Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual `Bugs_Dungeon_Manual_Completo.docx`,
+`NOTAS_Bugs_Dungeon.md`, fotos en `Recursos base/` con índice en `_hojas/indice_archivos.txt`).
 
-## Reglas de contenido
-- El sistema de reglas es del tipo de Gloomhaven: Buttons & Bugs, pero TODO el contenido es propio:
-  héroes, cartas, enemigos, escenarios, textos y arte. Nunca copiar cartas, valores, escenarios ni texto del juego original.
+## Modo equivalencia (decisión de Max, dic-2026)
+- Max tiene la copia física del juego de referencia (Buttons & Bugs). Este proyecto reproduce **los mismos efectos**:
+  mismas cartas por equivalencia (valores, iniciativas, áreas, estados), mismos mapas con la misma disposición y el
+  mismo orden de escenarios, mismas tablas de modificadores y mismos enemigos.
+- Lo que **sí es propio**: nombres (héroes, cartas, enemigos, objetos, escenarios), textos de historia, arte, íconos y diagramas.
+- **Nunca** copiar textos literales de cartas o escenarios, ni nombres, logos o arte de la marca. Las descripciones se
+  escriben con palabras propias. Créditos visibles: «inspirado en las reglas de Buttons & Bugs».
+- Si un dato de una foto no se lee bien, se marca en el campo `dudas` del JSON y se pregunta a Max; no se inventa.
+
+## Publicación: NADA sale de local sin orden de Max
+- El repo `maxodog/garden-crawler` es **público** y `main` publica en GitHub Pages en cada push.
+- El contenido equivalente (`content/bd/`, `src/bd/`) vive **solo en la rama local `bugs-dungeon`**. No hacer push de
+  esta rama, no abrir PR, no fusionar a `main`, no publicar artefactos con este contenido hasta que Max decida
+  (repo privado aparte, o solo local en su PC). Claude no puede cambiar la visibilidad del repo.
+- `main` sigue con el contenido propio de Garden Crawler (20 escenarios, oso guerrero) y sus reglas anteriores.
 
 ## Stack
-- TypeScript + Vite, sin motor de juegos. Mapa de hexágonos dibujado en SVG.
-- `src/engine/`: reglas puras, sin DOM, con tests (Vitest). Toda regla nueva lleva test.
-- `src/ui/`: pantalla vertical, mapa arriba y mano de cartas abajo, usable con una mano.
-- `content/`: héroes, enemigos y escenarios en JSON. Agregar contenido no debería requerir tocar el motor.
-- Guardado de partida en localStorage después de cada turno.
+- TypeScript + Vite, sin motor de juegos. Mapa de hexágonos en SVG. Tests con Vitest (`npm test`).
+- `src/engine/`: reglas puras, sin DOM. Toda regla nueva lleva test.
+- `src/ui/`: pantalla vertical, mapa arriba y mano abajo.
+- `content/`: contenido propio de Garden Crawler (lo carga `src/content.ts`).
+- `content/bd/`: contenido equivalente de Bugs Dungeon (aún **no** lo carga el motor; lo valida `src/bd/content.test.ts`).
+  - `escenarios/NN-*.json`, `enemigos/*.json`, `objetos/*.json`, `heroes/*.json`, `modificadores.json`.
+  - Tipos del formato: `src/bd/types.ts`. Lectura de mapas: `src/bd/maps.ts`.
+
+## Formato de mapas (`content/bd/escenarios`)
+- `layout: "pointy"`: hexágonos de punta arriba; filas con desplazamiento **odd-r** (filas impares corridas a la derecha).
+- `layout: "flat"`: hexágonos de lado plano arriba (escenario 5); `map` sigue siendo una lista de filas, pero las
+  columnas pares van corridas media casilla **hacia abajo** (**even-q**).
+- Caracteres: `.` suelo, `R` obstáculo, `d` terreno difícil, `H` inicio, espacio = sin casilla, dígitos `1-9` = enemigo
+  con ese número de cubo (`enemies: {"1": "id"}`), minúsculas = peligros definidos en `hazards`
+  (`{"x": {"damage": 1, "conditions": ["immobilize"]}}`), mayúsculas distintas de R/H = casillas notables para reglas especiales.
+- Validar siempre: un solo `H`, todo número/letra usado está definido y viceversa, todas las casillas libres alcanzables.
+
+## Reglas del juego de referencia (resumen; detalle en el manual de Max)
+- Mano de 4 cartas de doble cara (A/B). Se juegan 2 por ronda; la de arriba da la iniciativa. Acción superior de una y
+  la inferior de la otra; básicas: Ataque 2 arriba / Mover 2 abajo. Lado A usado → vuelve a la mano por B; lado B → descarte.
+- Nivel del escenario N: vida del héroe según su ficha, N−1 cartas de nivel 1 cambiadas por su versión de nivel 2,
+  tabla de modificadores del nivel N, objetos de bolsillo = ⌈N/2⌉ (más 2 manos o 1 a dos manos).
+- Modificadores: **tabla fija** de 6 filas × 3 columnas (−, 0, +). Se tira el dado de 3 caras, se lee la fila del cubo y
+  el cubo baja una fila (vuelve arriba al final). Ventaja/desventaja: dos tiradas en la misma fila.
+- Enemigos: carta con vida, efectos permanentes (escudo, represalia, vuelo, estados al atacar) y 3 columnas; el dado elige
+  la columna de cada especie por ronda. Mismo tipo actúa en orden de número de cubo.
+- Elementos: no hay tablero; un elemento está disponible si su ícono se ve en cartas jugadas, en la mano, en el área activa o
+  en la columna activa de un enemigo en juego; cada uno se consume una vez por ronda.
+- Descanso corto (fin de ronda): descarte a la mano, todo a lado A, pierdes 1 al azar de la mano (1 de daño para cambiarla, una vez).
+  Descanso largo (iniciativa 99): todo a A, eliges qué perder, Curar 2, recuperas objetos gastados.
+  Requisito de ambos: 2 cartas entre mano y descarte. Agotamiento: no puedes jugar 2 ni descansar.
+- Fin de escenario: al cumplir el objetivo se termina la ronda; si también caes en esa ronda, pierdes.
+
+## Qué cubre hoy el motor (`src/engine`, revisado 15-dic-2026) y qué falta para el modo equivalencia
+Ya está (sirve tal cual o casi):
+- Coordenadas axiales, vecinos, distancia; caminos con terreno difícil = 2, salto, aliados atravesables.
+- Iniciativa con empate a favor del héroe; 2 cartas, mitades arriba/abajo, básicas Ataque 2 / Mover 2, A→B→descarte, perdidas.
+- Ataque: alcance, objetivos múltiples, perforar, empujar (dirección automática), estados, veneno +1, desventaja a distancia
+  pegado, ventaja/desventaja con el mejor/peor, escudo permanente del enemigo y escudo de ronda.
+- Estados: herida, veneno (bloquea la curación), inmovilizado, desarmado, fortalecido, «stun» (= Aturdido/Muddle, renombrar).
+- Negar daño (1 A, 2 B o perder 1), descanso largo con Curar 2, recuperar perdidas, derrota por vida 0.
+- IA de enemigos: camino más corto a casilla de ataque, los de distancia evitan quedar pegados; curación propia y generar elementos.
+Falta o difiere (por orden de prioridad):
+1. Tabla de modificadores fija 6×3 por nivel con efectos por casilla (perforar, empujar, estados, Fortalecido propio);
+   tabla de enemigos con dificultad (hoy: 18 casillas barajadas).
+2. Elementos del juego de referencia (visibles en cartas, una vez por ronda, elementos mixtos) en vez de la duración 2→1→0.
+3. Bonificaciones activas de ronda y persistentes (área activa): escudo, represalia, +X a todos los ataques; contarlas para
+   descansar y negar daño. Represalia (también la permanente de enemigos, con alcance).
+4. Áreas de ataque (patrón rotable/espejable desde el atacante), «todos los enemigos adyacentes», Atraer, Estampida (atacar
+   a los enemigos atravesados), elegir dirección del empuje.
+5. Mapas: `layout` flat (escenario 5), peligros con daño + estado al entrar y IA que los evita, números de cubo, vuelo.
+6. Descansos y agotamiento según el manual (corto pierde de la mano y voltea todo a A; requisito mano+descarte ≥ 2).
+7. Enemigos: efectos permanentes al atacar (p. ej. herida), consumo de elementos, columnas con efectos de ronda.
+8. Objetos (mano, dos manos, bolsillo; gastado/perdido/pasivo; disparadores), nivel de escenario, cartas de nivel 2,
+   progresión y bifurcaciones de campaña, Invisible, fin de escenario al terminar la ronda.
+9. Interfaz para hexágonos de lado plano, peligros y áreas.
+
+## Estado del contenido equivalente (`content/bd`)
+- Escenarios 1–5 transcritos (mapa, enemigos, peligros, objetos de recompensa, siguiente escenario). Ninguno de los 5 tiene
+  reglas especiales impresas.
+- Enemigos de esos escenarios: 6 (incluye el jefe del 5).
+- Objetos: los 10 de las cartas de los escenarios 1–5.
+- Héroe 1 (equivalente a Bruiser): ficha, 8 cartas (nivel 1 y 2) y tablas de modificadores 1–5.
+- Dudas abiertas: ver campo `dudas` de cada JSON y la lista al final de este archivo.
+- Pendiente: escenarios 6–20 y bonus, 5 héroes (solo hay fotos del 2.º, Silent Knife), resto de enemigos y objetos.
+
+## Comandos
+```bash
+npm install
+npm test          # motor + validación de content/bd
+npm run dev       # servidor local (contenido propio de Garden Crawler)
+```
 
 ## Forma de trabajo
-- Un hilo = una tarea concreta. Cambios pequeños y enfocados.
-- Corre solo los tests afectados mientras arreglas; la suite completa antes de abrir el PR.
-- Escribe en español en la interfaz, los commits y los PR.
+- Un hilo = una tarea concreta. Cambios pequeños y enfocados; suite completa antes de cerrar.
+- Español neutro en interfaz y commits. Commits solo en la rama local `bugs-dungeon`; sin push.
+- Actualizar este archivo al cerrar cada etapa.
+
+## Dudas abiertas para Max
+- Emparejamiento A/B de las cartas del héroe 1: se asumió por orden de foto (4-5, 6-7, 8-9, 10-11 y 42-43 … 48-49).
+- Escenario 5 (mapa de lado plano): bordes del plato; se tomaron como casillas las de contorno completo (ver `dudas`).
+- Ratón: la casilla morada con Herida bajo «Represalia 1» de la columna 06 se leyó como «represalia que aplica herida».
+- Elementos mixtos de enemigos (Rey, columna 05): ¿quién elige el elemento infundido?
+- El apéndice B del manual tiene errores frente a las cartas (p. ej. Daga de espina = Perforar 1, no +1 ataque; Néctar
+  vigorizante sale en el escenario 2, no en el 4; Botas encogidas no está en el 2). Manda la carta.

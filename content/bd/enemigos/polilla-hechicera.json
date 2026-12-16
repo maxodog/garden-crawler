@@ -1,0 +1,81 @@
+{
+  "id": "polilla-hechicera",
+  "name": "Polilla hechicera",
+  "hp": 11,
+  "retaliate": {
+    "value": 1,
+    "range": 3
+  },
+  "actions": [
+    {
+      "initiative": 22,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "dark"
+          ]
+        },
+        {
+          "type": "move",
+          "value": 3
+        },
+        {
+          "type": "attack",
+          "value": 2,
+          "consume": [
+            {
+              "elements": [
+                "earth"
+              ],
+              "pierce": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 51,
+      "effects": [
+        {
+          "type": "attack",
+          "value": 2,
+          "range": 4,
+          "consume": [
+            {
+              "elements": [
+                "fire"
+              ],
+              "conditions": [
+                "wound"
+              ]
+            },
+            {
+              "elements": [
+                "ice"
+              ],
+              "conditions": [
+                "muddle"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 68,
+      "effects": [
+        {
+          "type": "move",
+          "value": 1
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 3
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #70"
+}

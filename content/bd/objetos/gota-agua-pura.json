@@ -1,0 +1,17 @@
+{
+  "id": "gota-agua-pura",
+  "name": "Gota de agua pura",
+  "slot": "pocket",
+  "use": "passive",
+  "when": "yourTurn",
+  "effects": {
+    "removeNegativeCondition": true,
+    "consume": [
+      "ice",
+      "dark"
+    ]
+  },
+  "text": "En tu turno, gasta hielo u oscuridad para quitarte un estado negativo.",
+  "scenario": 2,
+  "ref": "Recursos base #21 arriba"
+}

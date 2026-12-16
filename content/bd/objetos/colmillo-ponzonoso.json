@@ -1,0 +1,19 @@
+{
+  "id": "colmillo-ponzonoso",
+  "name": "Colmillo ponzoñoso",
+  "slot": "hand",
+  "use": "spent",
+  "when": "yourMeleeAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "conditions": [
+        "poison"
+      ]
+    }
+  ],
+  "text": "En tu ataque cuerpo a cuerpo, el objetivo queda envenenado.",
+  "scenario": 1,
+  "ref": "Recursos base #17 arriba"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "el-primer-encontronazo",
+  "number": 1,
+  "name": "El primer encontronazo",
+  "level": 1,
+  "layout": "pointy",
+  "map": [
+    ".....",
+    "2.R.",
+    ".R.R.",
+    ".x..",
+    "...Rx",
+    ".HR1",
+    "....."
+  ],
+  "enemies": {
+    "1": "hormiga-guardiana",
+    "2": "hormiga-guardiana"
+  },
+  "hazards": {
+    "x": {
+      "damage": 1
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "Recién encogido, despiertas sobre un tablón y una hormiga guardiana te exige tus cosas. No piensas entregarlas.",
+  "outro": "Las hormigas huyen y aparece una figura de tu tamaño con cara de saber cosas: el Coleccionista.",
+  "next": [
+    {
+      "scenario": 2
+    }
+  ],
+  "items": [
+    "colmillo-ponzonoso",
+    "daga-espina-rosal"
+  ],
+  "ref": "Recursos base #18 (mapa) y #17 (carta)"
+}

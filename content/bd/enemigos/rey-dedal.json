@@ -1,0 +1,75 @@
+{
+  "id": "rey-dedal",
+  "name": "Rey Dedal",
+  "hp": 6,
+  "boss": true,
+  "shield": 3,
+  "flying": true,
+  "actions": [
+    {
+      "initiative": 5,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "ice",
+            "earth"
+          ]
+        },
+        {
+          "type": "shield",
+          "value": 2,
+          "duration": "round"
+        },
+        {
+          "type": "heal",
+          "value": 2,
+          "self": true
+        }
+      ]
+    },
+    {
+      "initiative": 43,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 2,
+          "range": 3,
+          "consume": [
+            {
+              "elements": [
+                "earth",
+                "dark"
+              ],
+              "conditions": [
+                "poison"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 76,
+      "effects": [
+        {
+          "type": "move",
+          "value": 1
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 3
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #60",
+  "dudas": [
+    "Columna 05 infunde un elemento mixto (hielo o tierra): falta definir cuál elige el enemigo."
+  ]
+}

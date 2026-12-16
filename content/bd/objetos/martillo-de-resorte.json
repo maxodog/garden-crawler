@@ -1,0 +1,17 @@
+{
+  "id": "martillo-de-resorte",
+  "name": "Martillo de resorte",
+  "slot": "twoHands",
+  "use": "spent",
+  "when": "yourMeleeAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "push": 2
+    }
+  ],
+  "text": "En tu ataque cuerpo a cuerpo, Empujar 2.",
+  "scenario": 3,
+  "ref": "Recursos base #109 abajo"
+}

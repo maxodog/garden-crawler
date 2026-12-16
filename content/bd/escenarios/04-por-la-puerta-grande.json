@@ -1,0 +1,44 @@
+{
+  "id": "por-la-puerta-grande",
+  "number": 4,
+  "name": "Por la puerta grande",
+  "level": 2,
+  "layout": "pointy",
+  "map": [
+    " ..4.",
+    "2.Rx",
+    " x3..",
+    "....",
+    " .R..",
+    ".HR1"
+  ],
+  "enemies": {
+    "1": "avispa-tiradora",
+    "2": "avispa-tiradora",
+    "3": "hormiga-guardiana",
+    "4": "hormiga-guardiana"
+  },
+  "hazards": {
+    "x": {
+      "damage": 1,
+      "conditions": [
+        "immobilize"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "requiresHero": "tejon",
+  "intro": "Nada de grietas: vas directo a la puerta, donde esperan los guardias.",
+  "outro": "Tras la puerta se junta una multitud y el Rey Dedal, que no se encogió, te reta en su arena.",
+  "next": [
+    {
+      "scenario": 5
+    }
+  ],
+  "items": [
+    "latigo-enredadera",
+    "clavo-de-hierro"
+  ],
+  "ref": "Recursos base #121 (mapa) y #122 (carta)"
+}

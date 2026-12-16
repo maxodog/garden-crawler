@@ -1,0 +1,27 @@
+{
+  "id": "latigo-enredadera",
+  "name": "Látigo de enredadera",
+  "slot": "hand",
+  "use": "passive",
+  "when": "yourAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "consume": [
+        {
+          "elements": [
+            "earth",
+            "light"
+          ],
+          "conditions": [
+            "immobilize"
+          ]
+        }
+      ]
+    }
+  ],
+  "text": "En tu ataque, gasta tierra o luz para inmovilizar al objetivo.",
+  "scenario": 4,
+  "ref": "Recursos base #122 arriba"
+}

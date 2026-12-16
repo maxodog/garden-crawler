@@ -1,0 +1,45 @@
+{
+  "id": "por-la-grieta-del-muro",
+  "number": 3,
+  "name": "Por la grieta del muro",
+  "level": 2,
+  "layout": "pointy",
+  "map": [
+    " .3.",
+    "R.RR",
+    " .x.",
+    "R..R",
+    " 2d.",
+    "Rx.R",
+    " ..1",
+    "R.RR",
+    " ..H"
+  ],
+  "enemies": {
+    "1": "raton-de-pared",
+    "2": "raton-de-pared",
+    "3": "raton-de-pared"
+  },
+  "hazards": {
+    "x": {
+      "damage": 1,
+      "conditions": [
+        "poison"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "La grieta lleva al interior del muro, lleno de huesos, telarañas y ratones hambrientos.",
+  "outro": "Al salir te espera una multitud y, en su trono de dedal, el Rey Dedal, que manda a capturarte.",
+  "next": [
+    {
+      "scenario": 5
+    }
+  ],
+  "items": [
+    "escudo-de-boton",
+    "martillo-de-resorte"
+  ],
+  "ref": "Recursos base #110 (mapa) y #109 (carta)"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "daga-espina-rosal",
+  "name": "Daga de espina de rosal",
+  "slot": "hand",
+  "use": "passive",
+  "when": "yourAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "consume": [
+        {
+          "elements": [
+            "ice",
+            "earth"
+          ],
+          "pierce": 1
+        }
+      ]
+    }
+  ],
+  "text": "En tu ataque, gasta hielo o tierra para Perforar 1.",
+  "scenario": 1,
+  "ref": "Recursos base #17 abajo"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "aguja-imantada",
+  "name": "Aguja imantada",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTurn",
+  "effects": {
+    "control": {
+      "range": 5,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        }
+      ]
+    }
+  },
+  "text": "En tu turno, mueves 2 a un enemigo a 5 casillas o menos.",
+  "scenario": 5,
+  "ref": "Recursos base #120 abajo"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "gota-nectar-vigorizante",
+  "name": "Gota de néctar vigorizante",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "attackBonus",
+      "value": 1,
+      "duration": "round"
+    }
+  ],
+  "text": "En tu turno, +1 a todos tus ataques.",
+  "scenario": 2,
+  "ref": "Recursos base #21 abajo"
+}

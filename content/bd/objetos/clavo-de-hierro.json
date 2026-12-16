@@ -1,0 +1,17 @@
+{
+  "id": "clavo-de-hierro",
+  "name": "Clavo de hierro",
+  "slot": "twoHands",
+  "use": "spent",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "pierce": 2
+    }
+  ],
+  "text": "Durante tu turno, tus ataques cuerpo a cuerpo tienen Perforar 2.",
+  "scenario": 4,
+  "ref": "Recursos base #122 abajo"
+}

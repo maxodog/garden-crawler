@@ -1,0 +1,64 @@
+{
+  "id": "la-arena-del-plato",
+  "number": 5,
+  "name": "La arena del plato",
+  "level": 2,
+  "layout": "flat",
+  "map": [
+    "  .1R ",
+    "...R..",
+    "..Rp..",
+    "....R2",
+    "3wHRm.",
+    ".R....",
+    "..R..."
+  ],
+  "enemies": {
+    "1": "rey-dedal",
+    "2": "polilla-hechicera",
+    "3": "escarabajo-tenaza"
+  },
+  "hazards": {
+    "p": {
+      "damage": 1,
+      "conditions": [
+        "poison"
+      ]
+    },
+    "w": {
+      "damage": 1,
+      "conditions": [
+        "wound"
+      ]
+    },
+    "m": {
+      "damage": 1,
+      "conditions": [
+        "muddle"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "Te arrojan a una arena hecha con una bandeja de restos secos, y el propio Rey Dedal baja a pelear.",
+  "outro": "Vencido, el Rey Dedal ofrece un favor: el paso hacia arriba, si antes resuelves una plaga.",
+  "next": [
+    {
+      "hero": "heroe-mente",
+      "scenario": 7
+    },
+    {
+      "scenario": 6
+    }
+  ],
+  "items": [
+    "migajas-de-festin",
+    "aguja-imantada"
+  ],
+  "ref": "Recursos base #119 (mapa) y #120 (carta)",
+  "dudas": [
+    "Mapa de lado plano: columnas pares corridas hacia abajo (even-q).",
+    "Bordes del plato: no se incluyeron las casillas cortadas arriba (columnas 0, 1 y 5 de la fila 0). Las casillas (col 0, fila 6) y (col 4, fila 6) quedan bajo el arte inferior; se incluyeron por tener contorno. Confirmar con la carta física.",
+    "Bifurcación: el héroe equivalente a Mindthief va al 7; se dejó el id provisional «heroe-mente»."
+  ]
+}

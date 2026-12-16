@@ -1,0 +1,911 @@
+{
+  "id": "tejon",
+  "name": "Tejón guerrero",
+  "hp": [
+    12,
+    13,
+    15,
+    16,
+    18
+  ],
+  "cards": [
+    {
+      "id": "zarpazo-con-escudo",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Zarpazo con escudo",
+          "initiative": 15,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3
+              },
+              {
+                "type": "shield",
+                "value": 1
+              }
+            ],
+            "active": "round"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Lanza de espina",
+          "initiative": 35,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "area": [
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    2,
+                    -2
+                  ]
+                ],
+                "consume": [
+                  {
+                    "elements": [
+                      "air"
+                    ],
+                    "bonus": 1,
+                    "pierce": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "shield",
+                "value": 1,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          }
+        }
+      },
+      "ref": "#4 / #5"
+    },
+    {
+      "id": "aguijon-de-repuesto",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Aguijón de repuesto",
+          "initiative": 27,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "range": 3
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 2,
+                "pierce": 1
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Asalto feroz",
+          "initiative": 61,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 6
+              }
+            ],
+            "lost": true
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 3
+              },
+              {
+                "type": "attackBonus",
+                "value": 1,
+                "duration": "round"
+              }
+            ],
+            "active": "round"
+          }
+        }
+      },
+      "ref": "#6 / #7"
+    },
+    {
+      "id": "lomo-firme",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Lomo firme",
+          "initiative": 32,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "push": 2
+              },
+              {
+                "type": "condition",
+                "conditions": [
+                  "strengthen"
+                ],
+                "target": "self"
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "shield",
+                "value": 2,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          }
+        },
+        "B": {
+          "name": "Carga de tejón",
+          "initiative": 86,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 4
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 3
+              },
+              {
+                "type": "condition",
+                "conditions": [
+                  "muddle"
+                ],
+                "target": "adjacentEnemies"
+              }
+            ]
+          }
+        }
+      },
+      "ref": "#8 / #9"
+    },
+    {
+      "id": "tajo-saltarin",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Tajo saltarín",
+          "initiative": 54,
+          "element": "air",
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "area": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    -1
+                  ]
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 3,
+                "jump": true
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Diente por diente",
+          "initiative": 18,
+          "element": "earth",
+          "top": {
+            "effects": [
+              {
+                "type": "retaliate",
+                "value": 1,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "heal",
+                "value": 2,
+                "self": true
+              }
+            ]
+          }
+        }
+      },
+      "ref": "#10 / #11"
+    },
+    {
+      "id": "muralla-de-puas",
+      "level": 2,
+      "replaces": "zarpazo-con-escudo",
+      "sides": {
+        "A": {
+          "name": "Muralla de púas",
+          "initiative": 17,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 4
+              },
+              {
+                "type": "shield",
+                "value": 1,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              },
+              {
+                "type": "retaliate",
+                "value": 2,
+                "duration": "round"
+              }
+            ],
+            "active": "round"
+          }
+        },
+        "B": {
+          "name": "Atravesar",
+          "initiative": 33,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "pierce": 2,
+                "area": [
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    2,
+                    -2
+                  ],
+                  [
+                    3,
+                    -3
+                  ]
+                ],
+                "consume": [
+                  {
+                    "elements": [
+                      "air"
+                    ],
+                    "bonus": 2,
+                    "pierce": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "shield",
+                "value": 2,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          }
+        }
+      },
+      "ref": "#42 / #43"
+    },
+    {
+      "id": "raiz-enganchadora",
+      "level": 2,
+      "replaces": "aguijon-de-repuesto",
+      "sides": {
+        "A": {
+          "name": "Raíz enganchadora",
+          "initiative": 42,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 4,
+                "range": 3,
+                "pull": 2
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "pierce": 2
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Golpe final",
+          "initiative": 57,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 8
+              }
+            ],
+            "lost": true
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 3
+              },
+              {
+                "type": "attackBonus",
+                "value": 1,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          }
+        }
+      },
+      "ref": "#44 / #45"
+    },
+    {
+      "id": "empellon",
+      "level": 2,
+      "replaces": "lomo-firme",
+      "sides": {
+        "A": {
+          "name": "Empellón",
+          "initiative": 51,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "push": 2,
+                "conditions": [
+                  "muddle"
+                ],
+                "area": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    2,
+                    -1
+                  ]
+                ]
+              },
+              {
+                "type": "condition",
+                "conditions": [
+                  "strengthen"
+                ],
+                "target": "self"
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 2
+              },
+              {
+                "type": "shield",
+                "value": 2,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          }
+        },
+        "B": {
+          "name": "Mordisco que paraliza",
+          "initiative": 33,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 5,
+                "conditions": [
+                  "wound",
+                  "immobilize"
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 3
+              },
+              {
+                "type": "condition",
+                "conditions": [
+                  "immobilize",
+                  "muddle"
+                ],
+                "target": "adjacentEnemies"
+              }
+            ]
+          }
+        }
+      },
+      "ref": "#46 / #47"
+    },
+    {
+      "id": "estampida",
+      "level": 2,
+      "replaces": "tajo-saltarin",
+      "sides": {
+        "A": {
+          "name": "Estampida",
+          "initiative": 72,
+          "element": "air",
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 4,
+                "pierce": 2,
+                "area": [
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4,
+                "jump": true
+              },
+              {
+                "type": "attack",
+                "value": 2,
+                "targetMovedThrough": true
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Muro de espinas",
+          "initiative": 20,
+          "element": "earth",
+          "top": {
+            "effects": [
+              {
+                "type": "retaliate",
+                "value": 2,
+                "duration": "persistent"
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "heal",
+                "value": 3,
+                "self": true
+              },
+              {
+                "type": "attackBonus",
+                "value": 2,
+                "duration": "round"
+              }
+            ],
+            "active": "round"
+          }
+        }
+      },
+      "ref": "#48 / #49"
+    }
+  ],
+  "modifiers": {
+    "2": [
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1",
+          "pierce": 1
+        },
+        {
+          "m": "0",
+          "pierce": 1
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "-2",
+          "self": [
+            "strengthen"
+          ]
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ],
+    "3": [
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0",
+          "push": 1
+        },
+        {
+          "m": "+1",
+          "push": 1
+        }
+      ],
+      [
+        {
+          "m": "-1",
+          "pierce": 1
+        },
+        {
+          "m": "0",
+          "pierce": 1
+        },
+        {
+          "m": "+3"
+        }
+      ],
+      [
+        {
+          "m": "-2",
+          "self": [
+            "strengthen"
+          ]
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "muddle"
+          ]
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ],
+    "4": [
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0",
+          "push": 1
+        },
+        {
+          "m": "+1",
+          "push": 1
+        }
+      ],
+      [
+        {
+          "m": "-1",
+          "pierce": 2
+        },
+        {
+          "m": "0",
+          "pierce": 2
+        },
+        {
+          "m": "+3"
+        }
+      ],
+      [
+        {
+          "m": "-2",
+          "self": [
+            "strengthen"
+          ]
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "muddle"
+          ]
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "disarm"
+          ]
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ],
+    "5": [
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0",
+          "self": [
+            "strengthen"
+          ]
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "0",
+          "push": 1
+        },
+        {
+          "m": "+1",
+          "push": 1
+        }
+      ],
+      [
+        {
+          "m": "-1",
+          "pierce": 2
+        },
+        {
+          "m": "+1",
+          "pierce": 2
+        },
+        {
+          "m": "+3"
+        }
+      ],
+      [
+        {
+          "m": "-2",
+          "self": [
+            "strengthen"
+          ]
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "muddle"
+          ]
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "disarm"
+          ]
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "muddle"
+          ]
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ]
+  },
+  "ref": "Recursos base #37–38 (ficha), #4–11 (nivel 1), #42–49 (nivel 2), #51–54 (modificadores 2–5)",
+  "dudas": [
+    "Emparejamiento A/B de cada carta asumido por el orden de las fotos.",
+    "Mordisco que paraliza (lado B de Empellón) muestra iniciativa 33, igual que Atravesar: confirmar en la carta.",
+    "Áreas en coordenadas axiales con el atacante en (0,0); se pueden rotar y espejar."
+  ]
+}

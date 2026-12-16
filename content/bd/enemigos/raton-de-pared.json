@@ -1,0 +1,66 @@
+{
+  "id": "raton-de-pared",
+  "name": "Ratón de pared",
+  "hp": 9,
+  "retaliate": {
+    "value": 1
+  },
+  "actions": [
+    {
+      "initiative": 6,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 1
+        },
+        {
+          "type": "retaliate",
+          "value": 1,
+          "duration": "round",
+          "conditions": [
+            "wound"
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 19,
+      "effects": [
+        {
+          "type": "move",
+          "value": 3
+        },
+        {
+          "type": "attack",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "initiative": 46,
+      "effects": [
+        {
+          "type": "attack",
+          "value": 1
+        },
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 2,
+          "pierce": 2
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #72",
+  "dudas": [
+    "Columna 06: la casilla con Herida está bajo «Represalia 1». Se leyó como represalia de ronda que aplica Herida; podría ser otra cosa."
+  ]
+}

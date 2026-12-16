@@ -1,0 +1,17 @@
+{
+  "id": "migajas-de-festin",
+  "name": "Migajas de festín",
+  "slot": "pocket",
+  "use": "spent",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "heal",
+      "value": 1,
+      "self": true
+    }
+  ],
+  "text": "En tu turno, te curas 1.",
+  "scenario": 5,
+  "ref": "Recursos base #120 arriba"
+}

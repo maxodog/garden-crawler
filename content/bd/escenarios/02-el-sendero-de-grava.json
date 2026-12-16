@@ -1,0 +1,47 @@
+{
+  "id": "el-sendero-de-grava",
+  "number": 2,
+  "name": "El sendero de grava",
+  "level": 1,
+  "layout": "pointy",
+  "map": [
+    "...3..",
+    "..RR.",
+    "......",
+    "2R.1.",
+    ".x..x.",
+    "..HR.",
+    "......"
+  ],
+  "enemies": {
+    "1": "hormiga-guardiana",
+    "2": "avispa-tiradora",
+    "3": "avispa-tiradora"
+  },
+  "hazards": {
+    "x": {
+      "damage": 1,
+      "conditions": [
+        "immobilize"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "Para llegar a la vieja taberna hay que cruzar un sendero de grava vigilado por una pandilla.",
+  "outro": "Del otro lado, el Coleccionista propone colarse por una grieta del muro. Tú tienes otras ideas.",
+  "next": [
+    {
+      "hero": "tejon",
+      "scenario": 4
+    },
+    {
+      "scenario": 3
+    }
+  ],
+  "items": [
+    "gota-agua-pura",
+    "gota-nectar-vigorizante"
+  ],
+  "ref": "Recursos base #22 (mapa) y #21 (carta)"
+}
