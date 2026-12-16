@@ -328,6 +328,7 @@ describe('partidas completas al azar (no se rompe)', () => {
     it(`${hero}, escenario ${n}: 40 partidas con un jugador simple terminan sin errores`, () => {
       const upg = UPG[hero];
       let ends = 0;
+      let losses = 0;
       for (let seed = 1; seed <= 40; seed++) {
         let s = createGame(bdContent, n, hero, upg[n], seed * 97);
         let guard = 0;
@@ -388,9 +389,12 @@ describe('partidas completas al azar (no se rompe)', () => {
         }
         expect(guard).toBeLessThan(2000);
         if (s.phase === 'won') ends++;
+        if (s.phase === 'lost') losses++;
+        expect(s.hero.hp).toBeGreaterThanOrEqual(0);
         expect(living(s).length === 0 || s.phase === 'lost').toBe(true);
       }
-      expect(ends).toBeGreaterThanOrEqual(0);
+      // Las 40 partidas terminan: cada una gana o pierde.
+      expect(ends + losses).toBe(40);
     });
 });
 

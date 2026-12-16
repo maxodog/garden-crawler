@@ -1472,6 +1472,12 @@ function continueEnemy(s: State) {
       case 'heal':
         heal(s, f, eff.value);
         break;
+      case 'condition':
+        // Estados de la columna: a sí mismo, o al héroe si está a alcance y no es invisible.
+        if (eff.target === 'self') addConds(s, f, eff.conditions, f.id);
+        else if (!has(s.hero, 'invisible') && distance(f.pos, s.hero.pos) <= (eff.target === 'adjacentEnemies' ? 1 : (eff.range ?? 1)))
+          addConds(s, s.hero, eff.conditions, f.id);
+        break;
       default:
         break;
     }

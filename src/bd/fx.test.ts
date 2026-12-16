@@ -208,3 +208,23 @@ describe('regla de oro de los sucesos (partidas al azar)', () => {
     expect(a.fx).toEqual(b.fx);
   });
 });
+
+describe('estados en la columna del enemigo', () => {
+  it('aplica a sí mismo o al héroe a alcance, con suceso cond', () => {
+    let s = enemyAttacks(9);
+    expect(s.hero.conditions).toEqual([]);
+    s = game();
+    s.enemies[0].pos = freeNear(s, s.hero.pos);
+    s.enemies[1].pos = { q: 90, r: 90 };
+    s.defs.enemies['hormiga-guardiana'].actions[1].effects = [
+      { type: 'condition', conditions: ['strengthen'], target: 'self' },
+      { type: 'condition', conditions: ['immobilize'], target: 'enemyInRange', range: 1 },
+    ];
+    s = chooseCards(s, ['lomo-firme', 'zarpazo-con-escudo'], 'zarpazo-con-escudo');
+    s.enemyCols['hormiga-guardiana'] = 1;
+    s.order = [{ kind: 'enemy', figureId: 'e1', initiative: 1 }];
+    s = runUntilInput(s);
+    expect(s.hero.conditions.map((c) => c.c)).toEqual(['immobilize']);
+    expect(s.fx!.filter((e) => e.t === 'cond').map((e) => (e as Extract<Fx, { t: 'cond' }>).id)).toEqual(['e1', 'hero']);
+  });
+});
