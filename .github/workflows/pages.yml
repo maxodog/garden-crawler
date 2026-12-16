@@ -40,5 +40,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Pages también está configurado para publicar la rama main tal cual (sin compilar). Mientras Max no cambie
+      # Settings > Pages > Source a «GitHub Actions», se espera para que esta publicación (la compilada) quede última.
+      - run: sleep 90
       - id: deployment
         uses: actions/deploy-pages@v4
