@@ -1,0 +1,869 @@
+{
+  "id": "comadreja",
+  "name": "Comadreja sigilosa",
+  "hp": [
+    11,
+    12,
+    14,
+    15,
+    17
+  ],
+  "cards": [
+    {
+      "id": "nube-de-polvo",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Nube de polvo",
+          "initiative": 12,
+          "top": {
+            "effects": [
+              {
+                "type": "condition",
+                "conditions": [
+                  "invisible"
+                ],
+                "target": "self"
+              },
+              {
+                "type": "nextAttackBonus",
+                "value": 1,
+                "whileInvisible": true
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              },
+              {
+                "type": "control",
+                "range": 1,
+                "move": 1
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Espinas arrojadizas",
+          "initiative": 85,
+          "element": "dark",
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 2,
+                "targets": 2,
+                "range": 3
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "negateNext"
+              }
+            ],
+            "active": "persistent"
+          }
+        }
+      },
+      "ref": "#27 / #28"
+    },
+    {
+      "id": "lazo-escondido",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Lazo escondido",
+          "initiative": 23,
+          "top": {
+            "effects": [
+              {
+                "type": "ambush",
+                "range": 2,
+                "damage": 3
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Presa elegida",
+          "initiative": 11,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "consume": [
+                  {
+                    "elements": [
+                      "dark"
+                    ],
+                    "bonus": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 5
+              }
+            ]
+          }
+        }
+      },
+      "ref": "#29 / #30"
+    },
+    {
+      "id": "pua-venenosa",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Púa venenosa",
+          "initiative": 60,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "conditions": [
+                  "poison"
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Mordida a traición",
+          "initiative": 62,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "invisibleBonus": 2,
+                "consume": [
+                  {
+                    "elements": [
+                      "dark"
+                    ],
+                    "bonus": 2
+                  }
+                ]
+              }
+            ],
+            "lost": true
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              },
+              {
+                "type": "retaliate",
+                "value": 1
+              }
+            ],
+            "active": "round"
+          }
+        }
+      },
+      "ref": "#31 / #32"
+    },
+    {
+      "id": "paso-ligero",
+      "level": 1,
+      "sides": {
+        "A": {
+          "name": "Paso ligero",
+          "initiative": 64,
+          "top": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 2
+              },
+              {
+                "type": "attack",
+                "value": 3
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Brebaje de bayas",
+          "initiative": 38,
+          "element": "dark",
+          "top": {
+            "effects": [
+              {
+                "type": "heal",
+                "value": 3,
+                "self": true
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 3
+              },
+              {
+                "type": "condition",
+                "conditions": [
+                  "poison"
+                ],
+                "target": "enemyInRange",
+                "range": 1
+              }
+            ]
+          }
+        }
+      },
+      "ref": "#33 / #34"
+    },
+    {
+      "id": "treta-larga",
+      "level": 2,
+      "replaces": "nube-de-polvo",
+      "sides": {
+        "A": {
+          "name": "Treta larga",
+          "initiative": 2,
+          "element": "dark",
+          "top": {
+            "effects": [
+              {
+                "type": "condition",
+                "conditions": [
+                  "invisible"
+                ],
+                "target": "self"
+              },
+              {
+                "type": "nextAttackBonus",
+                "value": 2,
+                "whileInvisible": true
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              },
+              {
+                "type": "control",
+                "range": 1,
+                "move": 2,
+                "conditions": [
+                  "muddle"
+                ]
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Cardos dentados",
+          "initiative": 95,
+          "element": "fire",
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "targets": 2,
+                "range": 3,
+                "conditions": [
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 2
+              },
+              {
+                "type": "negateNext",
+                "effects": true
+              }
+            ],
+            "active": "persistent"
+          }
+        }
+      },
+      "ref": "#101 / #102"
+    },
+    {
+      "id": "cepo-de-ramitas",
+      "level": 2,
+      "replaces": "lazo-escondido",
+      "sides": {
+        "A": {
+          "name": "Cepo de ramitas",
+          "initiative": 13,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 2,
+                "range": 3
+              },
+              {
+                "type": "ambush",
+                "range": 2,
+                "damage": 3
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 3,
+                "conditions": [
+                  "poison",
+                  "immobilize"
+                ]
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Corte profundo",
+          "initiative": 4,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 4,
+                "consume": [
+                  {
+                    "elements": [
+                      "fire"
+                    ],
+                    "bonus": 2
+                  },
+                  {
+                    "elements": [
+                      "dark"
+                    ],
+                    "conditions": [
+                      "wound"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 5
+              }
+            ]
+          }
+        }
+      },
+      "ref": "#103 / #104"
+    },
+    {
+      "id": "savia-ardiente",
+      "level": 2,
+      "replaces": "pua-venenosa",
+      "sides": {
+        "A": {
+          "name": "Savia ardiente",
+          "initiative": 98,
+          "element": "fire",
+          "top": {
+            "effects": [
+              {
+                "type": "attackConditions",
+                "conditions": [
+                  "poison",
+                  "wound"
+                ]
+              },
+              {
+                "type": "attack",
+                "value": 3,
+                "allAdjacent": true
+              }
+            ],
+            "active": "persistent"
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 5
+              },
+              {
+                "type": "condition",
+                "conditions": [
+                  "wound"
+                ],
+                "target": "adjacentEnemies"
+              }
+            ]
+          }
+        },
+        "B": {
+          "name": "Ventaja cruel",
+          "initiative": 6,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 4,
+                "invisibleBonus": 3,
+                "consume": [
+                  {
+                    "elements": [
+                      "fire",
+                      "dark"
+                    ],
+                    "bonus": 3
+                  }
+                ]
+              }
+            ],
+            "lost": true
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              },
+              {
+                "type": "retaliate",
+                "value": 2
+              }
+            ],
+            "active": "round"
+          }
+        }
+      },
+      "ref": "#105 / #106"
+    },
+    {
+      "id": "finta-de-duelo",
+      "level": 2,
+      "replaces": "paso-ligero",
+      "sides": {
+        "A": {
+          "name": "Finta de duelo",
+          "initiative": 16,
+          "top": {
+            "effects": [
+              {
+                "type": "attack",
+                "value": 2
+              },
+              {
+                "type": "move",
+                "value": 3
+              },
+              {
+                "type": "attack",
+                "value": 3
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 4
+              },
+              {
+                "type": "advantage"
+              }
+            ],
+            "active": "round"
+          }
+        },
+        "B": {
+          "name": "Alivio de musgo",
+          "initiative": 33,
+          "element": "dark",
+          "top": {
+            "effects": [
+              {
+                "type": "heal",
+                "value": 5,
+                "self": true
+              }
+            ]
+          },
+          "bottom": {
+            "effects": [
+              {
+                "type": "move",
+                "value": 3
+              },
+              {
+                "type": "attack",
+                "value": 2,
+                "conditions": [
+                  "poison"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "ref": "#107 / #108"
+    }
+  ],
+  "modifiers": {
+    "2": [
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0",
+          "conditions": [
+            "poison"
+          ]
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ],
+    "3": [
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1",
+          "self": [
+            "invisible"
+          ]
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0",
+          "conditions": [
+            "poison"
+          ]
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ],
+    "4": [
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "poison"
+          ]
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "-1",
+          "self": [
+            "invisible"
+          ]
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "0",
+          "conditions": [
+            "poison"
+          ]
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "-1"
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ],
+    "5": [
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+1",
+          "conditions": [
+            "poison"
+          ]
+        }
+      ],
+      [
+        {
+          "m": "null"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "-1",
+          "self": [
+            "invisible"
+          ]
+        },
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "+2"
+        }
+      ],
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "0",
+          "conditions": [
+            "poison"
+          ]
+        },
+        {
+          "m": "+1"
+        }
+      ],
+      [
+        {
+          "m": "0"
+        },
+        {
+          "m": "+1"
+        },
+        {
+          "m": "x2"
+        }
+      ]
+    ]
+  },
+  "ref": "Recursos base #25–34, #55–58, #101–108 (equivale a Silent Knife)",
+  "dudas": [],
+  "notas": [
+    "Las bonificaciones «próximo ataque», «anula el próximo daño» y la emboscada quedan activas hasta usarse; luego la carta se retira.",
+    "«Savia ardiente»: los estados añadidos se activan antes de su propio ataque a todos los adyacentes."
+  ]
+}

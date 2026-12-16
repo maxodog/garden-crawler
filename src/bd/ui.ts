@@ -9,6 +9,7 @@ import {
   cardDef,
   chooseCards,
   chooseLongRest,
+  controlMoveOptions,
   confirmShortRest,
   createGame,
   damageOptions,
@@ -38,7 +39,11 @@ import type { BdEffect } from './types';
 const ASSET = (f: string) => new URL(`../bd/${f}`, location.href).href;
 const SAVE = 'bd.partida.v1';
 const PROG = 'bd.progreso.v1';
-const HERO = 'tejon';
+const HERO_SPRITE: Record<string, { file: string; frames: number }> = {
+  tejon: { file: 'heroe-tejon.png', frames: 8 },
+  comadreja: { file: 'heroe-comadreja.png', frames: 8 },
+};
+const ROUTE: Record<string, string> = { tejon: '1 → 2 → 4 → 5', comadreja: '1 → 2 → 3 → 5' };
 
 const SPRITE: Record<string, { file: string; frames: number }> = {
   'hormiga-guardiana': { file: 'bicho-langosta.png', frames: 12 },
@@ -56,13 +61,20 @@ const OBSTACLES: Record<number, string[]> = {
   5: ['fruta.png', 'manzanas.png', 'canasto.png'],
 };
 
-type Progress = { done: number[] };
+/** done: lo superado con el tejón (formato antiguo); doneBy: por héroe. */
+type Progress = { done: number[]; hero?: string; doneBy?: Record<string, number[]> };
 const loadProgress = (): Progress => {
   try {
-    return JSON.parse(localStorage.getItem(PROG) ?? '') as Progress;
+    const p = JSON.parse(localStorage.getItem(PROG) ?? '') as Progress;
+    return { done: p.done ?? [], hero: p.hero, doneBy: p.doneBy ?? {} };
   } catch {
-    return { done: [] };
+    return { done: [], doneBy: {} };
   }
+};
+const doneFor = (p: Progress, hero: string) => p.doneBy?.[hero] ?? (hero === 'tejon' ? p.done : []);
+const currentHero = () => {
+  const h = loadProgress().hero;
+  return h && bdContent.heroes[h] ? h : 'tejon';
 };
 const saveProgress = (p: Progress) => {
   try {
@@ -136,7 +148,10 @@ function act(fn: () => State) {
   }
   if (ui.s.phase === 'won') {
     const p = loadProgress();
-    if (!p.done.includes(ui.s.scenario.number)) p.done.push(ui.s.scenario.number);
+    const hid = ui.s.defs.hero.id;
+    const d = [...doneFor(p, hid)];
+    if (!d.includes(ui.s.scenario.number)) d.push(ui.s.scenario.number);
+    p.doneBy = { ...p.doneBy, [hid]: d };
     saveProgress(p);
   }
   save();
@@ -176,10 +191,15 @@ function render() {
 
 function menuHtml(): string {
   const p = loadProgress();
+  const HERO = currentHero();
+  const doneList = doneFor(p, HERO);
+  const heroes = Object.values(bdContent.heroes)
+    .map((h) => `<button class="chip ${h.id === HERO ? 'on' : ''}" data-hero="${h.id}">${esc(h.name)}</button>`)
+    .join(' ');
   const scs = Object.values(bdContent.scenarios).sort((a, b) => a.number - b.number);
   const rows = scs
     .map((sc) => {
-      const done = p.done.includes(sc.number);
+      const done = doneList.includes(sc.number);
       const lock = sc.requiresHero && sc.requiresHero !== HERO;
       return `<button class="sc ${done ? 'done' : ''}" data-sc="${sc.number}" ${lock ? 'disabled' : ''}>
         <b>${sc.number}. ${esc(sc.name)}</b><span>Nivel ${sc.level}${done ? ' · ✔ superado' : ''}</span>
@@ -188,8 +208,8 @@ function menuHtml(): string {
     .join('');
   return `<div class="menu">
     <div class="ribbon">Bugs Dungeon</div>
-    <div class="panel"><p class="hint">Héroe: <b>${esc(bdContent.heroes[HERO].name)}</b>. Elige un escenario.
-      Con el tejón la historia va 1 → 2 → 4 → 5.</p>${rows}</div>
+    <div class="panel"><p class="hint">Héroe:</p><div>${heroes}</div>
+      <p class="hint">Elige un escenario. Con ${esc(bdContent.heroes[HERO].name.toLowerCase())} la historia va ${ROUTE[HERO] ?? '1 → 2 → 3 → 5'}.</p>${rows}</div>
     <p class="credits">Inspirado en las reglas de Buttons &amp; Bugs. Arte: Spire Enemy Pack (Foozle, CC0),
     Tiny Swords (Pixel Frog), Interior Small Fantasy (Nimbekit).</p></div>`;
 }
@@ -197,7 +217,7 @@ function menuHtml(): string {
 function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
   const sc = bdContent.scenarios[f.number];
   const need = Math.min(4, sc.level - 1);
-  const hero = bdContent.heroes[HERO];
+  const hero = bdContent.heroes[currentHero()];
   const pairs = hero.cards
     .filter((c) => c.level === 2)
     .map((c) => {
@@ -268,10 +288,11 @@ function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?
   for (const f of figs) {
     const c = center(s, f.pos);
     const isHero = f.kind === 'hero';
-    const sp = isHero ? { file: 'heroe-tejon.png', frames: 8 } : SPRITE[f.defId];
+    const sp = isHero ? HERO_SPRITE[s.defs.hero.id] ?? HERO_SPRITE.tejon : SPRITE[f.defId];
     const active = s.current?.figureId === f.id;
     const tgt = hl.targets.has(f.id);
-    out += `<g class="fig ${isHero ? 'hero' : 'enemy'} ${active ? 'active' : ''} ${tgt ? 'target' : ''}" data-fig="${f.id}">
+    const chosen = ui.pick?.choices[ui.pick.index]?.targets?.includes(f.id);
+    out += `<g class="fig ${isHero ? 'hero' : 'enemy'} ${active ? 'active' : ''} ${tgt ? 'target' : ''} ${chosen ? 'sel' : ''}" data-fig="${f.id}">
       <circle cx="${c.x}" cy="${c.y}" r="${S - 4}" class="ring"/>
       ${sprite(sp.file, sp.frames, c.x, c.y - 2, isHero ? 52 : s.defs.enemies[f.defId]?.boss ? 54 : 44, isHero ? 1 : 0.7)}`;
     const w = 36, frac = Math.max(0, f.hp / f.maxHp);
@@ -299,8 +320,15 @@ function highlights(s: State) {
   const eff = p.effects[p.index];
   const pv = previewState(s, p);
   if (eff?.type === 'move') return { moves: heroMoveOptions(pv, eff.value, !!eff.jump), targets: new Set<string>() };
-  if (eff?.type === 'attack' && !eff.area && !eff.targetMovedThrough)
+  if (eff?.type === 'attack' && !eff.area && !eff.targetMovedThrough && !eff.allAdjacent)
     return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range ?? 1).map((f) => f.id)) };
+  if (eff?.type === 'condition' && eff.target === 'enemyInRange')
+    return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range ?? 1).map((f) => f.id)) };
+  if (eff?.type === 'control') {
+    const id = p.choices[p.index]?.targets?.[0];
+    if (!id) return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range).map((f) => f.id)) };
+    return { moves: controlMoveOptions(pv, id, eff.move), targets: new Set([id]) };
+  }
   if (eff?.type === 'attack' && eff.area) {
     const sel = p.choices[p.index]?.area;
     const o = areaOptions(pv, eff.area);
@@ -440,9 +468,16 @@ function pickHtml(s: State, p: Pick): string {
     ask = o.length
       ? `Elige la orientación del área: ${o.map((x, i) => `<button class="chip ${p.choices[p.index]?.area === i ? 'on' : ''}" data-area="${i}">${i + 1}: ${x.targets.map((t) => figure(s, t).n).join('+')}</button>`).join(' ')}`
       : 'No hay enemigos al alcance del área.';
-  } else if (eff.type === 'attack') ask = `Toca un enemigo marcado para atacar (${describeEffect(eff)}).`;
+  } else if (eff.type === 'attack' && eff.allAdjacent) ask = 'Ataca a todos los enemigos adyacentes.';
+  else if (eff.type === 'attack')
+    ask = (eff.targets ?? 1) > 1
+      ? `Toca hasta ${eff.targets} enemigos marcados (${p.choices[p.index]?.targets?.length ?? 0} elegidos) y pulsa Aceptar.`
+      : `Toca un enemigo marcado para atacar (${describeEffect(eff)}).`;
+  else if (eff.type === 'condition' && eff.target === 'enemyInRange') ask = 'Toca el enemigo que recibe el estado.';
+  else if (eff.type === 'control')
+    ask = p.choices[p.index]?.targets?.length ? 'Toca la casilla verde adonde lo mueves (o Aceptar para no moverlo).' : 'Toca el enemigo que controlas.';
   else ask = esc(describeEffect(eff));
-  const needs = eff.type === 'move' || (eff.type === 'attack' && !eff.targetMovedThrough);
+  const needs = eff.type === 'move' || eff.type === 'control' || eff.type === 'condition' || (eff.type === 'attack' && !eff.targetMovedThrough && !eff.allAdjacent);
   return `<div class="hint"><b>${esc(describeEffect(eff))}</b></div><div class="hint">${ask}</div>
     <div class="row"><button class="btn red" data-cancel>Cancelar</button>
     ${needs ? '<button class="btn red" data-skip>Saltar</button>' : ''}
@@ -465,7 +500,7 @@ function damageHtml(s: State) {
 function endHtml(s: State) {
   const sc = bdContent.scenarios[s.scenario.number];
   const won = s.phase === 'won';
-  const next = sc.next.find((n) => !n.hero || n.hero === HERO);
+  const next = sc.next.find((n) => !n.hero || n.hero === s.defs.hero.id);
   const nextSc = next && bdContent.scenarios[next.scenario];
   return `<div class="sheet"><div class="panel">
     <div class="ribbon small">${won ? '¡Victoria!' : 'Derrota'}</div>
@@ -491,7 +526,8 @@ function advancePick() {
   while (p.index < p.effects.length) {
     const e = p.effects[p.index];
     const asks = (e.type === 'move' && heroMoveOptions(previewState(ui.s!, p), e.value, !!e.jump).size > 0) ||
-      (e.type === 'attack' && !e.targetMovedThrough && (e.area ? areaOptions(previewState(ui.s!, p), e.area).length > 0 : targetsInRange(previewState(ui.s!, p), e.range ?? 1).length > 0));
+      ((e.type === 'control' || (e.type === 'condition' && e.target === 'enemyInRange')) && targetsInRange(previewState(ui.s!, p), e.range ?? 1).length > 0) ||
+      (e.type === 'attack' && !e.targetMovedThrough && !e.allAdjacent && (e.area ? areaOptions(previewState(ui.s!, p), e.area).length > 0 : targetsInRange(previewState(ui.s!, p), e.range ?? 1).length > 0));
     if (asks && !p.choices[p.index]) return render();
     p.index += 1;
   }
@@ -517,7 +553,7 @@ function bind() {
       ui.selected = [];
       ui.initiative = null;
       ui.pick = null;
-      if (ui.flow.kind === 'menu' && ui.s && ui.s.scenario.number === n && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && confirm('Hay una partida guardada de este escenario. ¿Continuarla?')) {
+      if (ui.flow.kind === 'menu' && ui.s && ui.s.scenario.number === n && ui.s.defs.hero.id === currentHero() && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && confirm('Hay una partida guardada de este escenario. ¿Continuarla?')) {
         ui.flow = { kind: 'game' };
         render();
         autoStep();
@@ -528,6 +564,11 @@ function bind() {
         ui.flow = { kind: 'prep', number: n, upgrades: [] };
         render();
       }
+    };
+  for (const b of q('[data-hero]'))
+    b.onclick = () => {
+      saveProgress({ ...loadProgress(), hero: b.dataset.hero! });
+      render();
     };
   for (const b of q('[data-up]'))
     b.onclick = () => {
@@ -617,6 +658,13 @@ function bind() {
       const k = t.dataset.hex!;
       if (!p) return;
       const e = p.effects[p.index];
+      const ctl = p.choices[p.index]?.targets?.[0];
+      if (e?.type === 'control' && ctl && controlMoveOptions(previewState(s, p), ctl, e.move).has(k)) {
+        p.choices[p.index] = { targets: [ctl], moveTo: parseKey(k) };
+        p.index += 1;
+        advancePick();
+        return;
+      }
       if (e?.type === 'move' && heroMoveOptions(previewState(s, p), e.value, !!e.jump).has(k)) {
         p.choices[p.index] = { moveTo: parseKey(k) };
         p.preview = parseKey(k);
@@ -629,10 +677,24 @@ function bind() {
       const id = g.dataset.fig!;
       const p = ui.pick;
       const e = p?.effects[p.index];
-      if (p && e?.type === 'attack' && !e.area && !e.targetMovedThrough && targetsInRange(previewState(s, p), e.range ?? 1).some((f) => f.id === id)) {
+      if (p && e?.type === 'attack' && !e.area && !e.targetMovedThrough && !e.allAdjacent && targetsInRange(previewState(s, p), e.range ?? 1).some((f) => f.id === id)) {
+        const max = e.targets ?? 1;
+        const inRange = targetsInRange(previewState(s, p), e.range ?? 1).length;
+        const cur = p.choices[p.index]?.targets ?? [];
+        const sel = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+        p.choices[p.index] = { targets: sel };
+        if (sel.length >= Math.min(max, inRange)) {
+          p.index += 1;
+          advancePick();
+        } else render();
+        return;
+      }
+      if (p && (e?.type === 'control' || (e?.type === 'condition' && e.target === 'enemyInRange')) && targetsInRange(previewState(s, p), e.range ?? 1).some((f) => f.id === id)) {
         p.choices[p.index] = { targets: [id] };
-        p.index += 1;
-        advancePick();
+        if (e.type === 'condition' || controlMoveOptions(previewState(s, p), id, e.move).size === 0) {
+          p.index += 1;
+          advancePick();
+        } else render();
         return;
       }
       if (p && e?.type === 'move') {
@@ -683,7 +745,7 @@ function bind() {
 }
 
 function startGame(n: number, upgrades: string[]) {
-  ui.s = createGame(bdContent, n, HERO, upgrades, Date.now() % 2147483647);
+  ui.s = createGame(bdContent, n, currentHero(), upgrades, Date.now() % 2147483647);
   ui.flow = { kind: 'game' };
   ui.pick = null;
   save();

@@ -41,6 +41,7 @@ button { font: inherit; cursor: pointer; }
 .fig .ring { fill: transparent; stroke: transparent; stroke-width: 3; }
 .fig.hero .ring { stroke: #5fb0e0; } .fig.enemy .ring { stroke: #00000033; }
 .fig.active .ring { stroke: #f3c64e; } .fig.target .ring { stroke: #ff3b3b; stroke-width: 4; fill: #ff3b3b22; }
+.fig.sel .ring { stroke: #f3c64e; stroke-width: 5; fill: #f3c64e44; }
 .hpbg { fill: #000a; } .hp { fill: #e24b3b; } .hp.h { fill: #4fd06b; }
 .num { font-size: 12px; font-weight: 800; fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 3px; }
 .sh, .cs { font-size: 10px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 2px; }

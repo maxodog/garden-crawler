@@ -18,8 +18,8 @@ Material de referencia en el PC de Max: `Claude Programas/Bugs Dungeon/` (manual
 - Bugs Dungeon se juega en `https://maxodog.github.io/garden-crawler/bugs-dungeon/`; la raíz sigue siendo Garden Crawler.
 - Se publica solo lo propio o con licencia: nombres y textos propios, valores por equivalencia, arte del «Free pack» de Max
   con licencia (Foozle CC0, Tiny Swords de Pixel Frog, Nimbekit). Nunca fotos, textos ni arte del juego de referencia
-  (la hoja de revisión con nombres originales queda solo en el PC de Max). `Hex Samples` y `terrain 2.png` no traen
-  licencia: no usarlos hasta que Max la confirme.
+  (la hoja de revisión con nombres originales queda solo en el PC de Max). `Hex Samples` y `terrain 2.png`: según Max,
+  de librerías gratuitas para uso no comercial (su caso); se pueden usar, sin fines comerciales.
 - Publicar solo con la suite en verde.
 
 ## Stack
@@ -65,7 +65,11 @@ de ronda y persistente (retirar persistentes), represalia (héroe y enemigos, co
 todos los adyacentes, atraer, estampida, empujar hacia trampas, trampas con daño + estado, IA que evita trampas, vuelo,
 mapas de lado plano, números de cubo, bonificaciones de columna al terminar el turno, consumo de elementos de enemigos,
 descansos y agotamiento según el manual, cartas de nivel 2 elegidas al empezar, fin al terminar la ronda.
-Falta: objetos (se ganan pero aún no se equipan), invisible por cartas, dificultad de enemigos (Esfuerzo/Alivio),
+Comadreja (16-dic): Invisible propio, +X al próximo ataque con Invisible, +X si tienes Invisible, anular la próxima fuente de
+daño (y sus efectos), emboscada (enemigo que entra a alcance N sufre X), estados en todos tus ataques, ventaja por ronda,
+controlar a un enemigo (mover N + estados; el jugador elige destino y el camino prefiere trampas), estado a un enemigo a alcance,
+ataque a todos los adyacentes, ataques de varios objetivos en la interfaz. Las bonificaciones de un uso se retiran al usarse.
+Falta: objetos (se ganan pero aún no se equipan), dificultad de enemigos (Esfuerzo/Alivio),
 línea de visión con casillas infranqueables (no hay en 1–5), control de enemigos, bot de equilibrio.
 
 ## Motor antiguo de Garden Crawler (`src/engine`, revisado 15-dic-2026) frente al modo equivalencia
@@ -97,10 +101,13 @@ Falta o difiere (por orden de prioridad):
   reglas especiales impresas.
 - Enemigos de esos escenarios: 6 (incluye el jefe del 5).
 - Objetos: los 10 de las cartas de los escenarios 1–5.
-- Héroe 1 (equivalente a Bruiser): ficha, 8 cartas (nivel 1 y 2) y tablas de modificadores 1–5. **Revisado por Max** contra
+- Héroe 1 `tejon` (equivalente a Bruiser): ficha, 8 cartas (nivel 1 y 2) y tablas de modificadores 1–5. **Revisado por Max** contra
   las cartas físicas (15-dic): pares A/B, iniciativas y tablas correctos. Hoja de revisión: `Bugs_Dungeon_revision_cartas.html` en su carpeta.
+- Héroe 2 `comadreja` (equivalente a Silent Knife, 16-dic): ficha, 8 cartas y tablas 2–5 desde las fotos #25–34, #55–58, #101–108.
+  **Falta que Max lo revise** con la hoja. Ruta sin el tejón: 1 → 2 → 3 → 5. Sprite: peón violeta con cuchillo de Tiny Swords.
+- Héroes 3–5 (Cragheart, Mindthief, Spellweaver, Tinkerer: equivalentes pendientes): no hay fotos de sus cartas; pedírselas a Max.
 - Dudas abiertas: ver campo `dudas` de cada JSON y la lista al final de este archivo.
-- Pendiente: escenarios 6–20 y bonus, 5 héroes (solo hay fotos del 2.º, Silent Knife), resto de enemigos y objetos.
+- Pendiente: escenarios 6–20 y bonus, héroes 3–6 (sin fotos), resto de enemigos y objetos.
 
 ## Comandos
 ```bash

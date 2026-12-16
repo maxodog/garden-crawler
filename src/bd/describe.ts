@@ -34,6 +34,8 @@ export function describeEffect(e: BdEffect): string {
       if (e.push) x.push(`Empujar ${e.push}`);
       if (e.pull) x.push(`Atraer ${e.pull}`);
       if (e.conditions?.length) x.push(conds(e.conditions));
+      if (e.targets && e.targets > 1) x.push(`${e.targets} objetivos`);
+      if (e.allAdjacent) x.push('a todos los adyacentes');
       if (e.targetMovedThrough) x.push('a los enemigos que saltaste');
       let s = `⚔️ Ataque ${e.value}${x.length ? ' · ' + x.join(', ') : ''}`;
       for (const c of e.consume ?? []) {
@@ -43,6 +45,7 @@ export function describeEffect(e: BdEffect): string {
         if (c.conditions?.length) y.push(conds(c.conditions));
         s += ` · ${c.elements.map((el) => ELEMENT_ICON[el]).join('/')}: ${y.join(', ')}`;
       }
+      if (e.invisibleBonus) s += ` · +${e.invisibleBonus} si tienes 👻`;
       return s;
     }
     case 'shield':
@@ -52,17 +55,29 @@ export function describeEffect(e: BdEffect): string {
     case 'heal':
       return `💧 Curar ${e.value}`;
     case 'condition':
-      return `${conds(e.conditions)} ${e.target === 'self' ? 'a ti' : 'a los adyacentes'}`;
+      return `${conds(e.conditions)} ${e.target === 'self' ? 'a ti' : e.target === 'enemyInRange' ? `a un enemigo 🎯${e.range ?? 1}` : 'a los adyacentes'}`;
     case 'attackBonus':
       return `+${e.value} a tus ataques${dur(e.duration)}`;
     case 'infuse':
       return `Infunde ${e.elements.map((el) => ELEMENT_ICON[el]).join('/')}`;
+    case 'nextAttackBonus':
+      return `+${e.value} a tu próximo ataque${e.whileInvisible ? ' con 👻' : ''} ♾️`;
+    case 'negateNext':
+      return `Anula el próximo daño${e.effects ? ' (y sus efectos si es un ataque)' : ''} ♾️`;
+    case 'ambush':
+      return `Emboscada: el próximo enemigo que entre a 🎯${e.range} sufre ${e.damage} ♾️`;
+    case 'attackConditions':
+      return `${conds(e.conditions)} en todos tus ataques${dur(e.duration)}`;
+    case 'advantage':
+      return `Ventaja en tus ataques${dur(e.duration)}`;
+    case 'control':
+      return `Controla a un enemigo a 🎯${e.range}: 👣 Mover ${e.move}${e.conditions?.length ? ', luego ' + conds(e.conditions) : ''}`;
   }
 }
 
 export function describeHalf(h: BdHalf): string {
   const withDur = h.effects.map((e) =>
-    (e.type === 'shield' || e.type === 'retaliate' || e.type === 'attackBonus') && !e.duration && h.active ? { ...e, duration: h.active } : e,
+    (e.type === 'shield' || e.type === 'retaliate' || e.type === 'attackBonus' || e.type === 'attackConditions' || e.type === 'advantage') && !e.duration && h.active ? { ...e, duration: h.active } : e,
   );
   return withDur.map((e) => describeEffect(e as BdEffect)).join(' · ') + (h.lost ? ' ❌ se pierde' : '');
 }

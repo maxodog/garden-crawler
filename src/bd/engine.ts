@@ -202,6 +202,18 @@ const heroRetaliate = (s: State): Ret[] =>
   activeEffects(s).flatMap((e) =>
     e.type === 'retaliate' ? [{ value: e.value, range: e.range ?? 1, conditions: e.conditions ?? [] }] : [],
   );
+const heroAdvantage = (s: State) => activeEffects(s).some((e) => e.type === 'advantage');
+const heroAttackConds = (s: State): BdCondition[] =>
+  activeEffects(s).flatMap((e) => (e.type === 'attackConditions' ? e.conditions : []));
+
+/** Quita una bonificación activa de un solo uso. Si la carta se jugó este turno, la retira el fin del turno. */
+function useActive(s: State, a: Active) {
+  s.active = s.active.filter((x) => x !== a);
+  log(s, `Se usa ${cardDef(s, a.card.id).sides[a.card.side].name}.`);
+  if (!s.inPlay.some((c) => c.id === a.card.id)) retire(s, a.card);
+}
+const findActive = (s: State, type: BdEffect['type']) => s.active.find((a) => a.effects.some((e) => e.type === type));
+
 export const enemyShield = (s: State, f: Fig) => (s.defs.enemies[f.defId].shield ?? 0) + f.roundShield;
 const enemyRetaliate = (s: State, f: Fig): Ret[] => {
   const d = s.defs.enemies[f.defId].retaliate;
@@ -473,7 +485,17 @@ export const heroLongRest = pure((s: State, loseId: string) => {
 
 // ---------- Daño al héroe ----------
 
-function hurtHero(s: State, amount: number, conditions: BdCondition[], source: string) {
+function hurtHero(s: State, amount: number, conditions: BdCondition[], source: string, attack = false) {
+  if (amount > 0) {
+    const neg = findActive(s, 'negateNext');
+    if (neg) {
+      const e = neg.effects.find((x) => x.type === 'negateNext') as Extract<BdEffect, { type: 'negateNext' }>;
+      log(s, `${s.hero.name} anula el daño (${source}).`);
+      useActive(s, neg);
+      if (!(e.effects && attack)) addConds(s, s.hero, conditions);
+      return;
+    }
+  }
   if (amount <= 0) {
     addConds(s, s.hero, conditions);
     return;
@@ -576,8 +598,15 @@ const canEnd = (s: State, mover: Fig, k: string) => {
  * Así llega a todo lo que alcanza y, entre caminos posibles, pisa las menos trampas.
  */
 function heroRoutes(s: State, value: number, jump: boolean): Map<string, string[]> {
+  return figureRoutes(s, s.hero, value, jump, 'min');
+}
+
+/** Rutas de una figura (héroe, o enemigo controlado: el jugador prefiere pasar por trampas, sin repetir casillas). */
+export function figureRoutes(s: State, mover: Fig, value: number, jump: boolean, prefer: 'min' | 'max'): Map<string, string[]> {
   type Node = { hz: number; path: string[] };
-  const layers: Map<string, Node>[] = [new Map([[key(s.hero.pos), { hz: 0, path: [] }]])];
+  const startK = key(mover.pos);
+  const layers: Map<string, Node>[] = [new Map([[startK, { hz: 0, path: [] }]])];
+  const worse = (cur: Node | undefined, hz: number) => !cur || (prefer === 'min' ? cur.hz > hz : cur.hz < hz);
   const best = new Map<string, Node>();
   for (let c = 1; c <= value; c++) layers.push(new Map());
   for (let c = 0; c < value; c++)
@@ -589,22 +618,27 @@ function heroRoutes(s: State, value: number, jump: boolean): Map<string, string[
         if (!jump) {
           if (t.kind === 'obstacle') continue;
           const o = occupant(s, n);
-          if (o && o.kind === 'enemy') continue;
+          if (o && o.kind !== mover.kind) continue;
         }
+        if (prefer === 'max' && (nk === startK || node.path.includes(nk))) continue;
         const nc = c + (!jump && t.kind === 'difficult' ? 2 : 1);
         if (nc > value) continue;
         const hz = node.hz + (!jump && t.kind === 'hazard' ? 1 : 0);
-        const cur = layers[nc].get(nk);
-        if (!cur || cur.hz > hz) layers[nc].set(nk, { hz, path: [...node.path, nk] });
+        if (worse(layers[nc].get(nk), hz)) layers[nc].set(nk, { hz, path: [...node.path, nk] });
       }
   for (let c = 1; c <= value; c++)
     for (const [k, node] of layers[c]) {
-      if (!canEnd(s, s.hero, k) || k === key(s.hero.pos)) continue;
-      const b = best.get(k);
+      if (!canEnd(s, mover, k) || k === startK) continue;
       const hz = jump ? (s.tiles[k].kind === 'hazard' ? 1 : 0) : node.hz;
-      if (!b || b.hz > hz) best.set(k, { hz, path: node.path });
+      if (worse(best.get(k), hz)) best.set(k, { hz, path: node.path });
     }
   return new Map([...best].map(([k, v]) => [k, v.path]));
+}
+
+export function controlMoveOptions(s: State, enemyId: string, value: number): Set<string> {
+  const f = s.enemies.find((e) => e.id === enemyId);
+  if (!f || f.hp <= 0 || has(f, 'immobilize')) return new Set();
+  return new Set(figureRoutes(s, f, value, !!s.defs.enemies[f.defId].flying, 'max').keys());
 }
 
 export function heroMoveOptions(s: State, value: number, jump = false): Set<string> {
@@ -629,6 +663,19 @@ function enterHazard(s: State, f: Fig, k: string) {
   log(s, `${f.name} pisa una trampa.`);
   if (f.kind === 'hero') hurtHero(s, t.hazard.damage, t.hazard.conditions ?? [], 'trampa');
   else damageEnemy(s, f, t.hazard.damage, t.hazard.conditions ?? []);
+}
+
+/** Un enemigo entra en una casilla: trampas y emboscadas del héroe. */
+function enemyEnters(s: State, f: Fig, k: string) {
+  enterHazard(s, f, k);
+  if (f.hp <= 0) return;
+  const amb = findActive(s, 'ambush');
+  if (!amb) return;
+  const e = amb.effects.find((x) => x.type === 'ambush') as Extract<BdEffect, { type: 'ambush' }>;
+  if (distance(parseKey(k), s.hero.pos) > e.range) return;
+  log(s, `¡Emboscada! ${f.name} sufre ${e.damage}.`);
+  useActive(s, amb);
+  damageEnemy(s, f, e.damage, []);
 }
 
 function damageEnemy(s: State, f: Fig, amount: number, conds: BdCondition[]) {
@@ -713,7 +760,7 @@ function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
     });
     target.pos = opts[0];
     moved = true;
-    enterHazard(s, target, key(opts[0]));
+    enemyEnters(s, target, key(opts[0]));
     if (target.hp <= 0) return;
   }
   if (moved) log(s, `${target.name} es ${pull ? 'atraído' : 'empujado'}.`);
@@ -725,7 +772,7 @@ function heroAttack(s: State, eff: AttackEff, target: Fig, extra: { bonus: numbe
   const h = s.hero;
   const value = eff.value + heroAttackBonus(s) + extra.bonus + (has(target, 'poison') ? 1 : 0);
   const ranged = (eff.range ?? 1) > 1 && !eff.area;
-  const adv = has(h, 'strengthen');
+  const adv = has(h, 'strengthen') || heroAdvantage(s);
   const dis = has(h, 'muddle') || (ranged && distance(h.pos, target.pos) === 1);
   const d = drawMod(s, 'hero', value, adv, dis);
   s.lastMod = { who: h.name, cells: d.cells, used: d.used };
@@ -734,7 +781,7 @@ function heroAttack(s: State, eff: AttackEff, target: Fig, extra: { bonus: numbe
   const dmg = Math.max(0, d.damage - shield);
   log(s, `${h.name} ataca a ${target.name}: ${value} ${modLabel(d.used)}${shield ? `, escudo ${shield}` : ''} → ${dmg}.`);
   if (d.used.self) addConds(s, h, d.used.self);
-  damageEnemy(s, target, dmg, [...(eff.conditions ?? []), ...extra.conds, ...(d.used.conditions ?? [])]);
+  damageEnemy(s, target, dmg, [...(eff.conditions ?? []), ...extra.conds, ...heroAttackConds(s), ...(d.used.conditions ?? [])]);
   if (target.hp > 0) {
     const push = (eff.push ?? 0) + (d.used.push ?? 0);
     if (push) forceMove(s, h, target, push, false);
@@ -819,6 +866,7 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
         if (has(h, 'disarm')) return;
         let targets: Fig[] = [];
         if (eff.targetMovedThrough) targets = s.heroTurn!.movedThrough.map((id) => figure(s, id)).filter((f) => f.hp > 0);
+        else if (eff.allAdjacent) targets = living(s).filter((e) => distance(e.pos, h.pos) === 1);
         else if (eff.area) {
           const opts = areaOptions(s, eff.area);
           if (ch.area === undefined) return;
@@ -841,6 +889,14 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
             extra.pierce += c.pierce ?? 0;
             extra.conds.push(...(c.conditions ?? []));
           }
+        if (eff.invisibleBonus && has(h, 'invisible')) extra.bonus += eff.invisibleBonus;
+        for (const k of kept) if (k.type === 'attackConditions') extra.conds.push(...k.conditions);
+        for (const a of s.active.filter((x) =>
+          x.effects.some((e) => e.type === 'nextAttackBonus' && (!e.whileInvisible || has(h, 'invisible'))),
+        )) {
+          for (const e of a.effects) if (e.type === 'nextAttackBonus') extra.bonus += e.value;
+          useActive(s, a);
+        }
         for (const t of targets) {
           if (s.phase !== 'turns') break;
           if (t.hp > 0) heroAttack(s, eff, t, extra);
@@ -850,14 +906,44 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
       case 'shield':
       case 'retaliate':
       case 'attackBonus':
+      case 'nextAttackBonus':
+      case 'negateNext':
+      case 'ambush':
+      case 'attackConditions':
+      case 'advantage':
         kept.push(eff);
         return;
+      case 'control': {
+        const id = ch.targets?.[0];
+        if (!id) return;
+        const f = figure(s, id);
+        if (!f || f.kind !== 'enemy' || f.hp <= 0 || distance(f.pos, h.pos) > eff.range) throw new Error('Objetivo fuera de alcance');
+        if (ch.moveTo && !sameHex(ch.moveTo, f.pos) && !has(f, 'immobilize')) {
+          const route = figureRoutes(s, f, eff.move, !!s.defs.enemies[f.defId].flying, 'max').get(key(ch.moveTo));
+          if (!route) throw new Error('No llega ahí');
+          f.pos = { ...ch.moveTo };
+          log(s, `${h.name} controla a ${f.name}.`);
+          for (const k of route) {
+            enemyEnters(s, f, k);
+            if (f.hp <= 0) break;
+          }
+        }
+        if (f.hp > 0 && eff.conditions?.length) addConds(s, f, eff.conditions);
+        return;
+      }
       case 'heal':
         heal(s, h, eff.value);
         return;
       case 'condition':
         if (eff.target === 'self') addConds(s, h, eff.conditions);
-        else
+        else if (eff.target === 'enemyInRange') {
+          const id = ch.targets?.[0];
+          if (!id) return;
+          const f = figure(s, id);
+          if (!f || f.kind !== 'enemy' || f.hp <= 0 || distance(f.pos, h.pos) > (eff.range ?? 1)) throw new Error('Objetivo fuera de alcance');
+          addConds(s, f, eff.conditions);
+          log(s, `${f.name}: ${eff.conditions.map((c) => COND_NAMES[c]).join(', ')}.`);
+        } else
           for (const e of living(s).filter((e) => distance(e.pos, h.pos) === 1)) {
             addConds(s, e, eff.conditions);
             log(s, `${e.name}: ${eff.conditions.map((c) => COND_NAMES[c]).join(', ')}.`);
@@ -993,7 +1079,7 @@ function enemyAttack(s: State, f: Fig, eff: AttackEff) {
   const dmg = Math.max(0, d.damage - shield);
   log(s, `${f.name} ataca: ${value} ${modLabel(d.used)}${shield ? `, escudo ${shield}` : ''} → ${dmg}.`);
   const conds = [...(eff.conditions ?? []), ...extra.conds, ...(def.attackConditions ?? []), ...(d.used.conditions ?? [])];
-  hurtHero(s, dmg, conds, f.name);
+  hurtHero(s, dmg, conds, f.name, true);
   // Represalia del héroe (si sobrevive): se aplica ya, el daño al héroe queda pendiente de su decisión.
   for (const r of heroRetaliate(s))
     if (distance(f.pos, h.pos) <= r.range && h.hp > 0) {
@@ -1038,7 +1124,10 @@ export function enemyMove(s: State, f: Fig, move: number, range: number) {
   const walked = steps.slice(0, steps.indexOf(stop) + 1);
   f.pos = parseKey(stop);
   log(s, `${f.name} se mueve.`);
-  if (mode === 'walk') for (const k of walked) enterHazard(s, f, k);
+  for (const k of walked) {
+    enemyEnters(s, f, k);
+    if (f.hp <= 0) break;
+  }
 }
 
 // ---------- Consultas para la pantalla ----------

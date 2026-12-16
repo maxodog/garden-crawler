@@ -35,13 +35,29 @@ export type BdEffect =
       pierce?: number;
       conditions?: BdCondition[];
       consume?: Consume[];
+      /** «Todos los enemigos adyacentes». */
+      allAdjacent?: boolean;
+      /** +X si tienes Invisible al atacar. */
+      invisibleBonus?: number;
     }
   | { type: 'shield'; value: number; duration?: Duration }
   | { type: 'retaliate'; value: number; range?: number; duration?: Duration; conditions?: BdCondition[] }
   | { type: 'heal'; value: number; self?: boolean }
-  | { type: 'condition'; conditions: BdCondition[]; target: 'self' | 'adjacentEnemies' }
+  | { type: 'condition'; conditions: BdCondition[]; target: 'self' | 'adjacentEnemies' | 'enemyInRange'; range?: number }
   | { type: 'attackBonus'; value: number; duration: Duration }
-  | { type: 'infuse'; elements: BdElement[] };
+  | { type: 'infuse'; elements: BdElement[] }
+  /** +X a tu próximo ataque (si whileInvisible, solo mientras tengas Invisible); se retira al usarse. */
+  | { type: 'nextAttackBonus'; value: number; whileInvisible?: boolean }
+  /** Anula la próxima fuente de daño; con effects, si es un ataque, también sus efectos añadidos. Se retira al usarse. */
+  | { type: 'negateNext'; effects?: boolean }
+  /** La próxima vez que un enemigo entre en una casilla a distancia ≤ range, sufre damage. Se retira al usarse. */
+  | { type: 'ambush'; range: number; damage: number }
+  /** Estados añadidos a todos tus ataques. */
+  | { type: 'attackConditions'; conditions: BdCondition[]; duration?: Duration }
+  /** Ventaja en todos tus ataques. */
+  | { type: 'advantage'; duration?: Duration }
+  /** Controlar a un enemigo a distancia ≤ range: mover N y luego recibe los estados. */
+  | { type: 'control'; range: number; move: number; conditions?: BdCondition[] };
 
 export type BdHalf = { effects: BdEffect[]; lost?: boolean; active?: Duration };
 export type BdSide = { name: string; initiative: number; element?: BdElement; top: BdHalf; bottom: BdHalf };
@@ -67,6 +83,7 @@ export type BdHero = {
   ref?: string;
   dudas?: string[];
   revisado?: string;
+  notas?: string[];
 };
 
 export type BdEnemyAction = { initiative: number; effects: BdEffect[] };

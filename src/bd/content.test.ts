@@ -99,27 +99,32 @@ describe('enemigos equivalentes', () => {
   }
 });
 
-describe('héroe 1 (tejón)', () => {
-  const h = heroes.find((x) => x.id === 'tejon')!;
-  it('vida por nivel 1–5 y 4 cartas de nivel 1 con su reemplazo de nivel 2', () => {
-    expect(h.hp).toEqual([12, 13, 15, 16, 18]);
-    const l1 = h.cards.filter((c) => c.level === 1).map((c) => c.id);
-    const l2 = h.cards.filter((c) => c.level === 2);
-    expect(l1).toHaveLength(4);
-    expect(l2.map((c) => c.replaces).sort()).toEqual([...l1].sort());
+const HP: Record<string, number[]> = { tejon: [12, 13, 15, 16, 18], comadreja: [11, 12, 14, 15, 17] };
+for (const h of heroes)
+  describe(`héroe ${h.id}`, () => {
+    it('vida por nivel 1–5 y 4 cartas de nivel 1 con su reemplazo de nivel 2', () => {
+      expect(h.hp).toEqual(HP[h.id]);
+      const l1 = h.cards.filter((c) => c.level === 1).map((c) => c.id);
+      const l2 = h.cards.filter((c) => c.level === 2);
+      expect(l1).toHaveLength(4);
+      expect(l2.map((c) => c.replaces).sort()).toEqual([...l1].sort());
+    });
+    it('tablas de modificadores 6×3 de los niveles 2 a 5', () => {
+      expect(Object.keys(h.modifiers).sort()).toEqual(['2', '3', '4', '5']);
+      for (const t of Object.values(h.modifiers)) expect(isTable(t)).toBe(true);
+      expect(isTable(mods.base)).toBe(true);
+      expect(isTable(mods.enemigos.estandar)).toBe(true);
+    });
+    it('iniciativas entre 1 y 99, nombres propios y sin ids repetidos', () => {
+      const names = new Set<string>();
+      for (const c of h.cards)
+        for (const s of [c.sides.A, c.sides.B]) {
+          expect(s.initiative).toBeGreaterThan(0);
+          expect(s.initiative).toBeLessThan(100);
+          expect(s.name.length).toBeGreaterThan(2);
+          expect(names.has(s.name)).toBe(false);
+          names.add(s.name);
+        }
+      expect(new Set(h.cards.map((c) => c.id)).size).toBe(8);
+    });
   });
-  it('tablas de modificadores 6×3 de los niveles 2 a 5', () => {
-    expect(Object.keys(h.modifiers).sort()).toEqual(['2', '3', '4', '5']);
-    for (const t of Object.values(h.modifiers)) expect(isTable(t)).toBe(true);
-    expect(isTable(mods.base)).toBe(true);
-    expect(isTable(mods.enemigos.estandar)).toBe(true);
-  });
-  it('iniciativas entre 1 y 99 y nombres propios en ambos lados', () => {
-    for (const c of h.cards)
-      for (const s of [c.sides.A, c.sides.B]) {
-        expect(s.initiative).toBeGreaterThan(0);
-        expect(s.initiative).toBeLessThan(100);
-        expect(s.name.length).toBeGreaterThan(2);
-      }
-  });
-});

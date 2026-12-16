@@ -6,6 +6,7 @@ import {
   available,
   chooseCards,
   chooseLongRest,
+  controlMoveOptions,
   confirmShortRest,
   createGame,
   damageOptions,
@@ -254,12 +255,17 @@ describe('enemigos', () => {
 });
 
 describe('partidas completas al azar (no se rompe)', () => {
-  const upg: Record<number, string[]> = { 1: [], 2: [], 3: ['muralla-de-puas'], 4: ['empellon'], 5: ['estampida'] };
+  const UPG: Record<string, Record<number, string[]>> = {
+    tejon: { 1: [], 2: [], 3: ['muralla-de-puas'], 4: ['empellon'], 5: ['estampida'] },
+    comadreja: { 1: [], 2: [], 3: ['treta-larga'], 4: ['savia-ardiente'], 5: ['cepo-de-ramitas'] },
+  };
+  for (const hero of ['tejon', 'comadreja'])
   for (const n of [1, 2, 3, 4, 5])
-    it(`escenario ${n}: 40 partidas con un jugador simple terminan sin errores`, () => {
+    it(`${hero}, escenario ${n}: 40 partidas con un jugador simple terminan sin errores`, () => {
+      const upg = UPG[hero];
       let ends = 0;
       for (let seed = 1; seed <= 40; seed++) {
-        let s = createGame(bdContent, n, 'tejon', upg[n], seed * 97);
+        let s = createGame(bdContent, n, hero, upg[n], seed * 97);
         let guard = 0;
         let r = seed;
         const rnd = (k: number) => {
@@ -282,7 +288,7 @@ describe('partidas completas al azar (no se rompe)', () => {
             }
             const p = playableHalves(s)[0];
             const card = s.inPlay.find((c) => c.id === p.cardId)!;
-            const half = bdContent.heroes.tejon.cards.find((c) => c.id === card.id)!.sides[card.side][p.half];
+            const half = bdContent.heroes[hero].cards.find((c) => c.id === card.id)!.sides[card.side][p.half];
             const choices: Record<number, { moveTo?: { q: number; r: number }; targets?: string[]; area?: number }> = {};
             half.effects.forEach((e, i) => {
               if (e.type === 'move') {
@@ -292,13 +298,23 @@ describe('partidas completas al azar (no se rompe)', () => {
                   choices[i] = { moveTo: { q, r: rr } };
                 }
               }
-              if (e.type === 'attack' && !e.targetMovedThrough) {
+              const moved = Object.values(choices).some((c) => c.moveTo);
+              if (moved) return;
+              if (e.type === 'control' || (e.type === 'condition' && e.target === 'enemyInRange')) {
+                const t = targetsInRange(s, e.range ?? 1);
+                if (t.length) {
+                  const m = e.type === 'control' ? [...controlMoveOptions(s, t[0].id, e.move)] : [];
+                  const to = m.length ? m[rnd(m.length)].split(',').map(Number) : null;
+                  choices[i] = { targets: [t[0].id], ...(to ? { moveTo: { q: to[0], r: to[1] } } : {}) };
+                }
+              }
+              if (e.type === 'attack' && !e.targetMovedThrough && !e.allAdjacent) {
                 if (e.area) {
                   const o = areaOptions(s, e.area);
                   if (o.length) choices[i] = { area: 0 };
                 } else {
                   const t = targetsInRange(s, e.range ?? 1);
-                  if (t.length) choices[i] = { targets: [t[0].id] };
+                  if (t.length) choices[i] = { targets: t.slice(0, e.targets ?? 1).map((f) => f.id) };
                 }
               }
             });
@@ -311,4 +327,122 @@ describe('partidas completas al azar (no se rompe)', () => {
       }
       expect(ends).toBeGreaterThanOrEqual(0);
     });
+});
+
+describe('comadreja sigilosa', () => {
+  const cgame = (seed = 7) => {
+    const s = createGame(bdContent, 1, 'comadreja', [], seed);
+    s.mods.hero.table = ZERO;
+    s.mods.enemy.table = ZERO;
+    s.enemies[1].pos = at(s, 0, 0);
+    return s;
+  };
+  const free = (s: State, near: { q: number; r: number }, avoid: string[] = []) =>
+    neighbors(near).find((h) => s.tiles[key(h)]?.kind === 'floor' && !avoid.includes(key(h)) && !s.enemies.some((e) => key(e.pos) === key(h)))!;
+
+  it('Nube de polvo: Invisible evita los ataques y da +1 al próximo ataque, luego se retira', () => {
+    let s = cgame();
+    s.enemies[0].pos = at(s, 2, 5);
+    s = chooseCards(s, ['nube-de-polvo', 'lazo-escondido'], 'nube-de-polvo');
+    s.order = [{ kind: 'hero', initiative: 1 }, { kind: 'enemy', figureId: 'e1', initiative: 2 }];
+    s = runUntilInput(s);
+    s = heroPlayHalf(s, { cardId: 'nube-de-polvo', half: 'top' });
+    expect(s.hero.conditions.map((c) => c.c)).toContain('invisible');
+    s = heroPlayHalf(s, { cardId: 'lazo-escondido', half: 'bottom', choices: { 0: { targets: ['e1'] } } });
+    expect(s.enemies[0].hp).toBe(8 - (3 + 1 - 1));
+    expect(s.active).toHaveLength(0);
+    expect(s.hand.find((c) => c.id === 'nube-de-polvo')?.side).toBe('B');
+    s = runUntilInput(s);
+    expect(s.damage).toHaveLength(0);
+    expect(s.hero.hp).toBe(11);
+  });
+
+  it('Espinas arrojadizas: anula la próxima fuente de daño y va al descarte', () => {
+    let s = cgame();
+    s.enemies[0].pos = at(s, 2, 5);
+    s.hand[0].side = 'B';
+    s = chooseCards(s, ['nube-de-polvo', 'pua-venenosa'], 'pua-venenosa');
+    s.enemyCols['hormiga-guardiana'] = 0;
+    s.order = [{ kind: 'hero', initiative: 1 }, { kind: 'enemy', figureId: 'e1', initiative: 2 }];
+    s = runUntilInput(s);
+    s = heroPlayHalf(s, { cardId: 'nube-de-polvo', half: 'bottom' });
+    s = heroPlayHalf(s, { cardId: 'pua-venenosa', half: 'top' });
+    s = runUntilInput(s);
+    expect(s.damage).toHaveLength(0);
+    expect(s.hero.hp).toBe(11);
+    expect(s.active).toHaveLength(0);
+    expect(s.discard.map((c) => c.id)).toContain('nube-de-polvo');
+  });
+
+  it('Lazo escondido: el enemigo que entra a distancia 2 sufre 3', () => {
+    let s = cgame();
+    const far = Object.keys(s.tiles).find((k) => {
+      const [q, r] = k.split(',').map(Number);
+      const d = (Math.abs(q - s.hero.pos.q) + Math.abs(r - s.hero.pos.r) + Math.abs(q + r - s.hero.pos.q - s.hero.pos.r)) / 2;
+      return d === 3 && s.tiles[k].kind === 'floor';
+    })!;
+    const [q, r] = far.split(',').map(Number);
+    s.enemies[0].pos = { q, r };
+    s = chooseCards(s, ['lazo-escondido', 'pua-venenosa'], 'lazo-escondido');
+    s.enemyCols['hormiga-guardiana'] = 0;
+    s.order = [{ kind: 'hero', initiative: 1 }, { kind: 'enemy', figureId: 'e1', initiative: 2 }];
+    s = runUntilInput(s);
+    s = heroPlayHalf(s, { cardId: 'lazo-escondido', half: 'top' });
+    s = heroPlayHalf(s, { cardId: 'pua-venenosa', half: 'bottom' });
+    expect(s.active).toHaveLength(1);
+    s = runUntilInput(s);
+    while (s.damage.length) s = runUntilInput(resolveDamage(s, { type: 'take' }));
+    expect(s.enemies[0].hp).toBeLessThanOrEqual(5);
+    expect(s.active).toHaveLength(0);
+    expect(s.hand.find((c) => c.id === 'lazo-escondido')?.side).toBe('B');
+  });
+
+  it('Nube de polvo abajo: controla a un enemigo adyacente y lo mete en una trampa', () => {
+    let s = cgame();
+    const trap = at(s, 1, 3);
+    const e = free(s, trap);
+    s.enemies[0].pos = e;
+    s.hero.pos = free(s, e, [key(trap)]);
+    s = chooseCards(s, ['nube-de-polvo', 'pua-venenosa'], 'nube-de-polvo');
+    s.order = [{ kind: 'hero', initiative: 1 }];
+    s = runUntilInput(s);
+    expect(controlMoveOptions(s, 'e1', 1).has(key(trap))).toBe(true);
+    s = heroPlayHalf(s, { cardId: 'nube-de-polvo', half: 'bottom', choices: { 1: { targets: ['e1'], moveTo: trap } } });
+    expect(key(s.enemies[0].pos)).toBe(key(trap));
+    expect(s.enemies[0].hp).toBe(7);
+  });
+
+  it('Savia ardiente: veneno y herida en todos los ataques, ataque a todos los adyacentes', () => {
+    let s = cgame();
+    s.hand = [{ id: 'savia-ardiente', side: 'A' }, { id: 'lazo-escondido', side: 'A' }];
+    s.enemies[0].pos = free(s, s.hero.pos);
+    s.enemies[1].pos = free(s, s.hero.pos, [key(s.enemies[0].pos)]);
+    s = chooseCards(s, ['savia-ardiente', 'lazo-escondido'], 'lazo-escondido');
+    s.order = [{ kind: 'hero', initiative: 1 }];
+    s = runUntilInput(s);
+    s = heroPlayHalf(s, { cardId: 'savia-ardiente', half: 'top' });
+    expect(s.enemies.map((e) => e.hp)).toEqual([8 - 2, 8 - 2]);
+    for (const e of s.enemies) expect(e.conditions.map((c) => c.c).sort()).toEqual(['poison', 'wound']);
+    expect(s.active.map((a) => a.duration)).toEqual(['persistent']);
+  });
+
+  it('Finta de duelo: ventaja en los ataques de la ronda; Brebaje: veneno a uno a distancia 1', () => {
+    let s = cgame();
+    s.hand = [{ id: 'finta-de-duelo', side: 'A' }, { id: 'paso-ligero', side: 'B' }];
+    s.enemies[0].pos = at(s, 2, 5);
+    s = chooseCards(s, ['finta-de-duelo', 'paso-ligero'], 'finta-de-duelo');
+    s.order = [{ kind: 'hero', initiative: 1 }];
+    s = runUntilInput(s);
+    s = heroPlayHalf(s, { cardId: 'paso-ligero', half: 'bottom', choices: { 1: { targets: ['e1'] } } });
+    expect(s.enemies[0].conditions.map((c) => c.c)).toEqual(['poison']);
+    let t = cgame();
+    t.hand = [{ id: 'finta-de-duelo', side: 'A' }, { id: 'pua-venenosa', side: 'A' }];
+    t.enemies[0].pos = at(t, 2, 5);
+    t = chooseCards(t, ['finta-de-duelo', 'pua-venenosa'], 'finta-de-duelo');
+    t.order = [{ kind: 'hero', initiative: 1 }];
+    t = runUntilInput(t);
+    t = heroPlayHalf(t, { cardId: 'finta-de-duelo', half: 'bottom' });
+    t = heroPlayHalf(t, { cardId: 'pua-venenosa', half: 'top', choices: { 0: { targets: ['e1'] } } });
+    expect(t.lastMod?.cells).toHaveLength(2);
+  });
 });
