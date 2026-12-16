@@ -154,6 +154,9 @@ npm run dev       # servidor local: / = Garden Crawler, /bugs-dungeon/ = Bugs Du
 - Actualizar este archivo al cerrar cada etapa.
 - Equipos de agentes (agent teams) y subagentes: antes de diseñar o lanzar uno, leer `docs/agent-teams.md` (cuándo
   usarlos, activación, roles, reparto de archivos, hooks, costos y equipos candidatos para este proyecto).
+- Equipo para terminar el juego (16-dic-2026): `backend-dev`, `frontend-dev` y `critico-qa` en `.claude/agents/`;
+  meta, dueños de archivos, fases y orden de lanzamiento en `docs/equipo-juego.md`. Pruebas de QA en `test/`
+  (`test/e2e/` = Playwright, Vitest lo ignora); informes en `docs/qa/`.
 
 ## Precisiones del reglamento oficial (https://cephalofairgames.github.io/bnb-rules/, revisado 15-dic-2026)
 - Represalia: sus efectos añadidos (estados, empujar) se aplican al atacante después del daño de represalia; no la reduce

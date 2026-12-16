@@ -1,9 +1,13 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { configDefaults } from 'vitest/config';
 
 // Rutas relativas: el juego funciona en GitHub Pages (/garden-crawler/) o en cualquier carpeta.
 export default defineConfig({
   base: './',
+  // Las pruebas de interfaz (Playwright) viven en test/e2e y no las corre Vitest.
+  test: { exclude: [...configDefaults.exclude, 'test/e2e/**'] },
   build: {
     rollupOptions: {
       input: { main: 'index.html', bd: 'bugs-dungeon/index.html' },
