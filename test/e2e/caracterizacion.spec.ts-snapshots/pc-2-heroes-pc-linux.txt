@@ -1,0 +1,4 @@
+button.hero-pick data-hero=comadreja
+button.hero-pick data-hero=tejon
+button.btn data-go=home
+button.btn data-go=menu

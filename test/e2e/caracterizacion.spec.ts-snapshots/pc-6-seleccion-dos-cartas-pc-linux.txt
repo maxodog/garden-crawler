@@ -1,0 +1,13 @@
+button data-go=menu
+button.foe data-fig=e1
+button.foe data-fig=e2
+g data-fig=e1
+g data-fig=e2
+g data-fig=hero
+div data-log=
+div.card data-card=zarpazo-con-escudo
+div.card data-card=aguijon-de-repuesto
+div.card data-card=lomo-firme
+div.card data-card=tajo-saltarin
+button.btn data-longrest=
+button.btn data-play=

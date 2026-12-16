@@ -1,0 +1,7 @@
+button data-go=heroes
+button.sc data-sc=1
+button.sc data-sc=2
+button.sc data-sc=3
+button.sc data-sc=4
+button.sc data-sc=5
+button.btn data-go=home

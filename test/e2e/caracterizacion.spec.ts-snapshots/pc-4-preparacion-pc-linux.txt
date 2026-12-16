@@ -1,0 +1,7 @@
+button.chip data-diff=muy-facil
+button.chip data-diff=facil
+button.chip data-diff=estandar
+button.chip data-diff=dificil
+button.chip data-diff=muy-dificil
+button.btn data-go=menu
+button.btn data-start=
