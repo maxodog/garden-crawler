@@ -33,6 +33,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // Bugs Dungeon no se guarda en el SW de Garden Crawler: siempre se carga la última versión publicada.
+        globIgnores: ['bugs-dungeon/**', 'bd/**', 'assets/bd-*'],
         // Bugs Dungeon tiene su propia página: que el SW de Garden Crawler no la reemplace por index.html.
         navigateFallbackDenylist: [/bugs-dungeon/],
       },
