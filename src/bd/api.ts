@@ -241,13 +241,66 @@ export const itemsForAttack = (s: State, eff: Extract<BdEffect, { type: 'attack'
 
 // ---------- Objetivo, elementos y casillas ----------
 
-export type Objective = { kind: 'killAll'; text: string; remaining: number; total: number; met: boolean };
-/** Qué hay que lograr en el escenario y cuánto falta. */
+/** Progreso común de todo objetivo: `done` de `total` (enemigos derrotados, placas pisadas, ataques a la campana…). */
+type ObjectiveBase = { text: string; met: boolean; done: number; total: number; remaining: number };
+export type Objective =
+  | (ObjectiveBase & { kind: 'killAll' })
+  /** Placas pendientes en `tiles` (claves de casilla), con su letra del mapa. */
+  | (ObjectiveBase & { kind: 'visitTiles'; tiles: { hex: string; ch: string; done: boolean }[] })
+  /** `phase`: hit = faltan ataques a la campana; survive = faltan rondas (`roundsLeft`, contando la actual); done = cumplido. */
+  | (ObjectiveBase & { kind: 'ringBell'; hex: string; phase: 'hit' | 'survive' | 'done'; hits: number; need: number; roundsLeft: number })
+  /** Derrotar a todos y terminar un turno en `tile`: `onTile` = el héroe está ahora sobre ella. */
+  | (ObjectiveBase & { kind: 'killAllAt'; tile: string; ch: string; onTile: boolean; enemiesLeft: number });
+
+const DONE_TEXT = 'Objetivo cumplido: termina la ronda';
+/** Qué hay que lograr en el escenario y cuánto falta (texto corto + progreso), según el tipo de objetivo. */
 export function objective(s: State): Objective {
+  const r = s.rules;
   const remaining = living(s).length;
   const total = s.enemies.length;
-  const text = s.objectiveMet || remaining === 0 ? 'Objetivo cumplido: termina la ronda' : remaining === 1 ? 'Derrota al último enemigo' : `Derrota a los ${remaining} enemigos`;
-  return { kind: 'killAll', text, remaining, total, met: s.objectiveMet || remaining === 0 };
+  const plural = (n: number, one: string, many: string) => (n === 1 ? one : many.replace('{n}', String(n)));
+  if (r?.goal === 'visitTiles') {
+    const tiles = r.plates.map((p) => ({ hex: p.key, ch: p.ch, done: r.visited.includes(p.key) }));
+    const done = tiles.filter((x) => x.done).length;
+    const met = s.objectiveMet || done === tiles.length;
+    return { kind: 'visitTiles', text: met ? DONE_TEXT : `Pisa las placas: ${done}/${tiles.length}`, met, done, total: tiles.length, remaining: tiles.length - done, tiles };
+  }
+  if (r?.goal === 'ringBell' && r.bell) {
+    const b = r.bell;
+    const met = s.objectiveMet;
+    const hit = b.hits >= b.need;
+    const roundsLeft = !hit ? b.survive : Math.max(0, b.hitRound === undefined ? b.survive : s.round === b.hitRound ? b.survive : b.hitRound + b.survive - s.round + 1);
+    const phase = met ? 'done' : hit ? 'survive' : 'hit';
+    const text = met ? DONE_TEXT : hit ? `Sobrevive ${plural(roundsLeft, '1 ronda más', '{n} rondas más')}` : `Ataca la campana: ${b.hits}/${b.need}`;
+    // El progreso cuenta los ataques; al sonar, las rondas sobrevividas.
+    return {
+      kind: 'ringBell',
+      text,
+      met,
+      done: hit ? b.need : b.hits,
+      total: b.need,
+      remaining: hit ? 0 : b.need - b.hits,
+      hex: b.key,
+      phase,
+      hits: b.hits,
+      need: b.need,
+      roundsLeft: met ? 0 : roundsLeft,
+    };
+  }
+  if (r?.goal === 'killAllAt' && r.plates[0]) {
+    const p = r.plates[0];
+    const met = s.objectiveMet;
+    const onTile = key(s.hero.pos) === p.key;
+    const text = met
+      ? DONE_TEXT
+      : remaining === 0
+        ? `Termina tu turno en la casilla ${p.ch}`
+        : `${remaining === 1 ? 'Derrota al último enemigo' : `Derrota a los ${remaining} enemigos`} y termina en ${p.ch}`;
+    return { kind: 'killAllAt', text, met, done: total - remaining, total, remaining, tile: p.key, ch: p.ch, onTile, enemiesLeft: remaining };
+  }
+  const met = s.objectiveMet || remaining === 0;
+  const text = met ? DONE_TEXT : remaining === 1 ? 'Derrota al último enemigo' : `Derrota a los ${remaining} enemigos`;
+  return { kind: 'killAll', text, remaining, total, done: total - remaining, met };
 }
 
 const ELEMENT_ORDER: BdElement[] = ['fire', 'ice', 'air', 'earth', 'light', 'dark'];

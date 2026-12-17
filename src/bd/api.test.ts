@@ -155,3 +155,62 @@ describe('objetivo, elementos y casillas', () => {
     expect(enemyPlan(s, 'nadie')).toBeNull();
   });
 });
+
+describe('objective: todos los tipos de objetivo', () => {
+  const g = (n: number, upg: string[]) => {
+    const s = createGame(bdContent, n, 'tejon', upg, 7);
+    s.mods.hero.table = ZERO;
+    s.mods.enemy.table = ZERO;
+    return s;
+  };
+  it('derrotar a todos: texto y progreso (hecho / total)', () => {
+    const s = game();
+    expect(objective(s)).toMatchObject({ kind: 'killAll', done: 0, total: 2, remaining: 2, met: false });
+    s.enemies[0].hp = 0;
+    expect(objective(s)).toMatchObject({ done: 1, remaining: 1 });
+  });
+  it('placas (escenario 8): cuántas faltan y cuáles', () => {
+    const s = g(8, ['muralla-de-puas', 'empellon']);
+    const o = objective(s);
+    expect(o.kind).toBe('visitTiles');
+    if (o.kind !== 'visitTiles') return;
+    expect(o).toMatchObject({ done: 0, met: false, text: `Pisa las placas: 0/${o.total}` });
+    expect(o.tiles).toHaveLength(o.total);
+    expect(o.total).toBeGreaterThan(1);
+    s.rules!.visited.push(o.tiles[0].hex);
+    const p = objective(s);
+    expect(p).toMatchObject({ done: 1, remaining: o.total - 1 });
+    if (p.kind === 'visitTiles') expect(p.tiles.map((x) => x.done)).toEqual([true, ...Array(o.total - 1).fill(false)]);
+    for (const x of o.tiles) s.rules!.visited.push(x.hex);
+    s.objectiveMet = true;
+    expect(objective(s)).toMatchObject({ met: true, remaining: 0, text: 'Objetivo cumplido: termina la ronda' });
+  });
+  it('campana (escenario 15): ataques, luego rondas por sobrevivir y cumplido', () => {
+    const s = g(15, ['muralla-de-puas', 'empellon', 'raiz-enganchadora']);
+    const bell = s.rules!.bell!;
+    expect(objective(s)).toMatchObject({ kind: 'ringBell', phase: 'hit', hits: 0, need: 2, done: 0, remaining: 2, text: 'Ataca la campana: 0/2', hex: bell.key });
+    bell.hits = 1;
+    expect(objective(s)).toMatchObject({ phase: 'hit', done: 1, text: 'Ataca la campana: 1/2' });
+    bell.hits = 2;
+    bell.hitRound = s.round;
+    expect(objective(s)).toMatchObject({ phase: 'survive', roundsLeft: 5, text: 'Sobrevive 5 rondas más', remaining: 0 });
+    s.round += 5;
+    expect(objective(s)).toMatchObject({ roundsLeft: 1, text: 'Sobrevive 1 ronda más' });
+    s.objectiveMet = true;
+    expect(objective(s)).toMatchObject({ phase: 'done', met: true, roundsLeft: 0 });
+  });
+  it('derrotar a todos y terminar en A (escenario 17): primero los enemigos y luego la casilla', () => {
+    const s = g(17, ['muralla-de-puas', 'empellon', 'estampida', 'raiz-enganchadora']);
+    const o = objective(s);
+    expect(o).toMatchObject({ kind: 'killAllAt', ch: 'A', done: 0, total: 3, enemiesLeft: 3, onTile: false, met: false, text: 'Derrota a los 3 enemigos y termina en A' });
+    s.enemies[0].hp = 0;
+    s.enemies[1].hp = 0;
+    expect(objective(s).text).toBe('Derrota al último enemigo y termina en A');
+    s.enemies[2].hp = 0;
+    expect(objective(s)).toMatchObject({ enemiesLeft: 0, remaining: 0, met: false, text: 'Termina tu turno en la casilla A' });
+    if (o.kind === 'killAllAt') s.hero.pos = parseKey(o.tile);
+    expect(objective(s)).toMatchObject({ onTile: true, met: false });
+    s.objectiveMet = true;
+    expect(objective(s)).toMatchObject({ met: true, text: 'Objetivo cumplido: termina la ronda' });
+  });
+});

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { distance, key, neighbors, parseKey } from '../engine/hex';
+import { objective } from './api';
 import { bdContent } from './content';
 import {
   chooseCards,
@@ -118,6 +119,7 @@ describe('escenario 17: derrotar a todos y terminar un turno en A', () => {
     s = restTurn(s);
     expect(s.objectiveMet).toBe(false);
     expect(s.phase).not.toBe('won');
+    expect(objective(s)).toMatchObject({ kind: 'killAllAt', enemiesLeft: 0, text: 'Termina tu turno en la casilla A', met: false });
   });
   it('derrotados todos y terminando un turno en A: objetivo cumplido y la ronda termina con victoria', () => {
     let { s, A } = setup(false, true);
@@ -126,6 +128,7 @@ describe('escenario 17: derrotar a todos y terminar un turno en A', () => {
     expect(evs(s, 'plate')).toEqual([expect.objectContaining({ hex: A, ch: 'A', left: 0 })]);
     expect(evs(s, 'end').map((e) => e.result)).toContain('objective');
     expect(s.phase).toBe('won');
+    expect(objective(s)).toMatchObject({ met: true, text: 'Objetivo cumplido: termina la ronda' });
   });
   it('la trampa azul hiere 2 y fortalece; la roja hiere 1 e inmoviliza', () => {
     for (const [cond, dmg] of [['strengthen', 2], ['immobilize', 1]] as const) {
