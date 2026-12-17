@@ -1,4 +1,6 @@
 import { bdContent } from '../content';
+import { doneFor as doneForCamp, loadProgress as loadCamp, saveProgress as saveCamp } from '../campaign';
+import type { ProgressV2 } from '../campaign';
 import type { EffectChoice, HalfName, State } from '../engine';
 import type { Hex } from '../../engine/types';
 import type { BdEffect } from '../types';
@@ -6,27 +8,15 @@ import type { BdEffect } from '../types';
 export const SAVE = 'bd.partida.v1';
 export const PROG = 'bd.progreso.v1';
 
-export type Progress = { done: number[]; hero?: string; doneBy?: Record<string, number[]>; equipBy?: Record<string, string[]>; difficulty?: string };
-export const loadProgress = (): Progress => {
-  try {
-    const p = JSON.parse(localStorage.getItem(PROG) ?? '') as Progress;
-    return { done: p.done ?? [], hero: p.hero, doneBy: p.doneBy ?? {} };
-  } catch {
-    return { done: [], doneBy: {} };
-  }
-};
-export const doneFor = (p: Progress, hero: string) => p.doneBy?.[hero] ?? (hero === 'tejon' ? p.done : []);
+// El progreso vive en `campaign.ts` (v2: héroes, escenarios superados, escenas de historia vistas).
+export type Progress = ProgressV2;
+export const loadProgress = (): ProgressV2 => loadCamp(localStorage);
+export const doneFor = doneForCamp;
 export const currentHero = () => {
   const h = loadProgress().hero;
   return h && bdContent.heroes[h] ? h : 'tejon';
 };
-export const saveProgress = (p: Progress) => {
-  try {
-    localStorage.setItem(PROG, JSON.stringify(p));
-  } catch {
-    /* sin almacenamiento */
-  }
-};
+export const saveProgress = (p: ProgressV2) => saveCamp(localStorage, p);
 
 // ---------- Estado de la pantalla ----------
 
@@ -35,7 +25,8 @@ export type Flow =
   | { kind: 'heroes' }
   | { kind: 'menu' }
   | { kind: 'prep'; number: number; upgrades: string[]; items: string[]; difficulty: string }
-  | { kind: 'game' };
+  | { kind: 'game' }
+  | { kind: 'story'; id: string; title: string; lines: import('./historia').Line[]; at: number; after: () => void };
 
 export type Pick = {
   cardId: string;

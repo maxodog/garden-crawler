@@ -9,9 +9,11 @@ import { bind } from './bind';
 import { afterRender, initInput } from './input';
 import { playFx, speedK } from './fx';
 import { iconize } from './icons';
+import { bindStory, initStory, playScene, storyHtml, SCENE } from './story';
 
 export function startBd(el: HTMLElement) {
   setRoot(el);
+  initStory();
   initInput();
   try {
     const saved = localStorage.getItem(SAVE);
@@ -48,6 +50,7 @@ export function act(fn: () => State) {
   if (!news.length || ui.flow.kind !== 'game') {
     render();
     autoStep();
+    conclusion();
     return;
   }
   ui.animating = true;
@@ -56,7 +59,20 @@ export function act(fn: () => State) {
     ui.animating = false;
     render();
     autoStep();
+    conclusion();
   });
+}
+
+/** Al ganar: escena de conclusión (y el final tras el último escenario); luego sigue la hoja de victoria. */
+function conclusion() {
+  const s = ui.s;
+  if (!s || s.phase !== 'won' || ui.flow.kind !== 'game') return;
+  const n = s.scenario.number;
+  const back = () => {
+    ui.flow = { kind: 'game' };
+    render();
+  };
+  playScene(SCENE.conclusion(n), () => (n === 20 ? playScene(SCENE.final, back) : back()));
 }
 
 export function autoStep() {
@@ -77,8 +93,10 @@ export function render() {
   else if (f.kind === 'heroes') root.innerHTML = iconize(heroesHtml());
   else if (f.kind === 'menu') root.innerHTML = iconize(menuHtml());
   else if (f.kind === 'prep') root.innerHTML = iconize(prepHtml(f));
+  else if (f.kind === 'story') root.innerHTML = storyHtml(f);
   else root.innerHTML = iconize(gameHtml(ui.s!));
-  bind();
+  if (f.kind === 'story') bindStory();
+  else bind();
   afterRender();
 }
 

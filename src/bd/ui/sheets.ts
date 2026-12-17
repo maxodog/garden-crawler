@@ -1,3 +1,4 @@
+import { defeatQuip } from './historia';
 import { bdContent } from '../content';
 import { COND_ICON, COND_TEXT, describeEffect } from '../describe';
 import { cardDef, damageOptions } from '../engine';
@@ -68,6 +69,7 @@ export function endHtml(s: State) {
   return `<div class="sheet"><div class="panel">
     <div class="ribbon small">${won ? '¡Victoria!' : 'Derrota'}</div>
     <p>${esc(won ? sc.outro : (s.endReason ?? ''))}</p>
+    ${won ? '' : `<p class="quip"><b>Pipa:</b> ${esc(defeatQuip(s.scenario.number))}</p>`}
     ${won && sc.items.length ? `<div class="hint">Objetos de esta carta para ${esc(s.defs.hero.name)}:</div><div class="items">${sc.items.map((id) => bdContent.items?.[id]).filter((d): d is BdItem => !!d).map((d) => itemHtml(d)).join('')}</div>` : ''}
     <div class="row"><button class="btn alt" data-go="menu">Menú</button>
     ${won && nextSc ? `<button class="btn" data-sc="${nextSc.number}">Seguir: ${nextSc.number}. ${esc(nextSc.name)}</button>` : ''}

@@ -8,6 +8,7 @@ import { currentHero, loadProgress, root, saveProgress, toast, ui } from './stat
 import type { Flow } from './state';
 import { ownedItems } from './screens';
 import { itemHighlights, previewState } from './board';
+import { playScene, SCENE } from './story';
 import { act, advancePick, autoStep, beginPick, render, startGame } from './actions';
 
 export function bind() {
@@ -16,6 +17,11 @@ export function bind() {
     b.onclick = async () => {
       const go = b.dataset.go as 'menu' | 'home' | 'heroes';
       if (ui.flow.kind === 'game' && ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && !(await ask('¿Salir al menú? La partida se guarda.', 'Salir', 'Seguir jugando'))) return;
+      if (go === 'heroes' && ui.flow.kind === 'home')
+        return playScene(SCENE.prologo, () => {
+          ui.flow = { kind: 'heroes' };
+          render();
+        });
       ui.flow = { kind: go };
       render();
     };
@@ -87,7 +93,7 @@ export function bind() {
   for (const b of q('[data-start]'))
     b.onclick = () => {
       const f = ui.flow as Extract<Flow, { kind: 'prep' }>;
-      startGame(f.number, f.upgrades, f.items, f.difficulty);
+      playScene(SCENE.intro(f.number), () => startGame(f.number, f.upgrades, f.items, f.difficulty));
     };
   for (const b of q('[data-diff]'))
     b.onclick = () => {
