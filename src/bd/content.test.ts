@@ -20,8 +20,9 @@ const mods = load(import.meta.glob<{ base: ModTable; enemigos: Record<string, Mo
 const isTable = (t: ModTable) => t.length === 6 && t.every((row) => row.length === 3);
 
 describe('escenarios equivalentes', () => {
-  it('están el 1 al 5 en orden, con nivel que no baja', () => {
-    expect(scenarios.map((s) => s.number)).toEqual([1, 2, 3, 4, 5]);
+  it('está la práctica (0) y luego el 1 al 5 en orden, con nivel que no baja', () => {
+    expect(scenarios.map((s) => s.number)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(scenarios.filter((s) => s.tutorial).map((s) => s.number)).toEqual([0]);
     for (let i = 1; i < scenarios.length; i++) expect(scenarios[i].level).toBeGreaterThanOrEqual(scenarios[i - 1].level);
   });
 
@@ -61,7 +62,7 @@ describe('escenarios equivalentes', () => {
       });
 
       it('objetos y siguientes escenarios válidos', () => {
-        expect(sc.items).toHaveLength(2);
+        expect(sc.items).toHaveLength(sc.tutorial ? 0 : 2);
         for (const id of sc.items) expect(items[id]?.scenario, id).toBe(sc.number);
         expect(sc.next.length).toBeGreaterThan(0);
         expect(sc.next.at(-1)!.hero).toBeUndefined();
@@ -71,14 +72,14 @@ describe('escenarios equivalentes', () => {
 
   // Comprobaciones puntuales contra las fotos (si se edita un mapa, deben seguir valiendo).
   it('1: dos hormigas guardianas y dos trampas de daño 1', () => {
-    const p = parseMap(scenarios[0]);
+    const p = parseMap(scenarios.find((s) => s.number === 1)!);
     expect(p.enemies.map((e) => e.id)).toEqual(['hormiga-guardiana', 'hormiga-guardiana']);
     expect([...p.tiles.values()].filter((t) => t.kind === 'hazard')).toHaveLength(2);
     expect(p.tiles.size).toBe(32);
   });
 
   it('5: mapa de lado plano; el Rey queda entre dos obstáculos', () => {
-    const p = parseMap(scenarios[4]);
+    const p = parseMap(scenarios.find((s) => s.number === 5)!);
     const rey = p.enemies.find((e) => e.n === 1)!;
     const obst = neighbors(rey.pos).filter((n) => p.tiles.get(key(n))?.kind === 'obstacle');
     expect(obst).toHaveLength(2);

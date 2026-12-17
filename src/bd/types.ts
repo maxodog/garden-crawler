@@ -132,6 +132,8 @@ export type BdScenario = {
   goal: 'killAll';
   specialRules: string[];
   requiresHero?: string;
+  /** Escenario de práctica: queda fuera de la lista de etapas y de la campaña. */
+  tutorial?: boolean;
   intro: string;
   outro: string;
   next: { hero?: string; scenario: number }[];
