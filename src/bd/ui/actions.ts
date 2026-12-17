@@ -4,17 +4,19 @@ import type { HalfName, State } from '../engine';
 import { SAVE, setRoot, currentHero, doneFor, loadProgress, root, save, saveProgress, toast, ui } from './state';
 import { heroesHtml, homeHtml, menuHtml, prepHtml } from './screens';
 import { previewState } from './board';
-import { gameHtml } from './game';
+import { gameHtml, iniPending } from './game';
 import { bind } from './bind';
 import { afterRender, initInput } from './input';
 import { playFx, speedK } from './fx';
 import { iconize } from './icons';
+import { initTutorial, tutAfterAct, tutApply } from './tutorial';
 import { bindStory, initStory, playScene, storyHtml, SCENE } from './story';
 
 export function startBd(el: HTMLElement) {
   setRoot(el);
   initStory();
   initInput();
+  initTutorial();
   try {
     const saved = localStorage.getItem(SAVE);
     if (saved) {
@@ -29,16 +31,19 @@ export function startBd(el: HTMLElement) {
 }
 
 export function act(fn: () => State) {
+  const before = ui.s;
   try {
     ui.s = fn();
   } catch (e) {
     toast((e as Error).message);
     return;
   }
+  if (ui.s.phase === 'select') ui.iniDone = false;
   const prev = ui.fxSeen;
   ui.fxSeen = ui.s.fxSeq ?? 0;
   const news = (ui.s.fx ?? []).filter((e) => e.n > prev);
-  if (ui.s.phase === 'won') {
+  tutAfterAct(before, ui.s);
+  if (ui.s.phase === 'won' && !ui.tut) {
     const p = loadProgress();
     const hid = ui.s.defs.hero.id;
     const d = [...doneFor(p, hid)];
@@ -66,7 +71,7 @@ export function act(fn: () => State) {
 /** Al ganar: escena de conclusión (y el final tras el último escenario); luego sigue la hoja de victoria. */
 function conclusion() {
   const s = ui.s;
-  if (!s || s.phase !== 'won' || ui.flow.kind !== 'game') return;
+  if (!s || s.phase !== 'won' || ui.flow.kind !== 'game' || ui.tut) return;
   const n = s.scenario.number;
   const back = () => {
     ui.flow = { kind: 'game' };
@@ -77,7 +82,7 @@ function conclusion() {
 
 export function autoStep() {
   const s = ui.s;
-  if (!s || ui.flow.kind !== 'game' || ui.busy || ui.animating || !canStep(s)) return;
+  if (!s || ui.flow.kind !== 'game' || ui.busy || ui.animating || !canStep(s) || iniPending(s)) return;
   ui.busy = true;
   setTimeout(() => {
     ui.busy = false;
@@ -97,6 +102,7 @@ export function render() {
   else root.innerHTML = iconize(gameHtml(ui.s!));
   if (f.kind === 'story') bindStory();
   else bind();
+  tutApply();
   afterRender();
 }
 
@@ -141,10 +147,12 @@ export function startGame(n: number, upgrades: string[], items: string[], diffic
   const p = loadProgress();
   saveProgress({ ...p, difficulty, equipBy: { ...p.equipBy, [hero]: items } });
   ui.itemUse = null;
+  ui.iniDone = false;
   ui.fxSeen = ui.s.fxSeq ?? 0;
   ui.flow = { kind: 'game' };
   ui.pick = null;
   save();
   render();
+  for (const r of ui.s.scenario.specialRules ?? []) toast(r);
   autoStep();
 }

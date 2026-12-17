@@ -108,6 +108,11 @@ export async function playFx(s: State, list: Fx[]) {
       svg.appendChild(g);
       pos.set(e.id, e.pos);
     }
+  // Apariciones y placas: la pantalla ya está en el estado final; se esconden hasta su momento.
+  for (const e of list) {
+    if (e.t === 'spawn') figEl(e.id)?.style.setProperty('opacity', '0');
+    if (e.t === 'plate') svg.querySelector(`[data-plate="${e.hex}"]`)?.classList.remove('visited');
+  }
   // Posición final de cada figura y desplazamiento actual (para que todos partan desde donde estaban).
   const off = new Map<string, { x: number; y: number }>();
   const setOff = (id: string, k: string) => {
@@ -241,6 +246,24 @@ export async function playFx(s: State, list: Fx[]) {
     } else if (e.t === 'turn' && e.kind !== 'rest') {
       const nm = e.actor === 'hero' ? 'Tu turno' : s.enemies.find((x) => x.id === e.actor)?.name ?? '';
       if (nm) await banner(nm, e.kind === 'enemy');
+    } else if (e.t === 'spawn') {
+      const el = figEl(e.id);
+      const c = center(s, e.pos);
+      void playStrip(svg, { file: 'fx-polvo.png', frames: 8 }, c.x, c.y + 12, 40, 16, { frame: 48 });
+      popup(svg, c.x, c.y - 24, '!', 'bad');
+      if (el) {
+        el.style.removeProperty('opacity');
+        el.classList.add('spawn-in');
+      }
+      await wait(650 * FAST());
+      el?.classList.remove('spawn-in');
+    } else if (e.t === 'plate') {
+      const g = svg.querySelector<SVGGElement>(`[data-plate="${e.hex}"]`);
+      g?.classList.add('visited', 'pop');
+      const c = center(s, parseKey(e.hex));
+      popup(svg, c.x, c.y - 14, e.left > 0 ? `${e.left}` : '✔', 'heal');
+      await wait(500 * FAST());
+      g?.classList.remove('pop');
     } else if (e.t === 'heal') {
       const p = at(e.id);
       popup(svg, p.x, p.y - 18, '+', 'heal');

@@ -1,6 +1,6 @@
 import { objective } from '../api';
 import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from '../describe';
-import { DIFFICULTIES, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
+import { DIFFICULTIES, initiativeItems, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
 import type { HalfName, State } from '../engine';
 import type { BdEffect } from '../types';
 import { ASSET } from './assets';
@@ -10,10 +10,16 @@ import { SLOT_ICON, itemHtml } from './screens';
 import { heroTurnInput, highlights, lookOf, mapHtml, previewState } from './board';
 import { cardHtml, flipHtml } from './hand';
 import type { CardPlay } from './hand';
-import { damageHtml, endHtml, infoHtml, itemAskHtml } from './sheets';
+import { tutHtml } from './tutorial';
+import { damageHtml, endHtml, iniAskHtml, infoHtml, itemAskHtml } from './sheets';
 
 /** Objetivo del escenario (lo calcula `objective(s)` de la API). */
 export function objectiveText(s: State): string {
+  const r = s.rules;
+  if (r?.goal === 'visitTiles') {
+    const left = r.plates.length - r.visited.length;
+    return left <= 0 || s.objectiveMet ? 'Objetivo cumplido: termina la ronda' : `Pisa las placas: ${r.visited.length}/${r.plates.length}`;
+  }
   return objective(s).text;
 }
 
@@ -65,10 +71,15 @@ export function gameHtml(s: State): string {
     <div class="panel bottom">${bottomHtml(s)}</div>
     ${ui.showLog ? `<div class="sheet" data-close><div class="panel scroll">${s.log.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>` : ''}
     ${ui.info ? infoHtml(s, ui.info) : ''}
+    ${iniPending(s) && !ui.animating ? iniAskHtml(s, initiativeItems(s)) : ''}
     ${s.itemAsk && !ui.animating ? itemAskHtml(s) : ''}
     ${s.damage.length && !ui.animating ? damageHtml(s) : ''}
-    ${(s.phase === 'won' || s.phase === 'lost') && !ui.animating ? endHtml(s) : ''}</div>`;
+    ${(s.phase === 'won' || s.phase === 'lost') && !ui.animating && !ui.tut ? endHtml(s) : ''}
+    ${ui.tut && !ui.animating ? tutHtml(s) : ''}</div>`;
 }
+
+/** ¿Hay que preguntar por un objeto de iniciativa antes de seguir? */
+export const iniPending = (s: State) => !ui.iniDone && !s.itemAsk && !s.damage.length && initiativeItems(s).length > 0;
 
 export const figName = (s: State, id: string) => {
   const f = s.enemies.find((e) => e.id === id)!;

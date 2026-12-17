@@ -40,6 +40,7 @@ function back() {
   if (click('.dialog-ov [data-dlg="no"]')) return;
   const sheet = document.querySelector<HTMLElement>('.sheet[data-close]');
   if (sheet) return sheet.click();
+  if (click('[data-inino]')) return;
   if (hasModal()) return;
   if (ui.flow.kind === 'game') {
     if (click('[data-itemcancel]') || click('[data-cancel]')) return;
@@ -92,6 +93,9 @@ export function onKey(e: KeyboardEvent) {
   if (k === 'Enter' || k === ' ') {
     handled();
     if (document.querySelector('.dice-ov .d-roll:not(:disabled)')) return void click('.dice-ov .d-roll');
+    // Tutorial: en los pasos informativos Enter/Espacio = «Siguiente» (salvo que el cursor esté en algo permitido).
+    const fe = focusedEl();
+    if (ui.tut && !hasModal() && (!fe || fe.classList.contains('tut-off')) && click('[data-tutnext]')) return;
     return activate();
   }
   if (k === 'Escape' || k === 'Backspace') { handled(); return back(); }
