@@ -1,7 +1,7 @@
 // QA · Tutorial en pantalla («Aprender a jugar»): completo con teclado (PC) y con toque (celular); lo no permitido no responde;
 // al terminar queda marcado `tutorialDone` y la partida guardada sigue intacta.
 import { test, expect, type Page } from '@playwright/test';
-import { cargar, esCelular, quietud, sembrar, vigilar } from './helpers';
+import { enfoque, esCelular, sembrar, vigilar } from './helpers';
 
 const textoGlobo = (page: Page) => page.locator('.tut p').first().innerText({ timeout: 1000 }).catch(() => '');
 const progreso = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('bd.progreso.v2') ?? '{}'));
@@ -12,12 +12,13 @@ async function abrirTutorial(page: Page, teclado: boolean, info: Parameters<type
   await page.locator('[data-tutorial]').waitFor();
   await page.waitForTimeout(1200);
   if (teclado) {
-    // Portada solo con teclado: Tab hasta «Aprender a jugar» y Enter.
-    for (let i = 0; i < 6 && !(await page.evaluate(() => /Aprender/.test(document.querySelector('.kb-focus,.h-opt.on')?.textContent ?? ''))); i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(80); }
+    // Portada solo con teclado: la 1.ª tecla muestra el cursor; flecha abajo hasta «Aprender a jugar» y Enter.
+    await page.keyboard.press('ArrowDown');
+    for (let i = 0; i < 6 && !/Aprender/.test((await enfoque(page)).etiqueta); i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(100); }
     await page.keyboard.press('Enter');
   } else if (esCelular(info)) await page.locator('[data-tutorial]').tap();
   else await page.locator('[data-tutorial]').click();
-  await page.locator('.tut').waitFor();
+  await page.locator('.tut').waitFor({ timeout: 8000 });
 }
 
 /** Juega el tutorial siguiendo el globo. `como` decide cómo se pulsa. Devuelve los textos de los pasos vistos. */
