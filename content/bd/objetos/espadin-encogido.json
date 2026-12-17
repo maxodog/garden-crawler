@@ -1,0 +1,16 @@
+{
+  "id": "espadin-encogido",
+  "name": "Espadín encogido",
+  "slot": "hand",
+  "use": "spent",
+  "when": "yourMeleeAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 1
+    }
+  ],
+  "text": "En tu ataque cuerpo a cuerpo, suma +1 de ataque.",
+  "scenario": 13,
+  "ref": "Recursos base #139 arriba"
+}

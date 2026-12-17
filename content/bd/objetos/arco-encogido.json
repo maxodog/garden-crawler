@@ -1,0 +1,17 @@
+{
+  "id": "arco-encogido",
+  "name": "Arco encogido",
+  "slot": "twoHands",
+  "use": "spent",
+  "when": "yourRangedAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 1,
+      "pierce": 1
+    }
+  ],
+  "text": "En tu ataque a distancia, suma +1 de ataque y Perforar 1.",
+  "scenario": 13,
+  "ref": "Recursos base #139 abajo"
+}

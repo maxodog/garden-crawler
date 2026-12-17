@@ -1,0 +1,53 @@
+{
+  "id": "cruzando-el-hilo",
+  "number": 13,
+  "name": "Cruzando el hilo",
+  "level": 4,
+  "layout": "flat",
+  "map": [
+    " 3d...",
+    " dR1RA",
+    " ..HR.",
+    " .2.t.",
+    " . d B"
+  ],
+  "enemies": {
+    "1": "rata-mosquera",
+    "2": "rata-mosquera",
+    "3": "mariposa-acida"
+  },
+  "hazards": {
+    "t": {
+      "damage": 2
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [
+    "Cada vez que cae una rata mosquera, al empezar la ronda siguiente aparece una mariposa ácida: la primera en A y la siguiente en B."
+  ],
+  "spawnOnDeath": {
+    "when": "rata-mosquera",
+    "spawn": "mariposa-acida",
+    "where": "points",
+    "points": [
+      "A",
+      "B"
+    ]
+  },
+  "intro": "Ni siquiera aquí hay paz. Mientras el Coleccionista maneja el cabrestante, ves movimiento por todas partes: criaturas voladoras que de tamaño normal espantarías con la mano caen sobre ti con una amenaza muy real.",
+  "outro": "La plataforma se detiene en la ventana de la posada. Entras esperando más problemas y, como no pasa nada, te relajas medio segundo. Entonces el Coleccionista suelta: «Encoger no es lo único que sabe hacer la hechicera. Ahora toca el portero».",
+  "next": [
+    {
+      "scenario": 14
+    }
+  ],
+  "items": [
+    "espadin-encogido",
+    "arco-encogido"
+  ],
+  "ref": "Recursos base #138 (mapa) y #139 (carta)",
+  "dudas": [
+    "Foto #138 (lado plano): la primera columna del mapa queda más alta que las pares; se dejó una columna vacía a la izquierda para respetar el desplazamiento del motor (even-q). Las manchas de tinta moradas se tomaron como terreno difícil (d).",
+    "Si cae la última rata mosquera y queda una aparición pendiente, el escenario se da por ganado igualmente (el objetivo se cumplió al derrotar a todos; termina al final de la ronda). Confirmar."
+  ]
+}
