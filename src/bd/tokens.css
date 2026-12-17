@@ -21,3 +21,6 @@
 @font-face { font-family: 'Num'; font-weight: 400; src: url('../../node_modules/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2') format('woff2'); unicode-range: U+0030-0039; size-adjust: 92%; }
 @font-face { font-family: 'Num'; font-weight: 700; src: url('../../node_modules/@fontsource/silkscreen/files/silkscreen-latin-700-normal.woff2') format('woff2'); unicode-range: U+0030-0039; size-adjust: 92%; }
 :root { --font-read: 'Num', 'Pixelify Sans', 'Courier New', monospace; }
+
+/* Pixelify Sans dibuja la ligadura «fi» como «A» («Golpe final» se leía «Golpe Anal»). */
+*, *::before, *::after { font-variant-ligatures: none !important; }
