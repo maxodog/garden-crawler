@@ -38,7 +38,7 @@ function open(html: string, cls = '') {
   document.body.appendChild(layer);
 }
 
-const HZ_IMG: Record<string, string> = { poison: 'veneno.png', wound: 'herida.png', muddle: 'aturdir.png' };
+const HZ_IMG: Record<string, string> = { poison: 't/veneno.png', wound: 't/herida.png', muddle: 't/aturdir.png' };
 const tileImg = (f: string) => `<img class="lg-img" src="${ASSET(f)}" alt="" draggable="false">`;
 
 /** Ficha de un tipo de casilla: dibujo grande y qué hace, con íconos. `kind` = hz|daño|estado, difficult, plate, spawn, bell, obstacle. */
@@ -46,7 +46,7 @@ export function legendInfo(kind: string): string {
   const [k, dmg, cond] = kind.split('|');
   if (k === 'hz') {
     const c = cond ? (cond as BdCondition) : undefined;
-    return `<div class="lg-head">${tileImg(c ? HZ_IMG[c] ?? 'trampa.png' : 'trampa.png')}<b>Trampa</b></div>
+    return `<div class="lg-head">${tileImg(c ? HZ_IMG[c] ?? 't/trampa.png' : 't/trampa.png')}<b>Trampa</b></div>
       <p>Quien la pisa o cae en ella pierde <b>${dmg} ❤</b>${c ? ` y recibe <b>${COND_ICON[c]} ${COND_TEXT[c]}</b>` : ''}.</p>
       ${c ? `<p class="lg-sub">${COND_HELP[c]}</p>` : ''}<p class="lg-sub">Los bichos las esquivan; empujarlos hacia ellas les cuesta vida.</p>`;
   }
@@ -71,7 +71,7 @@ export function legendKinds(): { k: string; img: string; label: string; sw?: str
     if (t.kind === 'hazard') {
       const c = t.hazard?.conditions?.[0];
       const k = `hz|${t.hazard?.damage ?? 1}|${c ?? ''}`;
-      out.set(k, { k, img: c ? HZ_IMG[c] ?? 'trampa.png' : 'trampa.png', label: `${t.hazard?.damage ?? 1}❤${c ? COND_ICON[c] : ''}` });
+      out.set(k, { k, img: c ? HZ_IMG[c] ?? 't/trampa.png' : 't/trampa.png', label: `${t.hazard?.damage ?? 1}❤${c ? COND_ICON[c] : ''}` });
     } else if (t.kind === 'difficult') out.set('difficult', { k: 'difficult', img: '', label: 'Difícil: cuesta 2', sw: 'diff' });
   }
   if (s.rules?.plates?.length) out.set('plate', { k: 'plate', img: '', label: 'Placa', sw: 'plate' });

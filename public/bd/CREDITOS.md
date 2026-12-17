@@ -18,3 +18,6 @@ Inspirado en las reglas de Buttons & Bugs (solo mecánicas por equivalencia; nom
 | Íconos pixel 16×16 (`iconos/*.svg`: ataque, mover, escudo, curar, alcance, vida, estados, elementos, etc.) | Dibujo propio, generados por `gen/iconos.py` (sin recursos externos) | Propio |
 | Historia (`content/bd/historia/*.json`) | Texto propio (premisa, personajes y diálogos inventados); la historia del juego de referencia solo se usó como medida de extensión | Propio |
 | Pisos 11–15 (`piso11..15.png`) | Variantes de tono de los pisos 1–5, generadas por `gen/pisos.py` | Igual que su origen |
+| Obstáculos del tablero (`t/barril`, `t/canasto`, `t/urna`, `t/maceta`, `t/fruta`, `t/manzanas`) | [LPC] Containers (https://opengameart.org/content/lpc-containers) por bluecarrot16, Lanea Zimmerman (Sharm), William Thompson, Tuomo Untinen (Reemax), Evert, Buch, Blarumyrran, n2liquid, Jetrel, Guido Bos, Hyptosis, Bonsaiheldin, NaRNeRZz, PriorBlue, Jerom, 7Soul y Wolthera van Hövell tot Westerflier (TheraHedwig) | CC-BY-SA 4.0 |
+| Trampas del tablero (`t/trampa`, `t/veneno`, `t/herida`, `t/aturdir`) | Dibujo propio en pixel art 32×32, generado por `gen/trampas.py` | Propio |
+| Bichos del tablero (`t/bicho-*`) y calavera | Copias de 40 px por cuadro con contorno (`gen/tablero_pixel.py`) de los bichos de Foozle | CC0 |

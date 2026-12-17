@@ -9,8 +9,8 @@ D = os.path.join(os.path.dirname(__file__), '..', 'public', 'bd') + '/'
 OUT = D + 't/'
 os.makedirs(OUT, exist_ok=True)
 COLORS = 32
-SMALL = ['trampa.png', 'veneno.png', 'herida.png', 'aturdir.png', 'barril.png', 'canasto.png', 'urna.png', 'maceta.png',
-         'manzanas.png', 'fruta.png', 'calavera.png']
+# Las trampas (gen/trampas.py) y los objetos LPC (barril, canasto, urna, maceta, fruta, manzanas) ya vienen a 32-40 px.
+SMALL = ['calavera.png']
 
 
 def scale2x_file(name):
@@ -69,7 +69,7 @@ def outline(im, frame):
 
 
 # Meta de Max (17-dic): todo entre 4 y 6 sobre 10 de pixelado. El tejón (4/10) y las rocas (6/10) quedan como están;
-# los bichos (2/10, muy finos) bajan a 40 px por cuadro y las piezas de 16 px (9-10/10, muy gruesas) se suavizan con Scale2x.
+# los bichos (2/10, muy finos) bajan a 40 px por cuadro y la calavera de 16 px se suaviza con Scale2x; trampas y obstáculos se reemplazaron por arte de 32-40 px.
 for f in sorted(glob.glob(D + 'bicho-*.png')):
     reduce_strip(f, 64, 40)
 for name in SMALL:
