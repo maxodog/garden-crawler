@@ -32,7 +32,8 @@ export function homeHtml(): string {
   const cursor = `<i class="h-cur" style="background-image:url('${ASSET(lk.file)}');background-size:${lk.frames * 100}% 100%;--f:${lk.frames}"></i>`;
   return `<div class="home">
     <h1 class="sr-only">Garden Crawler</h1>
-    <img class="h-cover" src="${ASSET('portada.jpg')}" alt="Garden Crawler">
+    <picture><source media="(min-width: 900px) and (min-aspect-ratio: 4/3)" srcset="${ASSET('portada-pc.jpg')}">
+      <img class="h-cover" src="${ASSET('portada.jpg')}" alt="Garden Crawler"></picture>
     <nav class="h-menu">${items.map(([a, t], i) => `<button class="h-opt ${i === 0 ? 'on' : ''}" ${a}>${i === 0 ? cursor : ''}<span>${esc(t)}</span></button>`).join('')}</nav></div>`;
 }
 
