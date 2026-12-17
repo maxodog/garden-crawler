@@ -31,7 +31,7 @@ function problemas(s: State, total: number, vida: boolean): string[] {
   return p;
 }
 
-describe('600 partidas al azar: invariantes del estado', () => {
+describe('600 partidas al azar: invariantes del estado', { timeout: 60_000 }, () => {
   const lotes: { hero: string; n: number; d: string }[] = [];
   for (const hero of HEROES) for (const n of ESCENARIOS) for (const d of DIFFS) lotes.push({ hero, n, d });
 

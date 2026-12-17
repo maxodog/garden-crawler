@@ -3,9 +3,10 @@
 // Las referencias están en test/e2e/caracterizacion.spec.ts-snapshots/ (se actualizan solo a propósito:
 // `npx playwright test caracterizacion --update-snapshots`).
 import { test, expect } from '@playwright/test';
-import { esqueleto, irAlEscenario1, quietud, toca, vigilar } from './helpers';
+import { esqueleto, quietud, sembrar, toca, vigilar } from './helpers';
 
-const OPC = { animations: 'disabled' as const, maxDiffPixelRatio: 0.005, fullPage: false };
+// 2 %: los sprites en reposo se animan por pasos y su cuadro cambia entre corridas (la diferencia medida es ≈1 %, solo bichos y héroe).
+const OPC = { animations: 'disabled' as const, maxDiffPixelRatio: 0.02, fullPage: false };
 
 test('pantallas actuales: portada, héroe, etapas, preparación, selección, turno, mover', async ({ page }, info) => {
   const errores = vigilar(page);
@@ -18,6 +19,7 @@ test('pantallas actuales: portada, héroe, etapas, preparación, selección, tur
     await expect(page).toHaveScreenshot(`${proj}-${nombre}.png`, OPC);
   };
 
+  await sembrar(page);
   await page.goto('/bugs-dungeon/');
   await fotografiar('1-portada');
   await toca(page, '[data-go=heroes]', info);
