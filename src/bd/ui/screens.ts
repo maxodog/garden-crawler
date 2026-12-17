@@ -126,11 +126,11 @@ export function prepHtml(f: Extract<Flow, { kind: 'prep' }>): string {
         </div></div>`;
     })
     .join('');
-  return `<div class="menu"><div class="brand">Garden Crawler</div><div class="ribbon">${sc.number}. ${esc(sc.name)}</div>
+  return `<div class="menu prep"><div class="brand">Garden Crawler</div><div class="ribbon">${sc.number}. ${esc(sc.name)}</div>
     <div class="panel"><div class="ribbon small">Dificultad de los enemigos</div>
     <div class="diffs">${DIFFICULTIES.map((d) => `<button class="chip ${f.difficulty === d.id ? 'on' : ''}" data-diff="${d.id}">${esc(d.name)}</button>`).join('')}</div>
     <p class="hint">Cambia la tabla de modificadores de los enemigos.</p>
-    ${need ? '<div class="ribbon small">Cartas de nivel 2</div>' : ''}${ups}${pairs}${itemsPrepHtml(f)}
-    <div class="row"><button class="btn alt" data-go="menu">Volver</button>
+    ${need ? '<div class="ribbon small">Cartas de nivel 2</div>' : ''}${ups}<div class="ups">${pairs}</div>${itemsPrepHtml(f)}
+    <div class="row sticky"><button class="btn alt" data-go="menu">Volver</button>
     <button class="btn" data-start ${f.upgrades.length === need ? '' : 'disabled'}>Empezar</button></div></div></div>`;
 }

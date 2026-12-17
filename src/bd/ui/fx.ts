@@ -133,12 +133,13 @@ export async function playFx(s: State, list: Fx[]) {
     const o = off.get(id) ?? { x: 0, y: 0 };
     return { x: p.x + o.x, y: p.y + o.y };
   };
-  const look = (id: string) => {
-    if (id === 'hero') return lookOf(s, 'hero');
-    const f = s.enemies.find((x) => x.id === id);
-    return lookOf(s, f?.defId ?? '');
-  };
-  const sizeOf = (id: string) => figSize(s, id === 'hero' ? 'hero' : s.enemies.find((x) => x.id === id)?.defId ?? '');
+  // defId de cada figura: del estado y de los sucesos (quien aparece o ya cayó puede no estar en s.enemies).
+  const defs = new Map<string, string>();
+  for (const f of s.enemies) defs.set(f.id, f.defId);
+  for (const e of list) if (e.t === 'spawn' || e.t === 'die') defs.set(e.id, e.defId);
+  const defOf = (id: string) => (id === 'hero' ? 'hero' : defs.get(id) ?? '');
+  const look = (id: string) => lookOf(s, defOf(id));
+  const sizeOf = (id: string) => figSize(s, defOf(id));
 
   for (const e of list) {
     if (e.t === 'move') {
@@ -251,12 +252,27 @@ export async function playFx(s: State, list: Fx[]) {
       const c = center(s, e.pos);
       void playStrip(svg, { file: 'fx-polvo.png', frames: 8 }, c.x, c.y + 12, 40, 16, { frame: 48 });
       popup(svg, c.x, c.y - 24, '!', 'bad');
+      const nm = s.defs.enemies[e.defId]?.name;
+      if (nm) await banner(e.reason === 'death' ? `${nm} surge` : `Llega ${nm}`, true);
       if (el) {
         el.style.removeProperty('opacity');
         el.classList.add('spawn-in');
       }
       await wait(650 * FAST());
       el?.classList.remove('spawn-in');
+    } else if (e.t === 'bell') {
+      const g = svg.querySelector<SVGGElement>('g.bell');
+      const c = center(s, parseKey(e.hex));
+      if (e.op === 'hit') {
+        g?.classList.add('ring-hit');
+        void playStrip(svg, { file: 'fx-golpe.png', frames: 8 }, c.x, c.y, 46, 18, { frame: 64 });
+        popup(svg, c.x, c.y - 24, e.hits >= e.need ? '¡Ding!' : `${e.hits}/${e.need}`, 'heal');
+        await wait(600 * FAST());
+        g?.classList.remove('ring-hit');
+      } else {
+        popup(svg, c.x, c.y - 24, (e.left ?? 0) > 0 ? `${e.left}` : '✔', 'heal');
+        await wait(350 * FAST());
+      }
     } else if (e.t === 'plate') {
       const g = svg.querySelector<SVGGElement>(`[data-plate="${e.hex}"]`);
       g?.classList.add('visited', 'pop');
@@ -308,13 +324,16 @@ export async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
   const rows = table
     .map(
       (r, i) => `<tr class="${i === rowAt ? 'on' : ''}"><th>${i === rowAt ? '▶' : ''}${i + 1}</th>${r
-        .map((c, j) => `<td${i === rowAt ? ` data-col="${j}"` : ''}>${esc(modLabel(c))}</td>`)
+        .map((c, j) => {
+          const zero = e.asZero && i === rowAt && (c.m === '-1' || c.m === '-2');
+          return `<td${i === rowAt ? ` data-col="${j}"` : ''}${zero ? ' class="zero"' : ''}>${zero ? `<s>${esc(modLabel(c))}</s> +0` : esc(modLabel(c))}</td>`;
+        })
         .join('')}</tr>`,
     )
     .join('');
   ov.innerHTML = iconize(`<div class="dice ${mine ? 'd-mine' : 'd-foe'}">
     <div class="d-who">${who}</div>
-    <div class="d-val">Ataque ${e.value}${e.two ? ` · <b>${e.two === 'adv' ? 'ventaja: 2 dados, el mejor' : 'desventaja: 2 dados, el peor'}</b>` : ''}</div>
+    <div class="d-val">Ataque ${e.value}${e.two ? ` · <b>${e.two === 'adv' ? 'ventaja: 2 dados, el mejor' : 'desventaja: 2 dados, el peor'}</b>` : ''}${e.asZero ? '<br><b class="zero-note">🍀 Canica: el − cuenta como +0</b>' : ''}</div>
     <div class="d-dice">${e.picks.map(() => `<div class="die3d"><div class="shadow"></div>${cubeHtml()}</div>`).join('')}</div>
     <table class="d-table"><thead><tr><th>Fila</th>${SYM.map((x) => `<th><i>${x}</i></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
     <div class="d-res">&nbsp;</div>

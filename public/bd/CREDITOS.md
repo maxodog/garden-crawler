@@ -17,3 +17,4 @@ Inspirado en las reglas de Buttons & Bugs (solo mecánicas por equivalencia; nom
 | Fuente Pixelify Sans (`@fontsource/pixelify-sans`) | Stefie Justprince | SIL OFL 1.1 |
 | Íconos pixel 16×16 (`iconos/*.svg`: ataque, mover, escudo, curar, alcance, vida, estados, elementos, etc.) | Dibujo propio, generados por `gen/iconos.py` (sin recursos externos) | Propio |
 | Historia (`content/bd/historia/*.json`) | Texto propio (premisa, personajes y diálogos inventados); la historia del juego de referencia solo se usó como medida de extensión | Propio |
+| Pisos 11–15 (`piso11..15.png`) | Variantes de tono de los pisos 1–5, generadas por `gen/pisos.py` | Igual que su origen |

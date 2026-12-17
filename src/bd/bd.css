@@ -380,3 +380,28 @@ polygon.tile.tut-focus { outline: none; fill-opacity: 1; stroke: var(--c-gold); 
 .spawn-lbl { fill: #fff; stroke: var(--c-ink); stroke-width: 2; paint-order: stroke; font: 700 9px var(--font-title); text-anchor: middle; }
 .spawn-in { animation: spawn-in .7s ease-out; }
 @keyframes spawn-in { from { transform: translateY(-26px) scale(.4); opacity: 0; } 60% { opacity: 1; } }
+
+/* ---- Fase 4b: campana, leyenda, canica ---- */
+.bell .bell-badge { fill: #1d1424; stroke: var(--c-gold); stroke-width: 1.5; }
+.bell .bell-n { fill: #ffe48a; font: 700 9px var(--font-title); text-anchor: middle; }
+.bell.ringing .bell-art { animation: bell-sway 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+.bell.ring-hit .bell-art { animation: bell-hit .5s ease-out; transform-box: fill-box; transform-origin: 50% 0; }
+.bell.target .bell-art { filter: drop-shadow(0 0 4px #ff3b3b); }
+@keyframes bell-sway { 50% { transform: rotate(6deg); } 0%, 100% { transform: rotate(-6deg); } }
+@keyframes bell-hit { 20% { transform: rotate(-20deg) scale(1.12); } 50% { transform: rotate(14deg); } 80% { transform: rotate(-6deg); } }
+.legend { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.legend .lg { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 8px; font: 700 11px var(--font-title); color: var(--c-text); background: var(--c-paper); border: 2px solid var(--c-ink); border-radius: 4px; cursor: pointer; }
+.lg-img { width: 20px; height: 20px; image-rendering: pixelated; }
+.lg-head { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.lg-head .lg-img { width: 48px; height: 48px; }
+.lg-sub { font-size: 14px; opacity: .8; }
+.d-table td.zero { color: #5a8a3a; } .d-table td.zero s { opacity: .6; }
+.zero-note { color: #5a8a3a; }
+@media (hover: none) { .legend .lg { min-height: 44px; } }
+/* Preparación: «Empezar» siempre a la vista; en PC los pares de cartas van en columnas. */
+.prep .row.sticky { bottom: 0; padding: 8px 0 6px; border-top: 2px solid #cdbb9c; box-shadow: 0 -6px 8px -6px #0004; }
+@media (min-width: 900px) {
+  .menu.prep { max-width: 1000px; padding-top: 12px; }
+  .prep .ups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
+  .prep .upc { margin: 2px 0 4px; padding-bottom: 4px; }
+}

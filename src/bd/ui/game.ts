@@ -10,6 +10,7 @@ import { SLOT_ICON, itemHtml } from './screens';
 import { heroTurnInput, highlights, lookOf, mapHtml, previewState } from './board';
 import { cardHtml, flipHtml } from './hand';
 import type { CardPlay } from './hand';
+import { legendKinds } from './info';
 import { tutHtml } from './tutorial';
 import { damageHtml, endHtml, iniAskHtml, infoHtml, itemAskHtml } from './sheets';
 
@@ -20,15 +21,27 @@ export function objectiveText(s: State): string {
     const left = r.plates.length - r.visited.length;
     return left <= 0 || s.objectiveMet ? 'Objetivo cumplido: termina la ronda' : `Pisa las placas: ${r.visited.length}/${r.plates.length}`;
   }
+  if (r?.goal === 'ringBell' && r.bell) {
+    const b = r.bell;
+    if (s.objectiveMet) return 'Objetivo cumplido: termina la ronda';
+    if (b.hits < b.need) return `Ataca la campana: golpes ${b.hits}/${b.need}`;
+    const left = b.hitRound !== undefined ? Math.max(0, b.hitRound + b.survive - s.round + 1) : b.survive;
+    return `Sobrevive ${left} ${left === 1 ? 'ronda' : 'rondas'}`;
+  }
   return objective(s).text;
 }
+
+const legendHtml = () => {
+  const l = legendKinds();
+  return l.length ? `<div class="legend">${l.map((x) => `<button class="lg" data-legend="${x.k}" aria-label="${esc(x.label)}">${x.img ? `<img class="lg-img" src="${ASSET(x.img)}" alt="">` : ''}${esc(x.label)}</button>`).join('')}</div>` : '';
+};
 
 const SPEEDS: Record<number, string> = { 1: '1×', 2: '2×', 3: '⚡' };
 
 export function gameHtml(s: State): string {
   const hl = highlights(s);
   const els = available(s)
-    .map((i) => i.elements.map((e) => ELEMENT_ICON[e]).join('/'))
+    .map((i) => (i.elements.length >= 6 ? '✨' : i.elements.map((e) => ELEMENT_ICON[e]).join('/')))
     .join(' ');
   const bonus = heroAttackBonus(s);
   const top = `<header class="top">
@@ -66,7 +79,7 @@ export function gameHtml(s: State): string {
   const lastLog = s.log.slice(-4).map((l) => `<div>${esc(l)}</div>`).join('');
   const mod = s.lastMod ? `<div class="mod">${esc(s.lastMod.who)}: ${s.lastMod.cells.map((c) => esc(modLabel(c))).join(' / ')}</div>` : '';
   return `<div class="game ${ui.animating ? 'anim' : ''}">${top}
-    <aside class="side">${order}${bugs}${status}<div class="log" data-log tabindex="-1">${mod}${lastLog}</div></aside>
+    <aside class="side">${order}${bugs}${status}${legendHtml()}<div class="log" data-log tabindex="-1">${mod}${lastLog}</div></aside>
     <div class="mapwrap">${mapHtml(s, hl)}</div>
     <div class="panel bottom">${bottomHtml(s)}</div>
     ${ui.showLog ? `<div class="sheet" data-close><div class="panel scroll">${s.log.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>` : ''}

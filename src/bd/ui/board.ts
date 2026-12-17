@@ -1,9 +1,10 @@
 import { parseKey, sameHex } from '../../engine/hex';
 import { COND_ICO, svgIco } from './icons';
+import { targetsFor } from '../api';
 import { areaOptions, controlMoveOptions, enemyShield, heroMoveOptions, heroShield, living, targetsInRange } from '../engine';
 import type { State } from '../engine';
 import type { Hex } from '../../engine/types';
-import { ASSET, FLOOR, HERO_SPRITE, OBSTACLES, SPRITE } from './assets';
+import { ASSET, FALLBACK_LOOK, FLOOR, HERO_SPRITE, SPRITE, obstaclesOf } from './assets';
 import type { Look } from './assets';
 import { ui } from './state';
 import type { Pick } from './state';
@@ -34,6 +35,24 @@ export function plateHtml(x: number, y: number, k: string, visited: boolean) {
   return `<g class="plate noev ${visited ? 'visited' : ''}" data-plate="${k}" style="shape-rendering:crispEdges">${base}<g class="off">${off}</g><g class="on">${on}</g></g>`;
 }
 
+type BellState = NonNullable<NonNullable<State['rules']>['bell']>;
+/** Campana del escenario 15: obstáculo atacable (dorada, con contador de golpes y luego de rondas por sobrevivir). */
+export function bellHtml(x: number, y: number, k: string, b: BellState, round: number, target: boolean) {
+  const px = (c: string, rx: number, ry: number, w: number, h: number) => `<rect x="${x + rx}" y="${y + ry}" width="${w}" height="${h}" fill="${c}"/>`;
+  const art =
+    px('#1d1424', -14, 12, 28, 6) + px('#6b4a2b', -12, 13, 24, 4) +
+    px('#1d1424', -2, -19, 4, 5) + px('#1d1424', -11, -15, 22, 28) +
+    px('#e8b83a', -9, -13, 18, 24) + px('#ffe48a', -7, -11, 5, 18) + px('#b9851c', 4, -9, 4, 20) +
+    px('#1d1424', -14, 8, 28, 6) + px('#e8b83a', -12, 9, 24, 4) + px('#b9851c', -12, 12, 24, 1) +
+    px('#1d1424', -3, 13, 6, 5) + px('#b9851c', -2, 14, 4, 3);
+  const ringing = b.hits >= b.need;
+  const left = ringing && b.hitRound !== undefined ? Math.max(0, b.hitRound + b.survive - round + 1) : 0;
+  const badge = ringing ? `${left}` : `${b.hits}/${b.need}`;
+  return `<g class="fig bell ${target ? 'target' : ''} ${ringing ? 'ringing' : ''}" data-fig="bell" data-bell="${k}" style="shape-rendering:crispEdges">
+    <circle cx="${x}" cy="${y}" r="${S - 4}" class="ring"/><g class="bell-art noev">${art}</g>
+    <g class="noev"><rect x="${x + 6}" y="${y - 24}" width="${ringing ? 20 : 26}" height="12" rx="2" class="bell-badge"/><text x="${x + (ringing ? 16 : 19)}" y="${y - 15}" class="bell-n">${ringing ? '⏳' : ''}${badge}</text></g></g>`;
+}
+
 export function sprite(file: string, frames: number, x: number, y: number, size: number, dur = 1, px = 64) {
   const vals = Array.from({ length: frames }, (_, i) => -i * px).join(';');
   // La tira ancha hace que la caja de la figura sea más ancha que la casilla; un punto invisible a la izquierda
@@ -44,7 +63,7 @@ export function sprite(file: string, frames: number, x: number, y: number, size:
     <animate attributeName="x" values="${vals}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></image></svg>`;
 }
 
-export const lookOf = (s: State, defId: string): Look => (defId === 'hero' ? HERO_SPRITE[s.defs.hero.id] ?? HERO_SPRITE.tejon : SPRITE[defId]);
+export const lookOf = (s: State, defId: string): Look => (defId === 'hero' ? HERO_SPRITE[s.defs.hero.id] ?? HERO_SPRITE.tejon : SPRITE[defId] ?? FALLBACK_LOOK);
 export const figSize = (s: State, defId: string) => (defId === 'hero' ? lookOf(s, 'hero').size ?? 52 : s.defs.enemies[defId]?.boss ? 54 : 44);
 
 export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>; area?: string[] }) {
@@ -53,7 +72,8 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
   const minX = Math.min(...pts.map((p) => p.x)) - S, maxX = Math.max(...pts.map((p) => p.x)) + S;
   const minY = Math.min(...pts.map((p) => p.y)) - S, maxY = Math.max(...pts.map((p) => p.y)) + S;
   const floor = `piso${FLOOR[s.scenario.number] ?? (s.scenario.number >= 1 && s.scenario.number <= 5 ? s.scenario.number : 1)}.png`;
-  const obs = OBSTACLES[s.scenario.number] ?? ['roca.png'];
+  const obs = obstaclesOf(s.scenario.number);
+  const bell = s.rules?.bell;
   const plates = new Set((s.rules?.plates ?? []).map((p) => p.key));
   const visited = new Set(s.rules?.visited ?? []);
   let out = `<defs><pattern id="fl" patternUnits="userSpaceOnUse" width="32" height="32"><image href="${ASSET(floor)}" width="32" height="32" style="image-rendering:pixelated"/></pattern></defs>`;
@@ -63,7 +83,8 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
     const c = center(s, h);
     const cls = ['tile', t.kind, hl.moves.has(k) ? 'move' : '', hl.area?.includes(k) ? 'area' : ''].join(' ');
     out += `<polygon points="${corners(s, h)}" class="${cls}" data-hex="${k}" fill="url(#fl)"/>`;
-    if (t.kind === 'obstacle') out += `<image href="${ASSET(obs[hash(k) % obs.length])}" x="${c.x - 22}" y="${c.y - 22}" width="44" height="44" class="noev" style="image-rendering:pixelated"/>`;
+    if (bell && bell.key === k) out += bellHtml(c.x, c.y, k, bell, s.round, hl.targets.has('bell'));
+    else if (t.kind === 'obstacle') out += `<image href="${ASSET(obs[hash(k) % obs.length])}" x="${c.x - 22}" y="${c.y - 22}" width="44" height="44" class="noev" style="image-rendering:pixelated"/>`;
     if (plates.has(k)) out += plateHtml(c.x, c.y, k, visited.has(k));
     if (t.kind === 'hazard') {
       const cond = t.hazard?.conditions?.[0];
@@ -126,7 +147,7 @@ export function highlights(s: State) {
   const pv = previewState(s, p);
   if (eff?.type === 'move') return { moves: heroMoveOptions(pv, eff.value, !!eff.jump), targets: new Set<string>() };
   if (eff?.type === 'attack' && !eff.area && !eff.targetMovedThrough && !eff.allAdjacent)
-    return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range ?? 1).map((f) => f.id)) };
+    return { moves: new Set<string>(), targets: new Set(targetsFor(pv, eff, p.choices[p.index]?.items ?? [])) };
   if (eff?.type === 'condition' && eff.target === 'enemyInRange')
     return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range ?? 1).map((f) => f.id)) };
   if (eff?.type === 'control') {
