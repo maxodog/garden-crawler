@@ -1,3 +1,4 @@
+import { targetsFor } from '../api';
 import { bdContent } from '../content';
 import { areaOptions, attackItems, canStep, createGame, halfDef, heroMoveOptions, heroPlayHalf, step, targetsInRange } from '../engine';
 import type { HalfName, State } from '../engine';
@@ -120,7 +121,7 @@ export function advancePick() {
     const e = p.effects[p.index];
     const asks = (e.type === 'move' && heroMoveOptions(previewState(ui.s!, p), e.value, !!e.jump).size > 0) ||
       ((e.type === 'control' || (e.type === 'condition' && e.target === 'enemyInRange')) && targetsInRange(previewState(ui.s!, p), e.range ?? 1).length > 0) ||
-      (e.type === 'attack' && !e.targetMovedThrough && !e.allAdjacent && (e.area ? areaOptions(previewState(ui.s!, p), e.area).length > 0 : targetsInRange(previewState(ui.s!, p), e.range ?? 1).length > 0));
+      (e.type === 'attack' && !e.targetMovedThrough && !e.allAdjacent && (e.area ? areaOptions(previewState(ui.s!, p), e.area).length > 0 : targetsFor(previewState(ui.s!, p), e).length > 0));
     if (asks && !p.choices[p.index]) return render();
     p.index += 1;
   }

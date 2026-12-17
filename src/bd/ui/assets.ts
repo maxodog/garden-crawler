@@ -59,8 +59,18 @@ export const OBSTACLES: Record<number, string[]> = {
   8: ['roca.png', 'roca2.png', 'costillas.png'],
   9: ['roca2.png', 'calavera.png', 'costillas.png'],
   10: ['calavera.png', 'roca.png', 'urna.png'],
+  11: ['canasto.png', 'urna.png', 'maceta.png'],
+  12: ['barril.png', 'roca2.png', 'costillas.png'],
+  13: ['manzanas.png', 'maceta.png', 'roca.png'],
+  14: ['urna.png', 'calavera.png', 'roca2.png'],
+  15: ['barril.png', 'urna.png', 'canasto.png'],
 };
+/** Escenarios 16-20 (aún sin contenido): respaldo con los obstáculos del 15. */
+export const obstaclesOf = (n: number) => OBSTACLES[n] ?? (n > 10 ? OBSTACLES[11 + ((n - 11) % 5)] : undefined) ?? ['roca.png'];
 
 
 /** Pisos de los escenarios 6-10 (aún sin arte propio): se reparten los cinco existentes. */
-export const FLOOR: Record<number, number> = { 6: 1, 7: 3, 8: 4, 9: 2, 10: 3 };
+export const FLOOR: Record<number, number> = { 6: 1, 7: 3, 8: 4, 9: 2, 10: 3, 11: 11, 12: 12, 13: 13, 14: 14, 15: 15, 16: 11, 17: 12, 18: 13, 19: 14, 20: 15 };
+
+/** Respaldo si un enemigo aún no tiene sprite propio (no debe romper la pantalla). */
+export const FALLBACK_LOOK: Look = bug('cucaracha', 8, 8, 13);

@@ -32,9 +32,10 @@ export function infoHtml(s: State, id: string) {
 export function itemAskHtml(s: State) {
   const a = s.itemAsk!;
   const who = s.enemies.find((e) => e.id === a.attacker)?.name ?? 'Un enemigo';
+  const after = a.when === 'afterEnemyAttack';
   return `<div class="sheet"><div class="panel">
-    <b>${esc(who)} te va a atacar</b>
-    <div class="hint">¿Usas un objeto contra este ataque?</div>
+    <b>${esc(who)} ${after ? 'te atacó' : 'te va a atacar'}</b>
+    <div class="hint">${after ? '¿Respondes con un objeto? (gasta un elemento disponible)' : '¿Usas un objeto contra este ataque?'}</div>
     <div class="items">${a.ids.map((id) => itemHtml(s.defs.items![id], '', `data-askuse="${id}"`, 'Usar')).join('')}</div>
     <div class="row"><button class="btn alt" data-askno>No usar</button></div></div></div>`;
 }

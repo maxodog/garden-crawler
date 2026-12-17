@@ -4,7 +4,7 @@ import { bdContent } from '../content';
 import { markScene, nextAfter } from '../campaign';
 import { PERSONAJES, SCENE, sceneData, sceneLines } from './historia';
 import type { Line, Persona } from './historia';
-import { ASSET, HERO_SPRITE, tejonLook } from './assets';
+import { ASSET, FLOOR, HERO_SPRITE, tejonLook } from './assets';
 import { iconUrl } from './icons';
 import { esc, currentHero, loadProgress, saveProgress, ui, root } from './state';
 import { render } from './actions';
@@ -79,7 +79,8 @@ const heroFigure = (cls: string) => {
 
 const BG = (id: string) => {
   const m = /(\d+)$/.exec(id);
-  return ASSET(`piso${m ? Math.min(5, +m[1]) : 1}.png`);
+  const n = m ? +m[1] : 1;
+  return ASSET(`piso${FLOOR[n] ?? (n <= 5 ? n : 1)}.png`);
 };
 
 export function storyHtml(f: Extract<typeof ui.flow, { kind: 'story' }>): string {
@@ -90,7 +91,7 @@ export function storyHtml(f: Extract<typeof ui.flow, { kind: 'story' }>): string
   full = l.texto;
   return `<div class="story ${narr ? 'narr' : ''}" style="--bg:url(${BG(f.id)});--who:${p.color}" data-story>
     <div class="st-top"><span class="st-title">${esc(f.title)}</span><button class="mini st-skip" data-story-skip aria-label="Saltar historia">Saltar</button></div>
-    <div class="st-stage" data-story-stage>${heroFigure(l.quien === 'heroe' ? 'talk' : narr ? '' : 'quiet')}${l.quien === 'heroe' ? '' : figure(narr ? PERSONAJES.narrador : p, narr ? 'quiet' : 'talk')}</div>
+    <div class="st-stage" data-story-stage><i class="st-mote m1"></i><i class="st-mote m2"></i><i class="st-mote m3"></i>${heroFigure(l.quien === 'heroe' ? 'talk' : narr ? '' : 'quiet')}${l.quien === 'heroe' ? '' : figure(narr ? PERSONAJES.narrador : p, narr ? 'quiet' : 'talk')}</div>
     <div class="st-box" data-story-next>
       <b class="st-name">${esc(p.nombre)}</b>
       <p class="st-text" aria-live="polite"></p>

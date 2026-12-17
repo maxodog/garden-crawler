@@ -1,3 +1,4 @@
+import { targetsFor } from '../api';
 import { ask } from './dialog';
 import { key, parseKey } from '../../engine/hex';
 import { bdContent } from '../content';
@@ -9,6 +10,7 @@ import type { Flow } from './state';
 import { ownedItems } from './screens';
 import { itemHighlights, previewState } from './board';
 import { exitTutorial, retryTutorial, startTutorial, tutNext } from './tutorial';
+import { showInfo } from './info';
 import { playScene, SCENE } from './story';
 import { act, advancePick, autoStep, beginPick, render, startGame } from './actions';
 
@@ -75,6 +77,7 @@ export function bind() {
       b.classList.add('on');
       b.prepend(cur);
     };
+  for (const b of q('[data-legend]')) b.onclick = () => showInfo(b);
   for (const b of q('[data-tutorial]')) b.onclick = () => startTutorial(render);
   for (const b of q('[data-tutnext]'))
     b.onclick = () => {
@@ -307,9 +310,9 @@ export function bind() {
       }
       const p = ui.pick;
       const e = p?.effects[p.index];
-      if (p && e?.type === 'attack' && !e.area && !e.targetMovedThrough && !e.allAdjacent && targetsInRange(previewState(s, p), e.range ?? 1).some((f) => f.id === id)) {
+      if (p && e?.type === 'attack' && !e.area && !e.targetMovedThrough && !e.allAdjacent && targetsFor(previewState(s, p), e).includes(id)) {
         const max = e.targets ?? 1;
-        const inRange = targetsInRange(previewState(s, p), e.range ?? 1).length;
+        const inRange = targetsFor(previewState(s, p), e).length;
         const cur = p.choices[p.index]?.targets ?? [];
         const sel = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
         p.choices[p.index] = { targets: sel };
@@ -329,8 +332,8 @@ export function bind() {
       }
       if (p && e?.type === 'move') {
         // tocar al héroe o a un enemigo no mueve; deja pasar el toque a la casilla de abajo
-        const f = id === 'hero' ? s.hero : s.enemies.find((x) => x.id === id)!;
-        const k = key(f.pos);
+        const f = id === 'hero' ? s.hero : s.enemies.find((x) => x.id === id);
+        const k = f ? key(f.pos) : (s.rules?.bell?.key ?? '');
         if (heroMoveOptions(previewState(s, p), e.value, !!e.jump).has(k)) {
           p.choices[p.index] = { moveTo: parseKey(k) };
           p.preview = parseKey(k);
@@ -339,7 +342,9 @@ export function bind() {
           return;
         }
       }
-      if (id !== 'hero') {
+      if (id === 'bell') {
+        showInfo(g);
+      } else if (id !== 'hero') {
         ui.info = id;
         render();
       }

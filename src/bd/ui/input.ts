@@ -3,8 +3,8 @@
 //   Flechas / WASD  mover el cursor (casillas del mapa, cartas, botones)
 //   Enter / Espacio confirmar   ·   Esc / Retroceso volver   ·   Tab / Mayús+Tab cambiar de zona (mapa, mano, enemigos)
 //   1–4 elegir carta (en tu turno 1–2 = mitad de arriba, Mayús+1–2 = mitad de abajo)   ·   P jugar   ·   R descansar
-//   I o ?  información   ·   F voltear carta   ·   T tirar el dado   ·   V velocidad   ·   M registro   ·   H ayuda de teclas
-import { applyCursor, cycleZone, focusedEl, hasModal, moveCursor, tagFocusables } from './focus';
+//   N / Mayús+N  siguiente / anterior casilla u objetivo elegible   ·   I o ?  información   ·   F voltear carta   ·   T tirar el dado   ·   V velocidad   ·   M registro   ·   H ayuda de teclas
+import { applyCursor, cycleZone, focusedEl, hasModal, moveCursor, nextValid, tagFocusables } from './focus';
 import type { Dir } from './focus';
 import { closeInfo, infoOpen, showInfo } from './info';
 import { ui } from './state';
@@ -28,7 +28,7 @@ function activate() {
     const s = ui.s;
     const k = el.dataset.hex!;
     const f = s && [s.hero, ...s.enemies.filter((e) => e.hp > 0)].find((x) => key(x.pos) === k);
-    const g = f && document.querySelector<SVGGElement>(`g[data-fig="${f.id}"]`);
+    const g = f ? document.querySelector<SVGGElement>(`g[data-fig="${f.id}"]`) : s?.rules?.bell?.key === k ? document.querySelector<SVGGElement>('g[data-fig="bell"]') : null;
     (g ?? el).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     return;
   }
@@ -106,6 +106,7 @@ export function onKey(e: KeyboardEvent) {
     if (el) showInfo(el);
     return;
   }
+  if ((k === 'n' || k === 'N') && !hasModal()) { handled(); nextValid(e.shiftKey); return; }
   if (k === 'h' || k === 'H') { handled(); ui.hints = !ui.hints; return hintsRefresh(); }
   if (k === 'v' || k === 'V') { handled(); return void click('[data-speed]'); }
   if (k === 'm' || k === 'M') { handled(); return void click('[data-log]'); }
@@ -135,14 +136,14 @@ export function hintsRefresh() {
   const ctx =
     ui.flow.kind !== 'game' || !s ? '⏎ elegir · Esc volver'
     : s.phase === 'select' ? '1–4 carta · P jugar · R descanso'
-    : ui.pick ? '← ↑ ↓ → casilla · ⏎ confirmar · Esc cancelar'
+    : ui.pick ? '← ↑ ↓ → casilla · N siguiente objetivo · ⏎ confirmar · Esc cancelar'
     : '1–2 arriba · ⇧1–2 abajo';
-  keysEl.textContent = ui.hints ? `← ↑ ↓ → mover · ${ctx} · Tab zona · I info · V velocidad · H ocultar` : 'H teclas';
+  keysEl.textContent = ui.hints ? `${ui.pick ? '' : '← ↑ ↓ → mover · '}${ctx} · Tab zona · I info · V velocidad · H ocultar` : 'H teclas';
 }
 
 // ---------- Mantener el dedo ----------
 const HOLD = 400;
-const INFO_SEL = '[data-cid],[data-fig],[data-hex],[data-cond],[data-elements],[data-itemid]';
+const INFO_SEL = '[data-cid],[data-legend],[data-fig],[data-hex],[data-cond],[data-elements],[data-itemid]';
 let lpAt = -1e9;
 
 function pointerDown(e: PointerEvent) {

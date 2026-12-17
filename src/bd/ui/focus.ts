@@ -15,12 +15,12 @@ export const INTERACTIVE = [
   '[data-itemok]', '[data-atkitem]', '[data-atkgo]', '[data-dismiss]', '[data-shortrest]', '[data-skiprest]', '[data-reroll]',
   '[data-confirmrest]', '[data-longmark]', '[data-longlose]', '[data-half]', '[data-cancel]', '[data-skip]', '[data-next]', '[data-area]',
   '[data-take]', '[data-negsel]', '[data-negok]', '[data-speed]', '[data-hints]', '[data-pause]', '[data-log]', '[data-dlg]', '[data-info-close]',
-  'button[data-fig]', 'polygon[data-hex]', '.d-roll', '.h-opt', '[data-flip]:not(:has(.mark))',
+  'button[data-fig]', '[data-legend]', 'polygon[data-hex]', '.d-roll', '.h-opt', '[data-flip]:not(:has(.mark))',
 ].join(',');
 
 const ATTRS = ['go', 'inishift', 'inino', 'tutorial', 'tutnext', 'tutskip', 'tutretry', 'tutend', 'sc', 'continue', 'login', 'hero', 'up', 'start', 'diff', 'equip', 'card', 'play', 'longrest', 'askuse', 'askno', 'useitem', 'itemcond',
   'itemcancel', 'itemok', 'atkitem', 'atkgo', 'dismiss', 'shortrest', 'skiprest', 'reroll', 'confirmrest', 'longmark', 'longlose', 'half', 'cancel',
-  'skip', 'next', 'area', 'take', 'negsel', 'negok', 'speed', 'hints', 'pause', 'log', 'dlg', 'info-close', 'fig', 'hex', 'flip'];
+  'skip', 'next', 'area', 'take', 'negsel', 'negok', 'speed', 'hints', 'pause', 'log', 'dlg', 'info-close', 'fig', 'hex', 'flip', 'legend'];
 
 const modalRoot = (): HTMLElement | null => {
   const all = [...document.querySelectorAll<HTMLElement>('.dialog-ov, .dice-ov, .sheet')];
@@ -87,7 +87,8 @@ function validHexes(): HTMLElement[] {
   if (s)
     for (const g of document.querySelectorAll<HTMLElement>('g.fig.target')) {
       const f = s.enemies.find((e) => e.id === g.dataset.fig);
-      const p = f && document.querySelector<HTMLElement>(`polygon[data-hex="${key(f.pos)}"]`);
+      const hx = f ? key(f.pos) : g.dataset.fig === 'bell' ? s.rules?.bell?.key : undefined;
+      const p = hx && document.querySelector<HTMLElement>(`polygon[data-hex="${hx}"]`);
       if (p) out.push(p);
     }
   return out;
@@ -246,6 +247,23 @@ export function moveCursor(dir: Dir) {
   if (horiz) ui.memX = p.x;
   else ui.memY = p.y;
   paint(best);
+}
+
+/** Atajo N / Mayús+N: salta a la siguiente (o anterior) casilla elegible o enemigo marcado, de la más cercana al héroe a la más lejana. */
+export function nextValid(back: boolean): boolean {
+  const v = validHexes();
+  const h = heroPolygon();
+  if (!v.length) return false;
+  soft = false;
+  const o = h ? center(h) : { x: 0, y: 0 };
+  const d = (e: Element) => { const p = center(e); return (p.x - o.x) ** 2 + (p.y - o.y) ** 2; };
+  const sorted = [...new Set(v)].sort((a, b) => d(a) - d(b));
+  const cur = ui.cursor ? byFid(ui.cursor.fid) : null;
+  const i = cur ? sorted.indexOf(cur) : -1;
+  const el = sorted[i < 0 ? (back ? sorted.length - 1 : 0) : (i + (back ? sorted.length - 1 : 1)) % sorted.length];
+  setCursor(el);
+  paint(el);
+  return true;
 }
 
 export function cycleZone(back: boolean) {
