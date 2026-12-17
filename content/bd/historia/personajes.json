@@ -1,0 +1,57 @@
+{
+ "nota": "Personajes de la historia propia de Garden Crawler. El retrato del héroe sale de su ficha.",
+ "personajes": {
+  "narrador": {
+   "nombre": "Narrador",
+   "retrato": {
+    "icono": "pergamino"
+   },
+   "color": "#cdbb9c"
+  },
+  "heroe": {
+   "nombre": "",
+   "retrato": {
+    "heroe": true
+   },
+   "color": "#5fb0e0"
+  },
+  "pipa": {
+   "nombre": "Pipa",
+   "retrato": {
+    "icono": "grillo"
+   },
+   "color": "#9bd36a"
+  },
+  "mora": {
+   "nombre": "Mora",
+   "retrato": {
+    "icono": "liebre"
+   },
+   "color": "#b98ae0"
+  },
+  "dedal": {
+   "nombre": "Rey Dedal",
+   "retrato": {
+    "sprite": "bicho-rey.png",
+    "px": 64
+   },
+   "color": "#e0a24b"
+  },
+  "candil": {
+   "nombre": "Duque Candil",
+   "retrato": {
+    "sprite": "bicho-polilla.png",
+    "px": 64
+   },
+   "color": "#8d7bd8"
+  },
+  "guardia": {
+   "nombre": "Guardia",
+   "retrato": {
+    "sprite": "bicho-langosta.png",
+    "px": 64
+   },
+   "color": "#e24b3b"
+  }
+ }
+}

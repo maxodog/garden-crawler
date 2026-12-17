@@ -1,0 +1,589 @@
+{
+ "escenarios": {
+  "1": {
+   "titulo": "El primer encontronazo",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Caes sobre un tablón inmenso, entre sombras de frascos. Todo huele a harina y a polvo viejo."
+    },
+    {
+     "quien": "guardia",
+     "texto": "¡Alto ahí! Todo lo que brilla es del Rey Dedal. Suelta tu equipo y no te pasará nada."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Mi equipo está sin estrenar. Hoy tendrá su estreno."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Los guardias huyen cojeando. Tu equipo ya no brilla, pero cumplió."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Primera hazaña apuntada. Estos soldados vigilan el paso para el Rey Dedal. Algo esconde ahí delante."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Entonces sigamos. Quiero mi tamaño de vuelta."
+    }
+   ]
+  },
+  "2": {
+   "titulo": "El sendero de grava",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Más allá de la despensa, un camino de grava se levanta como una cordillera. Cada piedrita es un peñasco."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Ojo con las avispas tiradoras que se esconden en los frascos. Y con los guardias de cada recodo."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Lo cruzamos juntos, sin dar una vuelta de más."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Entre las piedras hay migas, hilos y huellas de botas diminutas. Otros cruzaron antes que ustedes."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Hay dos caminos: la puerta grande, de frente, o una grieta en el muro, a escondidas."
+    },
+    {
+     "quien": "heroe",
+     "texto": "De frente. Los atajos son para quien tiene algo que esconder.",
+     "sig": [
+      4
+     ]
+    },
+    {
+     "quien": "heroe",
+     "texto": "Por la grieta. Lo que no se ve no puede morderte.",
+     "sig": [
+      3
+     ]
+    }
+   ]
+  },
+  "3": {
+   "titulo": "Por la grieta del muro",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "La grieta huele a humedad y a telaraña. Al fondo brillan unos ojillos en la penumbra."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Ratones de pared. Ven poco, muerden mucho y no les gustan las visitas."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Entonces avanzaré sin hacer ruido."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Los ratones se pierden por sus túneles y el muro vuelve a quedar en silencio."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Mira: por una rendija entra luz de cocina. Estamos cerca del gran plato."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Y del Rey Dedal, supongo."
+    }
+   ]
+  },
+  "4": {
+   "titulo": "Por la puerta grande",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "La puerta del comedor es un muro de madera con una rendija debajo, ancha como un túnel."
+    },
+    {
+     "quien": "guardia",
+     "texto": "¡Nadie pasa sin permiso del Rey Dedal!"
+    },
+    {
+     "quien": "heroe",
+     "texto": "Pues lo pido por las malas."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Los guardias caen uno tras otro. Del otro lado de la puerta suena un gong profundo."
+    },
+    {
+     "quien": "pipa",
+     "texto": "El Rey ya sabe que estamos aquí. Nos está esperando."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Que espere. Todavía no termino de entrar."
+    }
+   ]
+  },
+  "5": {
+   "titulo": "La arena del plato",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Una red de migas os arrastra hasta un plato gigante: una arena redonda con gradas de cubiertos y público de moscas."
+    },
+    {
+     "quien": "dedal",
+     "texto": "¡Bienvenidos a mi corte! Soy Dedal, Rey de la Cocina. Nadie sale de mi plato con lo que trajo."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Lleva un dedal de coser por corona. Y en el cinto, un hilo violeta del hechizo. Tiene algo que ver."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Dedal cae con un estrépito de metal y su corona rueda hasta tus pies."
+    },
+    {
+     "quien": "dedal",
+     "texto": "Yo solo cuidaba el paso. El Duque Candil se llevó el Botón Mayor y me nombró rey para vigilarlo."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Candil, el duque polilla, señor de las luces. Tiene encerrada a Mora en el costurero, arriba."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Entonces arriba. Y esta vez, sin vuelta atrás."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Tú, que oyes pensamientos, te necesitarán en la despensa. Hay cabezas inquietas allí abajo.",
+     "sig": [
+      7
+     ]
+    }
+   ]
+  },
+  "6": {
+   "titulo": "La despensa revuelta",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Dedal, vencido, os guía por un pasadizo a la despensa trasera. Una plaga de bichos revuelve los sacos."
+    },
+    {
+     "quien": "dedal",
+     "texto": "Limpien mi despensa y les abro el montacargas de la cocina. Es la única forma de subir."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Los bichos huyen a las paredes. Dedal cumple su palabra y señala una polea con un cesto colgando."
+    },
+    {
+     "quien": "dedal",
+     "texto": "Arriba también hay plaga. Los últimos que subieron volvieron cambiados."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Cesto o no cesto, yo subo.",
+     "sig": [
+      8
+     ]
+    },
+    {
+     "quien": "heroe",
+     "texto": "Prefiero oír las paredes. Algo me dice que hay otro camino.",
+     "sig": [
+      9
+     ]
+    }
+   ]
+  },
+  "7": {
+   "titulo": "Un pensamiento ajeno",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Dedal pide otro favor, pero tú no sirves a ningún rey. De noche, ante el cesto, los pensamientos de los guardias suenan como campanas."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Escuchen bien: ahora piensan lo que yo quiero."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "El guardia más cercano abre el cesto con la mirada perdida, soñando con migas."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Qué inquietante, y qué útil. Anoto: «Ganó con la cabeza»."
+    },
+    {
+     "quien": "heroe",
+     "texto": "No es trampa si nadie me toca."
+    }
+   ]
+  },
+  "8": {
+   "titulo": "El montacargas",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "La polea gime. En cada rellano anidan más bichos, y el mecanismo exige pisar placas escondidas."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Para activar el cesto hay que pisar las placas de cada piso. Y por «hay que» quiero decir «tú»."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Yo piso. Tú apunta."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "El cesto sube chirriando y os deja en un pasillo en penumbra, bajo una ventana alta."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Arriba habrá más bichos, seguro. Y al fondo de la casa, el costurero."
+    }
+   ]
+  },
+  "9": {
+   "titulo": "Por dentro de las paredes",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Miras el cesto y algo no te cuadra. Tu instinto señala una grieta oscura en el muro."
+    },
+    {
+     "quien": "pipa",
+     "texto": "¿Por las paredes? Hay nidos de ratón y cosas peores."
+    },
+    {
+     "quien": "heroe",
+     "texto": "El camino obvio es el que esperan. Yo sigo mi olfato."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Había monstruos en el muro, como en todas partes. Hoy los encontraron cansados."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Ya estamos en el piso de arriba, y no me quejé ni una vez. Anótalo."
+    }
+   ]
+  },
+  "10": {
+   "titulo": "Escaleras a oscuras",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Cae la noche y el piso de arriba se llena de sombras. Cada bicho trae pegado un velo de hollín."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Es Candil: apaga las lámparas y su polvo vuelve rabiosos a los bichos."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Cuando cae el último, la luna se cuela por una ventana alta y al fondo se ve una cómoda enorme."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Se trepa por los cajones. Fácil."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Lo dices como quien no sube."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Voy a juntar seda y garras. Me hará falta un buen garfio.",
+     "sig": [
+      12
+     ]
+    },
+    {
+     "quien": "heroe",
+     "texto": "Entonces, a trepar por los cajones.",
+     "sig": [
+      11
+     ]
+    }
+   ]
+  },
+  "11": {
+   "titulo": "La cómoda de los cajones",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Cada cajón entreabierto es un escalón. En los bordes vigilan bichos grandes, y arriba ronda una rata."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Desde lo alto se ve el camino hacia el costurero. Vale la pena."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Desde arriba ves un hilo de seda tendido hasta una ventana lejana, con una tablita colgando como columpio."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Yo manejo la polea. Tú pones el peso."
+    }
+   ]
+  },
+  "12": {
+   "titulo": "Hilos y garfios",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Cansado de pelear en cada peldaño, decides jugar con ingenio: seda y garras de la fauna local harán un garfio."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Dos garras, un hilo y una buena idea."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "El garfio se clava a la primera. Desde el alféizar ves el hilo tendido y la tablita que espera."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Qué manera tan ingeniosa de saltarse lo peor."
+    }
+   ]
+  },
+  "13": {
+   "titulo": "El hilo del tendedero",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "El columpio avanza a tirones mientras Pipa gira la polea. Bichos voladores se lanzan en picada."
+    },
+    {
+     "quien": "pipa",
+     "texto": "¡Agáchate! A tamaño normal los espantaría con la mano."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "La tabla llega a la ventana. Entras esperando guardias, pero solo hay silencio... durante medio segundo."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Escucha: ahí dentro vive el Guardián de trapo, hecho por Candil con restos de peluches."
+    }
+   ]
+  },
+  "14": {
+   "titulo": "El guardián de trapo",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Del costurero sale un muñeco de trapo, relleno de pesadillas, con ojos de botón sin vida."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Cuando uno cae, otro se levanta del relleno. Es todo tuyo."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "El muñeco se desploma sin relleno. Sobre la mesa, una caja de costura brilla, y dentro se agita una sombra."
+    },
+    {
+     "quien": "mora",
+     "texto": "¿Alguien... por favor?"
+    },
+    {
+     "quien": "pipa",
+     "texto": "Hay que llamar su atención. Una campanilla en el mostrador serviría.",
+     "sig": [
+      15
+     ]
+    },
+    {
+     "quien": "pipa",
+     "texto": "Chispas y destellos: eso atraerá su mirada.",
+     "sig": [
+      16
+     ]
+    }
+   ]
+  },
+  "15": {
+   "titulo": "La campanilla",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "La campanilla de servicio brilla en el mostrador. La rodean los Apagados: criaturas de tierra, fuego y escarcha nacidas de velas sin llama."
+    },
+    {
+     "quien": "pipa",
+     "texto": "Toca la campana dos veces. Después, resiste lo que venga."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "La campanilla repica como un trueno y el costurero entero se estremece."
+    },
+    {
+     "quien": "mora",
+     "texto": "¿Quién despierta a Mora? Ah, pequeños. Candil guardó el Botón en la bodega de trastos. Tráiganlo y deshago su encanto."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Entonces romperé todo lo que estorbe.",
+     "sig": [
+      18
+     ]
+    },
+    {
+     "quien": "pipa",
+     "texto": "Largo camino: a la bodega solo se llega por las grietas del muro.",
+     "sig": [
+      17
+     ]
+    }
+   ]
+  },
+  "16": {
+   "titulo": "Chispas en la barra",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Para llamar la atención de Mora harás un destello descomunal con el fuego, el aire y la tierra de los Apagados bajo la mesa."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Mora se asoma, molesta por el escándalo, y suelta un grito que te tira de espaldas."
+    },
+    {
+     "quien": "mora",
+     "texto": "¿Quién enciende fuegos en mi costurero? ¡Ah, pequeños! Busquen el Botón Mayor en la bodega y volverán a crecer."
+    }
+   ]
+  },
+  "17": {
+   "titulo": "El camino largo",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Mora no oye tu vocecita: irás tú. La bodega, bloqueada de trastos, solo se cruza por grietas, entre Apagados de llama, escarcha y viento."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Al salir de la grieta, un jinete enorme sobre un escarabajo ruge entre un coro de sombras."
+    },
+    {
+     "quien": "candil",
+     "texto": "Si Mora busca el Botón, lo encontraremos antes y la apagaremos para siempre."
+    }
+   ]
+  },
+  "18": {
+   "titulo": "Derrumbe de trastos",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "La bodega es un montón de trastos a punto de caer. Con fuerza bruta abrirás un camino, aplastando todo lo que moleste."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Entre el polvo ves un destello nacarado... y a un jinete sobre un escarabajo que te observa."
+    },
+    {
+     "quien": "candil",
+     "texto": "Llegas tarde, pequeño."
+    }
+   ]
+  },
+  "19": {
+   "titulo": "El rincón del costurero",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "El Botón Mayor debe estar entre los trastos. Pipa busca en un rincón mientras tú distraes a los Apagados que se lanzan sobre ti."
+    },
+    {
+     "quien": "pipa",
+     "texto": "¡Sigue tú, que yo busco!"
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Se oye «¡La tengo!», pero no es Pipa. Candil alza el Botón entre risas."
+    },
+    {
+     "quien": "candil",
+     "texto": "Mía es la luz, y mía será la casa."
+    },
+    {
+     "quien": "heroe",
+     "texto": "Pipa, no lo pierdas de vista. Esta pelea es nuestra."
+    }
+   ]
+  },
+  "20": {
+   "titulo": "El duelo bajo el candelabro",
+   "intro": [
+    {
+     "quien": "narrador",
+     "texto": "Sin más charla, cargas contra el duque. Los Apagados retroceden, ansiosos por ver una pelea del tamaño de un botón."
+    }
+   ],
+   "conclusion": [
+    {
+     "quien": "narrador",
+     "texto": "Candil cae con un chillido y le arrebatas el Botón Mayor. Los Apagados que quedan se disuelven como humo."
+    },
+    {
+     "quien": "mora",
+     "texto": "Un trato es un trato. Gracias, pequeños. Y que la luz siga encendida."
+    },
+    {
+     "quien": "narrador",
+     "texto": "El mundo cambia de perspectiva. Todo vuelve a su medida."
+    }
+   ]
+  }
+ }
+}

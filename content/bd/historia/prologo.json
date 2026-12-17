@@ -1,0 +1,38 @@
+{
+ "id": "prologo",
+ "titulo": "El hechizo torcido",
+ "lineas": [
+  {
+   "quien": "narrador",
+   "texto": "En el Jardín de la Hora Dorada, hasta los bichos hablan bajito cuando cae la tarde."
+  },
+  {
+   "quien": "narrador",
+   "texto": "Más allá de la cerca se alza la Casa Grande. En su desván vive Mora, la liebre hechicera que concede el título de héroe."
+  },
+  {
+   "quien": "narrador",
+   "texto": "Su hechizo de Medida da a cada aspirante el tamaño de su hazaña. Tú llegas con una mochila, mucho ánimo y ningún título."
+  },
+  {
+   "quien": "narrador",
+   "texto": "Cruzas el umbral. Mora levanta las orejas, la luz se vuelve violeta y alguien grita: «¡El Botón Mayor no está en su sitio!»"
+  },
+  {
+   "quien": "narrador",
+   "texto": "El hechizo se tuerce. La puerta se vuelve una montaña y tú quedas del tamaño de un botón."
+  },
+  {
+   "quien": "pipa",
+   "texto": "¡Psst, aquí abajo! Soy Pipa, grillo y cronista. A mí también me encogieron. Y no eres el primero."
+  },
+  {
+   "quien": "pipa",
+   "texto": "Sin el Botón Mayor nadie vuelve a su tamaño. Te presto remiendos útiles de mi morral; yo apunto tus hazañas. ¿Trato?"
+  },
+  {
+   "quien": "heroe",
+   "texto": "Trato. Vamos por ese botón."
+  }
+ ]
+}

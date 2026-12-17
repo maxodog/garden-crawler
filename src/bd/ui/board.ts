@@ -1,5 +1,5 @@
 import { parseKey, sameHex } from '../../engine/hex';
-import { COND_ICON } from '../describe';
+import { COND_ICO, svgIco } from './icons';
 import { areaOptions, controlMoveOptions, enemyShield, heroMoveOptions, heroShield, living, targetsInRange } from '../engine';
 import type { State } from '../engine';
 import type { Hex } from '../../engine/types';
@@ -57,7 +57,7 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
       const cond = t.hazard?.conditions?.[0];
       const img = cond === 'poison' ? 'veneno.png' : cond === 'wound' ? 'herida.png' : cond === 'muddle' ? 'aturdir.png' : 'trampa.png';
       out += `<image href="${ASSET(img)}" x="${c.x - 18}" y="${c.y - 18}" width="36" height="36" class="noev" style="image-rendering:pixelated"/>`;
-      out += `<text x="${c.x + 12}" y="${c.y + 20}" class="hz noev">${t.hazard?.damage ?? 1}${cond ? COND_ICON[cond] : ''}</text>`;
+      out += `<text x="${c.x + 6}" y="${c.y + 20}" class="hz noev">${t.hazard?.damage ?? 1}</text>${cond ? svgIco(COND_ICO[cond], c.x + 9, c.y + 9, 12) : ''}`;
     }
   }
   if (hl.moves.size || hl.area) for (const k of hl.moves) {
@@ -77,9 +77,8 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
       ${sprite(sp.file, sp.frames, c.x, c.y - 2, figSize(s, f.id === 'hero' ? 'hero' : f.defId), isHero ? sp.dur ?? 1 : 0.7, sp.px)}`;
     if (!isHero) out += `<text x="${c.x - 19}" y="${c.y - 13}" class="num">${f.n}</text>`;
     const sh = isHero ? heroShield(s) : enemyShield(s, f);
-    if (sh) out += `<text x="${c.x + 12}" y="${c.y - 12}" class="sh">🛡${sh}</text>`;
-    const cs = f.conditions.map((x) => COND_ICON[x.c]).join('');
-    if (cs) out += `<text x="${c.x - 18}" y="${c.y + 33}" class="cs">${cs}</text>`;
+    if (sh) out += svgIco('escudo', c.x + 6, c.y - 22, 12) + `<text x="${c.x + 19}" y="${c.y - 12}" class="sh">${sh}</text>`;
+    f.conditions.forEach((x, i) => (out += svgIco(COND_ICO[x.c], c.x - 18 + i * 12, c.y + 22, 12)));
     out += '</g>';
   }
   return `<svg class="map" viewBox="${minX} ${minY} ${maxX - minX} ${maxY - minY}">${out}</svg>`;

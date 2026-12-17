@@ -1,0 +1,26 @@
+{
+ "id": "final",
+ "titulo": "El tamaño justo",
+ "lineas": [
+  {
+   "quien": "narrador",
+   "texto": "Cuando el Botón Mayor vuelve a su sitio, la Casa Grande se encoge y el mundo recupera su medida."
+  },
+  {
+   "quien": "mora",
+   "texto": "Eso estuvo cerca. Gracias, pequeños. Todo lo que cruzaron cuenta como hazaña: ya tienen el tamaño que se ganaron."
+  },
+  {
+   "quien": "pipa",
+   "texto": "Mora me ofreció volver a mi talla. Le dije que no: desde aquí abajo se ven cosas que nadie anota."
+  },
+  {
+   "quien": "heroe",
+   "texto": "Pensé que me costaría volver a casa. Pero ahora sé que cualquier jardín es un reino, si se cruza de verdad."
+  },
+  {
+   "quien": "narrador",
+   "texto": "Al atardecer vuelves al Jardín de la Hora Dorada. Detrás de ti, Pipa lleva el cuaderno abierto. Esta aventura apenas empieza a contarse."
+  }
+ ]
+}
