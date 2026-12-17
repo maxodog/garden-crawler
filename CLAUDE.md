@@ -207,6 +207,15 @@ npm run dev       # servidor local: / = Garden Crawler, /bugs-dungeon/ = Bugs Du
   la pantalla los ofrece en «Puedes usar ahora»); ataque enemigo (`itemAsk` antes de la tirada, `answerItemAsk`).
   Tests en `src/bd/items.test.ts` (incluye partidas al azar con objetos).
 
+## Estado al 17-dic-2026 (equipo de agentes, fases 2–4)
+- Escenarios 1–20 transcritos (20 bichos, 26 objetos, reglas: placas, apariciones, campana, elemento inicial, lado B, `killAllAt`),
+  rutas por héroe en `next`; ids provisionales de héroes 3–6: `heroe-mente`, `heroe-inventor`, `heroe-hechicero`, `heroe-roca`.
+- Escenario 0 de práctica + `src/bd/tutorial.ts` y su pantalla («Aprender a jugar»); robot `playRobot` en `testkit.ts`.
+- Historia propia en `content/bd/historia/` (Hora Dorada, Botón Mayor, grillo Pipa, liebre Mora, Duque Candil) y pantallas en `src/bd/ui/story.ts`.
+- Íconos pixel propios (`gen/iconos.py`, `public/bd/iconos/`); bichos nuevos = variantes de color (`gen/recolor.py`), falta arte propio.
+- Letra: ligaduras desactivadas (Pixelify Sans dibuja «fi» como «A»).
+- Dudas de transcripción 6–20: `/mnt/project-files/fase4/dudas-escenarios-6-15.md` y campo `dudas` de cada JSON. Informes de QA: `docs/qa/informe-0[2-4].md`.
+
 ## Dudas abiertas para Max
 - Ninguna por ahora. Criterio confirmado por Max: solo cuentan las casillas con el contorno completo; las cortadas
   por el borde o bajo el arte no son casillas.

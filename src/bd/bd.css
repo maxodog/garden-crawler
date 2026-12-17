@@ -473,9 +473,9 @@ polygon.tile.tut-focus { outline: none; fill-opacity: 1; stroke: var(--c-gold); 
 .fig { pointer-events: none; } .fig .ring { pointer-events: all; }
 /* D-7 / D-8 cartas y objetos sin texto pisado ni cortado */
 .c-half:has(.mk) { padding-bottom: 20px; }
-.c-head b { overflow-wrap: anywhere; min-width: 0; }
+.c-head b { hyphens: manual; }
 .flip:has(.mark) .c-head { padding-right: 22px; }
-.item { min-width: 0; } .item b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.item { min-width: 0; } .item b { white-space: normal; overflow-wrap: break-word; hyphens: auto; line-height: 1.2; }
 @media (max-width: 480px) { .hand.sel .c-head b { font-size: 10px; } }
 /* D-2 casillas A/B más visibles sobre pisos claros */
 .mark-pt.dead .spawn-mark, .spawn-pt .spawn-mark { fill: rgba(200, 40, 40, .18); stroke-width: 3; opacity: .95; }
