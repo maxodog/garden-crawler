@@ -1,2 +1,3 @@
 button data-go=heroes
+button data-tutorial=
 button data-login=
