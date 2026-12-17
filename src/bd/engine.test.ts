@@ -26,6 +26,7 @@ import {
 } from './engine';
 import type { ModTable } from './types';
 import { toAxial } from './maps';
+import { UPGRADES } from './testkit';
 
 const ZERO: ModTable = Array.from({ length: 6 }, () => [{ m: '0' }, { m: '0' }, { m: '0' }]);
 const game = (n = 1, upgrades: string[] = [], seed = 7) => {
@@ -319,12 +320,9 @@ describe('animaciones de movimiento', () => {
 });
 
 describe('partidas completas al azar (no se rompe)', () => {
-  const UPG: Record<string, Record<number, string[]>> = {
-    tejon: { 1: [], 2: [], 3: ['muralla-de-puas'], 4: ['empellon'], 5: ['estampida'] },
-    comadreja: { 1: [], 2: [], 3: ['treta-larga'], 4: ['savia-ardiente'], 5: ['cepo-de-ramitas'] },
-  };
+  const UPG = UPGRADES;
   for (const hero of ['tejon', 'comadreja'])
-  for (const n of [1, 2, 3, 4, 5])
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 9, 10])
     it(`${hero}, escenario ${n}: 40 partidas con un jugador simple terminan sin errores`, () => {
       const upg = UPG[hero];
       let ends = 0;

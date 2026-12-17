@@ -1,0 +1,54 @@
+{
+  "id": "pensamiento-prestado",
+  "number": 7,
+  "name": "Pensamiento prestado",
+  "level": 2,
+  "layout": "pointy",
+  "map": [
+    ".2...",
+    "....",
+    ".xR..",
+    ".3R.",
+    ".Rd.H",
+    "..d.",
+    "..1m."
+  ],
+  "enemies": {
+    "1": "polilla-hechicera",
+    "2": "polilla-hechicera",
+    "3": "sapo-lugubre"
+  },
+  "hazards": {
+    "x": {
+      "damage": 1,
+      "conditions": [
+        "wound"
+      ]
+    },
+    "m": {
+      "damage": 1,
+      "conditions": [
+        "muddle"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "requiresHero": "heroe-mente",
+  "intro": "El rey quiere que le ayudes con la plaga, pero tú no viniste a hacerle favores: de noche te acercas al montaplatos y despejas el camino con la mente.",
+  "outro": "Sin nadie en pie, doblegas la voluntad del guardia caído más cercano y abres la entrada al montaplatos. El Coleccionista comenta, admirado, que solo hay una forma de saber qué hay arriba.",
+  "next": [
+    {
+      "scenario": 8
+    }
+  ],
+  "items": [
+    "gota-de-elixir-sanador"
+  ],
+  "ref": "Recursos base #116 (mapa) y #115 (carta)",
+  "dudas": [
+    "Foto #116: las casillas de los bordes derecho e inferior (cristal azul, dedal plateado) no se contaron por estar cortadas. Los dos huecos morados se tomaron como terreno difícil (d); si son otra cosa, avisar.",
+    "La trampa de zarza no muestra daño impreso: se supuso 1 + herida. La trampa de hongos blancos: 1 + aturdir.",
+    "Es solo para el héroe equivalente a Mindthief (id provisional «heroe-mente»); aún no existe."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "gota-de-elixir-elemental",
+  "name": "Gota de elixir elemental",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "createElements",
+      "count": 2
+    }
+  ],
+  "text": "En tu turno, creas 2 elementos comodín (cada uno vale como cualquier elemento) para esta ronda.",
+  "scenario": 10,
+  "ref": "Recursos base #123 abajo"
+}

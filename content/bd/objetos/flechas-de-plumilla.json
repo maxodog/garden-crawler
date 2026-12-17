@@ -1,0 +1,29 @@
+{
+  "id": "flechas-de-plumilla",
+  "name": "Flechas de plumilla",
+  "slot": "pocket",
+  "use": "passive",
+  "when": "yourRangedAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "consume": [
+        {
+          "elements": [
+            "fire",
+            "air"
+          ],
+          "pierce": 1,
+          "range": 1
+        }
+      ]
+    }
+  ],
+  "text": "En tu ataque a distancia contra un solo objetivo, gasta fuego o aire para sumar +1 de alcance y Perforar 1.",
+  "scenario": 6,
+  "ref": "Recursos base #118 abajo",
+  "notas": [
+    "El +1 de alcance no está soportado por el motor aún; solo se aplica Perforar 1."
+  ]
+}

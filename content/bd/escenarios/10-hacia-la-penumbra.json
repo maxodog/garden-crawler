@@ -1,0 +1,57 @@
+{
+  "id": "hacia-la-penumbra",
+  "number": 10,
+  "name": "Hacia la penumbra",
+  "level": 3,
+  "layout": "flat",
+  "map": [
+    "    R ",
+    "  ....",
+    " ..p3.",
+    ".H.R.",
+    "..R.",
+    "R.2p",
+    "1..R",
+    "..."
+  ],
+  "enemies": {
+    "1": "sapo-lugubre",
+    "2": "sapo-lugubre",
+    "3": "escarabajo-tenaza"
+  },
+  "hazards": {
+    "p": {
+      "damage": 1,
+      "conditions": [
+        "poison"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [
+    "Todos los monstruos empiezan con oscuridad infundida."
+  ],
+  "startElements": [
+    "dark"
+  ],
+  "intro": "Cayó la noche y arriba está demasiado oscuro. El Coleccionista susurra que muchos demonios persiguen a la hechicera, y se ven movimientos de más plagas.",
+  "outro": "A la luz de la luna aparece la ventana, tras una puerta: hay que trepar a una cómoda y de ahí a la posada. «Fácil», dice el Coleccionista; tú lo dudas.",
+  "next": [
+    {
+      "hero": "heroe-inventor",
+      "scenario": 12
+    },
+    {
+      "scenario": 11
+    }
+  ],
+  "items": [
+    "gota-de-elixir-elemental"
+  ],
+  "ref": "Recursos base #124 (mapa) y #123 (carta)",
+  "dudas": [
+    "Foto #124 (lado plano): se leyó con el ancho de columna de la cuadrícula; revisar las filas 1 y 7 y los bordes derecho/inferior.",
+    "Regla «los monstruos empiezan con un elemento infundido»: se modeló como una infusión de oscuridad que dura hasta que se gaste (no se renueva por ronda). Confirmar con la carta física.",
+    "El héroe equivalente a Tinkerer usa el id provisional «heroe-inventor»."
+  ]
+}

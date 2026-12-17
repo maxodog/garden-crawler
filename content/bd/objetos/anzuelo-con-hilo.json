@@ -1,0 +1,18 @@
+{
+  "id": "anzuelo-con-hilo",
+  "name": "Anzuelo con hilo",
+  "slot": "hand",
+  "use": "spent",
+  "when": "yourRangedAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "pierce": 2,
+      "pull": 2
+    }
+  ],
+  "text": "En tu ataque a distancia, suma Perforar 2 y Atraer 2.",
+  "scenario": 8,
+  "ref": "Recursos base #113 abajo"
+}

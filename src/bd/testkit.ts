@@ -28,8 +28,8 @@ import {
 } from './engine';
 
 export const UPGRADES: Record<string, Record<number, string[]>> = {
-  tejon: { 1: [], 2: [], 3: ['muralla-de-puas'], 4: ['empellon'], 5: ['estampida'] },
-  comadreja: { 1: [], 2: [], 3: ['treta-larga'], 4: ['savia-ardiente'], 5: ['cepo-de-ramitas'] },
+  tejon: { 1: [], 2: [], 3: ['muralla-de-puas'], 4: ['empellon'], 5: ['estampida'], 6: ['empellon'], 7: ['estampida'], 8: ['muralla-de-puas', 'empellon'], 9: ['empellon', 'estampida'], 10: ['raiz-enganchadora', 'estampida'] },
+  comadreja: { 1: [], 2: [], 3: ['treta-larga'], 4: ['savia-ardiente'], 5: ['cepo-de-ramitas'], 6: ['treta-larga'], 7: ['savia-ardiente'], 8: ['treta-larga', 'finta-de-duelo'], 9: ['savia-ardiente', 'cepo-de-ramitas'], 10: ['finta-de-duelo', 'treta-larga'] },
 };
 
 /** Una acción del jugador al azar sobre el estado (siempre avanza). */

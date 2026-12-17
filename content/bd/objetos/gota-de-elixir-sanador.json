@@ -1,0 +1,17 @@
+{
+  "id": "gota-de-elixir-sanador",
+  "name": "Gota de elixir sanador",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "heal",
+      "value": 3,
+      "self": true
+    }
+  ],
+  "text": "En tu turno, te curas 3. Se pierde al usarla.",
+  "scenario": 7,
+  "ref": "Recursos base #115 abajo"
+}

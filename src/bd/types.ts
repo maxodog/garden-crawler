@@ -72,7 +72,11 @@ export type BdEffect =
   /** Ventaja en todos tus ataques. */
   | { type: 'advantage'; duration?: Duration }
   /** Controlar a un enemigo a distancia ≤ range: mover N y luego recibe los estados. */
-  | { type: 'control'; range: number; move: number; conditions?: BdCondition[] };
+  | { type: 'control'; range: number; move: number; conditions?: BdCondition[] }
+  /** Objeto: suma o resta `value` a tu iniciativa recién fijada. */
+  | { type: 'initiativeShift'; value: number }
+  /** Objeto: crea `count` elementos comodín (valen como cualquiera) hasta el fin de la ronda. */
+  | { type: 'createElements'; count: number };
 
 export type BdHalf = { effects: BdEffect[]; lost?: boolean; active?: Duration };
 export type BdSide = { name: string; initiative: number; element?: BdElement; top: BdHalf; bottom: BdHalf };
@@ -130,11 +134,12 @@ export type BdItem = {
   slot: 'hand' | 'twoHands' | 'pocket';
   use: 'spent' | 'lost' | 'passive';
   /** Cuándo se puede usar. */
-  when: 'yourTurn' | 'yourAttack' | 'yourMeleeAttack' | 'yourMove' | 'enemyAttack';
+  when: 'yourTurn' | 'yourAttack' | 'yourMeleeAttack' | 'yourRangedAttack' | 'yourMove' | 'enemyAttack' | 'afterInitiative';
   effects: BdEffect[] | { control: { range: number; effects: BdEffect[] } } | { removeNegativeCondition: true; consume: BdElement[] };
   text: string;
   scenario: number;
   ref?: string;
+  notas?: string[];
 };
 
 export type BdHazard = { damage: number; conditions?: BdCondition[] };
@@ -148,7 +153,14 @@ export type BdScenario = {
   map: string[];
   enemies: Record<string, string>;
   hazards?: Record<string, BdHazard>;
-  goal: 'killAll';
+  /** killAll = derrotar a todos; visitTiles = terminar al menos un turno en cada casilla de `goalTiles`. */
+  goal: 'killAll' | 'visitTiles';
+  /** Letras mayúsculas del mapa (una casilla cada una) que hay que pisar al terminar un turno (goal visitTiles). */
+  goalTiles?: string[];
+  /** Aparición de enemigos al empezar cada ronda desde `fromRound` (por defecto 2): uno si hay menos de `max`, en el siguiente punto. */
+  spawns?: { enemy: string; points: string[]; max: number; fromRound?: number };
+  /** Elementos infundidos al empezar el escenario (siguen hasta que se gasten). */
+  startElements?: BdElement[];
   specialRules: string[];
   requiresHero?: string;
   intro: string;
@@ -199,10 +211,14 @@ export type Fx =
   | { n: number; t: 'cond'; id: string; c: BdCondition; op: 'add' | 'refresh' | 'remove' | 'expire'; source?: string }
   | { n: number; t: 'shield'; id: string; value: number; op: 'gain' | 'absorb' | 'end'; absorbed?: number }
   | { n: number; t: 'retaliate'; id: string; value: number; range: number; op: 'gain' | 'end' }
-  | { n: number; t: 'element'; key: string; el: BdElement; op: 'infuse' | 'consume' | 'refresh'; source: 'card' | 'enemy' | 'item'; by?: string }
+  | { n: number; t: 'element'; key: string; el: BdElement; op: 'infuse' | 'consume' | 'refresh'; source: 'card' | 'enemy' | 'item' | 'rule'; by?: string }
   | { n: number; t: 'bonus'; id: string; kind: BonusKind; value?: number; op: 'gain' | 'use' | 'end' }
   | { n: number; t: 'item'; itemId: string; op: 'use' | 'spent' | 'lost' | 'recovered' }
   | { n: number; t: 'card'; cardId: string; from: CardZone; to: CardZone; side: 'A' | 'B' }
   | { n: number; t: 'rest'; kind: 'short' | 'long' | 'skip'; lost?: string }
   | { n: number; t: 'skip'; id: string; why: 'disarm' | 'immobilize' | 'invisible' | 'noPath' }
+  /** Un enemigo aparece por una regla del escenario (spawns). */
+  | { n: number; t: 'spawn'; id: string; defId: string; pos: Hex; point: string }
+  /** El héroe terminó su turno en una casilla objetivo; `left` = las que faltan. */
+  | { n: number; t: 'plate'; hex: string; ch: string; left: number }
   | { n: number; t: 'end'; result: 'objective' | 'won' | 'lost'; why?: string };

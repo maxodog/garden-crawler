@@ -20,8 +20,8 @@ const mods = load(import.meta.glob<{ base: ModTable; enemigos: Record<string, Mo
 const isTable = (t: ModTable) => t.length === 6 && t.every((row) => row.length === 3);
 
 describe('escenarios equivalentes', () => {
-  it('están el 1 al 5 en orden, con nivel que no baja', () => {
-    expect(scenarios.map((s) => s.number)).toEqual([1, 2, 3, 4, 5]);
+  it('están el 1 al 10 en orden, con nivel que no baja', () => {
+    expect(scenarios.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (let i = 1; i < scenarios.length; i++) expect(scenarios[i].level).toBeGreaterThanOrEqual(scenarios[i - 1].level);
   });
 
@@ -61,7 +61,8 @@ describe('escenarios equivalentes', () => {
       });
 
       it('objetos y siguientes escenarios válidos', () => {
-        expect(sc.items).toHaveLength(2);
+        expect(sc.items.length).toBeGreaterThanOrEqual(1);
+        expect(sc.items.length).toBeLessThanOrEqual(2);
         for (const id of sc.items) expect(items[id]?.scenario, id).toBe(sc.number);
         expect(sc.next.length).toBeGreaterThan(0);
         expect(sc.next.at(-1)!.hero).toBeUndefined();

@@ -1,0 +1,43 @@
+{
+  "id": "cuesta-arriba",
+  "number": 8,
+  "name": "Cuesta arriba",
+  "level": 3,
+  "layout": "pointy",
+  "map": [
+    "P.A.1",
+    ".R..P",
+    "B.2.R",
+    "..R.P",
+    "PH.C."
+  ],
+  "enemies": {
+    "1": "mariposa-acida",
+    "2": "ciempies-ponzonoso"
+  },
+  "goal": "visitTiles",
+  "goalTiles": [
+    "P"
+  ],
+  "specialRules": [],
+  "spawns": {
+    "enemy": "ciempies-ponzonoso",
+    "points": [
+      "A",
+      "B",
+      "C"
+    ],
+    "max": 3
+  },
+  "intro": "El rastrillo del montaplatos cruje al abrirse y hay más bichos anidando. Para poner en marcha el elevador hay que pisar los interruptores del suelo.",
+  "outro": "El último mecanismo encaja y el montaplatos sube con un temblor. Falta encontrar la ventana hacia la posada, y algo te dice que habrá más monstruos.",
+  "next": [
+    {
+      "scenario": 10
+    }
+  ],
+  "items": [
+    "anzuelo-con-hilo"
+  ],
+  "ref": "Recursos base #114 (mapa) y #113 (carta)"
+}

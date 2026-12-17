@@ -1,0 +1,50 @@
+{
+  "id": "limpieza-de-la-despensa",
+  "number": 6,
+  "name": "Limpieza de la despensa",
+  "level": 2,
+  "layout": "pointy",
+  "map": [
+    " R3...",
+    "R....",
+    " ..p.2",
+    "R1.R.",
+    " .....",
+    "..R..",
+    " ..H.."
+  ],
+  "enemies": {
+    "1": "rata-mosquera",
+    "2": "mariposa-acida",
+    "3": "rata-de-desague"
+  },
+  "hazards": {
+    "p": {
+      "damage": 1,
+      "conditions": [
+        "poison"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "El Rey Dedal te saca de la arena y te lleva a la despensa trasera: está infestada, y si la limpias te abrirá paso hacia el montaplatos.",
+  "outro": "Los bichos que quedan huyen hacia las paredes. El rey promete guiarte al montaplatos, aunque avisa de que arriba también hay plaga y de que los últimos en subir no volvieron muy enteros.",
+  "next": [
+    {
+      "hero": "comadreja",
+      "scenario": 9
+    },
+    {
+      "scenario": 8
+    }
+  ],
+  "items": [
+    "flechas-de-plumilla"
+  ],
+  "ref": "Recursos base #117 (mapa) y #118 (carta)",
+  "dudas": [
+    "Foto #117: el borde izquierdo de las filas 0 y 1 (canasto) y el borde derecho de las filas 1, 3, 5 son difíciles de leer: se contaron solo las casillas con el contorno completo. El canasto ocupa 2 casillas (fila 0 col 1 y fila 1 col 0) como obstáculo.",
+    "Se supone que la trampa de la foto es de daño 1 con veneno (se lee «1» y el ícono de veneno)."
+  ]
+}

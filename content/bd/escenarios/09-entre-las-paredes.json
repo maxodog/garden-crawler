@@ -1,0 +1,48 @@
+{
+  "id": "entre-las-paredes",
+  "number": 9,
+  "name": "Entre las paredes",
+  "level": 3,
+  "layout": "flat",
+  "map": [
+    "    4 ",
+    "  p.RR",
+    ".3R...",
+    ".Rd.R.",
+    "...R.d",
+    "2R.p1.",
+    " ..R..",
+    "   . H"
+  ],
+  "enemies": {
+    "1": "raton-de-pared",
+    "2": "raton-de-pared",
+    "3": "raton-de-pared",
+    "4": "raton-de-pared"
+  },
+  "hazards": {
+    "p": {
+      "damage": 1,
+      "conditions": [
+        "poison"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "Miras el montaplatos y lo piensas mejor: tu instinto señala una grieta en el muro que te llevará adonde quieres. Ya no importa el camino obvio.",
+  "outro": "Claro que había monstruos en la pared: los hay en todas partes. Lo importante es que subiste al segundo piso y el Coleccionista por fin dejó de quejarse. Solo falta la ventana hacia la posada.",
+  "next": [
+    {
+      "scenario": 10
+    }
+  ],
+  "items": [
+    "rueda-dentada"
+  ],
+  "ref": "Recursos base #112 (mapa) y #111 (carta)",
+  "dudas": [
+    "Foto #112 (lado plano): los bordes del fondo y de la derecha se dedujeron de la cuadrícula; revisar la fila 7 (solo 2 casillas) y la columna 5.",
+    "Las telarañas moradas se tomaron como terreno difícil (d)."
+  ]
+}

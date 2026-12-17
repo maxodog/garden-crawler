@@ -97,7 +97,7 @@ describe('vida nunca negativa y agotamiento', () => {
   it('en 200 partidas al azar la vida siempre está entre 0 y el máximo', () => {
     let lost = 0;
     for (const hero of ['tejon', 'comadreja'])
-      for (const n of [1, 2, 3, 4, 5])
+      for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
         for (let seed = 1; seed <= 20; seed++) {
           const { s } = playRandom(hero, n, seed, {}, (st) => {
             expect(st.hero.hp).toBeGreaterThanOrEqual(0);

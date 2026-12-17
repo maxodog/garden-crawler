@@ -1,0 +1,16 @@
+{
+  "id": "rueda-dentada",
+  "name": "Rueda dentada",
+  "slot": "pocket",
+  "use": "spent",
+  "when": "afterInitiative",
+  "effects": [
+    {
+      "type": "initiativeShift",
+      "value": 10
+    }
+  ],
+  "text": "Al fijar la iniciativa, súmale o réstale 10.",
+  "scenario": 9,
+  "ref": "Recursos base #111 abajo"
+}
