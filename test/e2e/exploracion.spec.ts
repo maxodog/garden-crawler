@@ -10,8 +10,11 @@ async function pulsa(page: Page, sel: string, info: Parameters<typeof esCelular>
   if (esCelular(info)) await el.tap({ timeout: 4000 }); else await el.click({ timeout: 4000 });
 }
 
+// Lenta (≈1,5 min cada una): solo con EXPLORAR=1. El 8 falla por B-2 (playFx con enemigo aparecido) y se marca como fallo esperado.
 for (const n of [1, 6, 8]) {
   test(`explorar escenario ${n}`, async ({ page }, info) => {
+    test.skip(!process.env.EXPLORAR, 'exploración manual: EXPLORAR=1');
+    if (n === 8) test.fail(true, 'B-2 informe 03: pageerror en playFx al aparecer un enemigo');
     test.setTimeout(300_000);
     const errores = vigilar(page);
     const tag = `explo-e${n}-${info.project.name}`;

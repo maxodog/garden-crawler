@@ -5,7 +5,8 @@
 import { test, expect } from '@playwright/test';
 import { esqueleto, quietud, sembrar, toca, vigilar } from './helpers';
 
-const OPC = { animations: 'disabled' as const, maxDiffPixelRatio: 0.005, fullPage: false };
+// 2 %: los sprites en reposo se animan por pasos y su cuadro cambia entre corridas (la diferencia medida es ≈1 %, solo bichos y héroe).
+const OPC = { animations: 'disabled' as const, maxDiffPixelRatio: 0.02, fullPage: false };
 
 test('pantallas actuales: portada, héroe, etapas, preparación, selección, turno, mover', async ({ page }, info) => {
   const errores = vigilar(page);
