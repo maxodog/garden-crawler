@@ -98,12 +98,15 @@ export function save() {
 }
 
 import { iconize } from './icons';
-export function toast(msg: string) {
+/** Aviso breve. `top`: arriba, bajo la cabecera (no tapa la mano); se cierra con un toque. */
+export function toast(msg: string, top = false) {
   const t = document.createElement('div');
-  t.className = 'toast';
+  t.className = top ? 'toast top' : 'toast';
   t.innerHTML = iconize(esc(msg));
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2200);
+  const close = () => t.remove();
+  if (top) t.onclick = close;
+  setTimeout(close, top ? 5000 : 2200);
 }
 
 export const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

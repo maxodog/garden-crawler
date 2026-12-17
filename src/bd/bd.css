@@ -445,3 +445,40 @@ polygon.tile.tut-focus { outline: none; fill-opacity: 1; stroke: var(--c-gold); 
 /* Polvo inestable: giro de orientación */
 .rot { display: flex; align-items: center; gap: 4px; justify-content: center; flex-wrap: wrap; }
 .rot .chip { min-width: 40px; min-height: 44px; padding: 0 6px; }
+
+/* ===================== Fase 4d: arreglos de QA ===================== */
+/* D-3 leyenda: muestras de casilla */
+.sw { display: inline-block; width: 16px; height: 18px; flex: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.sw-diff { background: #9a5ac8; } .sw-spawn { background: var(--c-foe); } .sw-plate { background: #e24b3b; }
+.sw::after { content: ''; display: block; margin: 3px; height: 12px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--c-paper); }
+/* D-2 casillas con letra */
+.mark-pt.plain .spawn-mark { stroke: #ffd65a; }
+.mark-pt .spawn-lbl { font-size: 11px; }
+/* D-4 aviso arriba, fuera de la mano */
+.toast.top { bottom: auto; top: calc(var(--top-h) + 8px); max-width: min(92vw, 520px); text-align: center; font-size: 14px; cursor: pointer; z-index: 30; animation: screen-in var(--t-micro) ease-out; }
+/* D-6 objetivo en dos líneas */
+.top { height: auto; min-height: var(--top-h); }
+@media (max-width: 480px) { .top .goal { font-size: 12px; line-height: 1.1; } }
+.top .goal { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) { .top .goal { font-size: 16px; } }
+/* D-5 orientación del área */
+.areas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.area-opt { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; justify-content: center; }
+.area-opt .ar { display: inline-block; font-size: 30px; line-height: 1; color: #c0392b; transition: transform .2s; }
+.area-opt.on .ar { color: #fff; }
+.tn { display: inline-block; min-width: 18px; padding: 0 3px; border-radius: 9px; background: var(--c-ink); color: #fff; font: 700 12px var(--font-title); text-align: center; }
+.tile.area, .tile.area-prev { stroke: #ff4d4d; stroke-width: 4; filter: drop-shadow(0 0 3px #ff4d4d); }
+.tile.area-prev { stroke-dasharray: 5 3; }
+/* D-11 solo el círculo del bicho recibe toques, no la tira de sprites */
+.fig { pointer-events: none; } .fig .ring { pointer-events: all; }
+/* D-7 / D-8 cartas y objetos sin texto pisado ni cortado */
+.c-half:has(.mk) { padding-bottom: 20px; }
+.c-head b { overflow-wrap: anywhere; min-width: 0; }
+.flip:has(.mark) .c-head { padding-right: 22px; }
+.item { min-width: 0; } .item b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+@media (max-width: 480px) { .hand.sel .c-head b { font-size: 10px; } }
+/* D-2 casillas A/B más visibles sobre pisos claros */
+.mark-pt.dead .spawn-mark, .spawn-pt .spawn-mark { fill: rgba(200, 40, 40, .18); stroke-width: 3; opacity: .95; }
+.mark-pt.plain .spawn-mark { fill: rgba(255, 214, 90, .15); }
+/* D-9 historia en PC: usa el ancho */
+@media (min-width: 900px) { .story { max-width: min(1240px, 100vw); padding: 18px 28px 22px; } .st-text { font-size: 25px; line-height: 1.4; } .st-box { padding: 16px 24px; min-height: 190px; } .st-name { font-size: 15px; } .st-title { font-size: 15px; } .st-fig { width: 280px; height: 280px; } .story.narr .st-fig.hero { width: 340px; height: 340px; } .st-next { min-width: 180px; } }

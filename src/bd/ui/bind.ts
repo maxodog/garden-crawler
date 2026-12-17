@@ -329,6 +329,14 @@ export function bind() {
       p.index += 1;
       advancePick();
     };
+  for (const b of q('[data-area]')) {
+    const show = (on: boolean) => {
+      const hs = (b.dataset.hexes ?? '').split(' ');
+      for (const el of document.querySelectorAll<SVGElement>('svg.map polygon[data-hex]')) el.classList.toggle('area-prev', on && hs.includes(el.dataset.hex!));
+    };
+    b.onmouseenter = b.onfocus = () => show(true);
+    b.onmouseleave = b.onblur = () => show(false);
+  }
   for (const b of q('[data-area]'))
     b.onclick = () => {
       const p = ui.pick!;

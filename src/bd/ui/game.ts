@@ -1,3 +1,4 @@
+import { parseKey } from '../../engine/hex';
 import { objective } from '../api';
 import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from '../describe';
 import { flipCandidates, moveItems, splashOptions, DIFFICULTIES, initiativeItems, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
@@ -6,6 +7,7 @@ import { ASSET } from './assets';
 import { esc, ui } from './state';
 import type { Pick } from './state';
 import { SLOT_ICON, itemHtml } from './screens';
+import { center } from './board';
 import { heroTurnInput, highlights, lookOf, mapHtml, moveValue, previewState } from './board';
 import { cardHtml, flipHtml } from './hand';
 import type { CardPlay } from './hand';
@@ -18,7 +20,7 @@ export const objectiveText = (s: State): string => objective(s).text;
 
 const legendHtml = () => {
   const l = legendKinds();
-  return l.length ? `<div class="legend">${l.map((x) => `<button class="lg" data-legend="${x.k}" aria-label="${esc(x.label)}">${x.img ? `<img class="lg-img" src="${ASSET(x.img)}" alt="">` : ''}${esc(x.label)}</button>`).join('')}</div>` : '';
+  return l.length ? `<div class="legend">${l.map((x) => `<button class="lg" data-legend="${x.k}" aria-label="${esc(x.label)}">${x.img ? `<img class="lg-img" src="${ASSET(x.img)}" alt="">` : x.sw ? `<i class="sw sw-${x.sw}"></i>` : ''}${esc(x.label)}</button>`).join('')}</div>` : '';
 };
 
 const SPEEDS: Record<number, string> = { 1: '1×', 2: '2×', 3: '⚡' };
@@ -216,7 +218,7 @@ export function pickHtml(s: State, p: Pick): string {
   else if (eff.type === 'attack' && eff.area) {
     const o = areaOptions(previewState(s, p), eff.area);
     ask = o.length
-      ? `Elige la orientación del área: ${o.map((x, i) => `<button class="chip ${p.choices[p.index]?.area === i ? 'on' : ''}" data-area="${i}">${i + 1}: ${x.targets.map((t) => figure(s, t).n).join('+')}</button>`).join(' ')}`
+      ? `Elige hacia dónde apunta el área (toca o pasa por encima para verla en el mapa):<div class="areas">${o.map((x, i) => `<button class="chip area-opt ${p.choices[p.index]?.area === i ? 'on' : ''}" data-area="${i}" data-hexes="${x.hexes.join(' ')}" aria-label="Área ${i + 1}: golpea a ${x.targets.map((t) => figure(s, t).n).join(' y ')}"><span class="ar" style="transform:rotate(${areaAngle(s, p, x.hexes)}deg)">➤</span>${x.targets.map((t) => `<b class="tn">${figure(s, t).n}</b>`).join('')}</button>`).join('')}</div>`
       : 'No hay enemigos al alcance del área.';
   } else if (eff.type === 'attack' && eff.allAdjacent) ask = 'Ataca a todos los enemigos adyacentes.';
   else if (eff.type === 'attack')
@@ -232,4 +234,13 @@ export function pickHtml(s: State, p: Pick): string {
     <div class="row"><button class="btn alt" data-cancel>Cancelar</button>
     ${needs ? '<button class="btn alt" data-skip>Saltar</button>' : ''}
     <button class="btn" data-next ${eff.type === 'attack' && eff.area && p.choices[p.index]?.area === undefined ? 'disabled' : ''}>${needs && !p.choices[p.index] ? 'Continuar' : 'Aceptar'}</button></div>`;
+}
+
+/** Ángulo (grados, 0 = derecha) desde el héroe hacia el centro de las casillas del área. */
+function areaAngle(s: State, p: Pick, hexes: string[]): number {
+  const h = center(s, previewState(s, p).hero.pos);
+  const cs = hexes.filter((k) => s.tiles[k]).map((k) => center(s, parseKey(k)));
+  if (!cs.length) return 0;
+  const x = cs.reduce((a, c) => a + c.x, 0) / cs.length - h.x, y = cs.reduce((a, c) => a + c.y, 0) / cs.length - h.y;
+  return Math.round((Math.atan2(y, x) * 180) / Math.PI);
 }

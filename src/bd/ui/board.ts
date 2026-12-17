@@ -3,6 +3,9 @@ import { COND_ICO, svgIco } from './icons';
 import { targetsFor } from '../api';
 import { areaOptions, controlMoveOptions, enemyShield, heroMoveOptions, heroShield, itemMoveBonus, living, splashOptions, targetsInRange } from '../engine';
 import { objective } from '../api';
+import { parseMap } from '../maps';
+import { bdContent } from '../content';
+import { key as hexKey } from '../../engine/hex';
 import type { State } from '../engine';
 import type { Hex } from '../../engine/types';
 import { ASSET, FALLBACK_LOOK, FLOOR, HERO_SPRITE, SPRITE, obstaclesOf } from './assets';
@@ -103,6 +106,15 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
     const c = center(s, parseKey(k));
     out += `<g class="spawn-pt noev" data-spawn="${k}"><polygon points="${corners(s, parseKey(k), S - 5)}" class="spawn-mark"/><text x="${c.x}" y="${c.y + 3}" class="spawn-lbl">${'ABCDEF'[i] ?? i + 1}</text></g>`;
   });
+  // Casillas con letra que el mapa nombra en el objetivo o en los avisos (A, B…): se rotulan todas, aunque ninguna regla las dibuje aún.
+  const drawn = new Set<string>([goal.kind === 'killAllAt' ? goal.tile : '', ...(s.rules?.spawn?.points ?? []), ...(s.rules?.plates ?? []).map((p) => p.key), bell?.key ?? '']);
+  const dead = new Set((s.rules?.spawnAt?.spawns ?? []).map((x) => x.point));
+  for (const [ch, h] of Object.entries(parseMap(bdContent.scenarios[s.scenario.number]).marks)) {
+    const k = hexKey(h);
+    if (drawn.has(k) || !s.tiles[k]) continue;
+    const c = center(s, h);
+    out += `<g class="spawn-pt mark-pt noev ${dead.has(k) ? 'dead' : 'plain'}" data-mark="${k}"><polygon points="${corners(s, h, S - 5)}" class="spawn-mark"/><text x="${c.x}" y="${c.y + 3}" class="spawn-lbl">${ch}</text></g>`;
+  }
   if (hl.moves.size || hl.area) for (const k of hl.moves) {
     const c = center(s, parseKey(k));
     out += `<circle cx="${c.x}" cy="${c.y}" r="5" class="dot noev"/>`;

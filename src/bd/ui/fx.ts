@@ -280,6 +280,13 @@ export async function playFx(s: State, list: Fx[]) {
       popup(svg, c.x, c.y - 14, e.left > 0 ? `${e.left}` : '✔', 'heal');
       await wait(500 * FAST());
       g?.classList.remove('pop');
+    } else if (e.t === 'card' && e.from === e.to) {
+      // Volteo de una carta por un objeto (de A a B o al revés): giro corto de la carta y un aviso sobre el héroe.
+      const cs = [...document.querySelectorAll<HTMLElement>(`[data-card="${e.cardId}"], [data-cid="${e.cardId}"]`)];
+      for (const c of cs) void c.animate([{ transform: 'rotateY(90deg) scale(1.08)', filter: 'brightness(1.5)' }, { transform: 'rotateY(0) scale(1)', filter: 'none' }], { duration: 320 * FAST(), easing: 'ease-out' });
+      const p = at('hero');
+      popup(svg, p.x, p.y - 22, '', 'heal', 'girar');
+      await wait(340 * FAST());
     } else if (e.t === 'heal') {
       const p = at(e.id);
       popup(svg, p.x, p.y - 18, '+', 'heal');
