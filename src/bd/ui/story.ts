@@ -4,7 +4,7 @@ import { bdContent } from '../content';
 import { markScene, nextAfter } from '../campaign';
 import { PERSONAJES, SCENE, sceneData, sceneLines } from './historia';
 import type { Line, Persona } from './historia';
-import { ASSET, FLOOR, HERO_SPRITE, tejonLook } from './assets';
+import { ASSET, FLOOR, HD, HERO_SPRITE, tejonLook } from './assets';
 import { iconUrl } from './icons';
 import { esc, currentHero, loadProgress, saveProgress, ui, root } from './state';
 import { render } from './actions';
@@ -74,7 +74,7 @@ function figure(p: Persona, cls: string): string {
 }
 const heroFigure = (cls: string) => {
   const look = HERO_SPRITE[currentHero()] ?? tejonLook;
-  return `<div class="st-fig hero ${cls}"><div class="st-spr hspr" style="background-image:url(${ASSET(look.file)})"></div></div>`;
+  return `<div class="st-fig hero ${cls}"><div class="st-spr hspr" style="background-image:url(${ASSET(HD(look.file))})"></div></div>`;
 };
 
 const BG = (id: string) => {

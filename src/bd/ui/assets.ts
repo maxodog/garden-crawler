@@ -20,10 +20,11 @@ export const ROUTE: Record<string, string> = { tejon: '1 → 2 → 4 → 5', com
 export type Strip = { file: string; frames: number; px?: number };
 export type Look = Strip & { atk: Strip; die?: Strip; run?: Strip; atkScale?: number; size?: number; dur?: number };
 export const bug = (name: string, idle: number, atk: number, die: number): Look => ({
-  file: `bicho-${name}.png`,
+  file: `t/bicho-${name}.png`,
   frames: idle,
-  atk: { file: `bicho-${name}-ataque.png`, frames: atk },
-  die: { file: `bicho-${name}-muere.png`, frames: die },
+  px: 40,
+  atk: { file: `t/bicho-${name}-ataque.png`, frames: atk, px: 40 },
+  die: { file: `t/bicho-${name}-muere.png`, frames: die, px: 40 },
 });
 export const SPRITE: Record<string, Look> = {
   'hormiga-guardiana': bug('langosta', 12, 8, 14),
@@ -49,21 +50,21 @@ export const SPRITE: Record<string, Look> = {
   'trasgo-de-rafaga': bug('trasgo-rafaga', 12, 8, 14),
 };
 export const OBSTACLES: Record<number, string[]> = {
-  1: ['barril.png', 'canasto.png', 'urna.png'],
-  2: ['roca.png', 'manzanas.png', 'roca2.png'],
-  3: ['costillas.png', 'calavera.png', 'roca2.png'],
-  4: ['roca.png', 'maceta.png'],
-  5: ['fruta.png', 'manzanas.png', 'canasto.png'],
-  6: ['canasto.png', 'barril.png', 'manzanas.png'],
-  7: ['urna.png', 'maceta.png', 'roca2.png'],
+  1: ['t/barril.png', 't/canasto.png', 't/urna.png'],
+  2: ['roca.png', 't/manzanas.png', 'roca2.png'],
+  3: ['costillas.png', 't/calavera.png', 'roca2.png'],
+  4: ['roca.png', 't/maceta.png'],
+  5: ['t/fruta.png', 't/manzanas.png', 't/canasto.png'],
+  6: ['t/canasto.png', 't/barril.png', 't/manzanas.png'],
+  7: ['t/urna.png', 't/maceta.png', 'roca2.png'],
   8: ['roca.png', 'roca2.png', 'costillas.png'],
-  9: ['roca2.png', 'calavera.png', 'costillas.png'],
-  10: ['calavera.png', 'roca.png', 'urna.png'],
-  11: ['canasto.png', 'urna.png', 'maceta.png'],
-  12: ['barril.png', 'roca2.png', 'costillas.png'],
-  13: ['manzanas.png', 'maceta.png', 'roca.png'],
-  14: ['urna.png', 'calavera.png', 'roca2.png'],
-  15: ['barril.png', 'urna.png', 'canasto.png'],
+  9: ['roca2.png', 't/calavera.png', 'costillas.png'],
+  10: ['t/calavera.png', 'roca.png', 't/urna.png'],
+  11: ['t/canasto.png', 't/urna.png', 't/maceta.png'],
+  12: ['t/barril.png', 'roca2.png', 'costillas.png'],
+  13: ['t/manzanas.png', 't/maceta.png', 'roca.png'],
+  14: ['t/urna.png', 't/calavera.png', 'roca2.png'],
+  15: ['t/barril.png', 't/urna.png', 't/canasto.png'],
 };
 /** Escenarios 16-20 (aún sin contenido): respaldo con los obstáculos del 15. */
 export const obstaclesOf = (n: number) => OBSTACLES[n] ?? (n > 10 ? OBSTACLES[11 + ((n - 11) % 5)] : undefined) ?? ['roca.png'];
@@ -74,3 +75,6 @@ export const FLOOR: Record<number, number> = { 6: 1, 7: 3, 8: 4, 9: 2, 10: 3, 11
 
 /** Respaldo si un enemigo aún no tiene sprite propio (no debe romper la pantalla). */
 export const FALLBACK_LOOK: Look = bug('cucaracha', 8, 8, 13);
+
+/** Archivo en alta definición de un sprite del tablero (para historia y portada, que se ven grandes). */
+export const HD = (file: string) => file.replace(/^t\//, '');

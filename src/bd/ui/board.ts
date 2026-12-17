@@ -92,7 +92,7 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
     if (plates.has(k)) out += plateHtml(c.x, c.y, k, visited.has(k));
     if (t.kind === 'hazard') {
       const cond = t.hazard?.conditions?.[0];
-      const img = cond === 'poison' ? 'veneno.png' : cond === 'wound' ? 'herida.png' : cond === 'muddle' ? 'aturdir.png' : 'trampa.png';
+      const img = 't/' + (cond === 'poison' ? 'veneno.png' : cond === 'wound' ? 'herida.png' : cond === 'muddle' ? 'aturdir.png' : 'trampa.png');
       out += `<image href="${ASSET(img)}" x="${c.x - 18}" y="${c.y - 18}" width="36" height="36" class="noev" style="image-rendering:pixelated"/>`;
       out += `<text x="${c.x + 6}" y="${c.y + 20}" class="hz noev">${t.hazard?.damage ?? 1}</text>${cond ? svgIco(COND_ICO[cond], c.x + 9, c.y + 9, 12) : ''}`;
     }

@@ -2,7 +2,7 @@ import { bdContent } from '../content';
 import { routeFor, stageScenarios } from '../campaign';
 import { DIFFICULTIES, equipError, equipSlots, itemsOwned } from '../engine';
 import type { BdItem } from '../types';
-import { ASSET, HERO_SPRITE } from './assets';
+import { ASSET, HD, HERO_SPRITE } from './assets';
 import { currentHero, doneFor, esc, loadProgress, ui } from './state';
 import type { Flow } from './state';
 import { flipHtml } from './hand';
@@ -30,7 +30,7 @@ export function homeHtml(): string {
     ['data-login', 'Iniciar sesión'],
   ];
   const lk = HERO_SPRITE.tejon;
-  const cursor = `<i class="h-cur" style="background-image:url('${ASSET(lk.file)}');background-size:${lk.frames * 100}% 100%;--f:${lk.frames}"></i>`;
+  const cursor = `<i class="h-cur" style="background-image:url('${ASSET(HD(lk.file))}');background-size:${lk.frames * 100}% 100%;--f:${lk.frames}"></i>`;
   return `<div class="home">
     <h1 class="sr-only">Garden Crawler</h1>
     <picture><source media="(min-width: 900px) and (min-aspect-ratio: 4/3)" srcset="${ASSET('portada-pc.jpg')}">
