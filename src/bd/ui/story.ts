@@ -4,10 +4,9 @@ import { bdContent } from '../content';
 import { markScene, nextAfter } from '../campaign';
 import { PERSONAJES, SCENE, sceneData, sceneLines } from './historia';
 import type { Line, Persona } from './historia';
-import { ASSET } from './assets';
+import { ASSET, HERO_SPRITE, tejonLook } from './assets';
 import { iconUrl } from './icons';
 import { esc, currentHero, loadProgress, saveProgress, ui, root } from './state';
-import { portraitOf } from './screens';
 import { render } from './actions';
 import { speedK } from './fx';
 
@@ -68,29 +67,30 @@ function who(q: string): Persona & { nombre: string } {
   return p;
 }
 
-function portrait(p: Persona): string {
+function figure(p: Persona, cls: string): string {
   const r = p.retrato;
-  if (r.heroe) return `<img class="st-img" src="${portraitOf(currentHero())}" alt="">`;
-  if (r.sprite) return `<div class="st-spr" style="background-image:url(${ASSET(r.sprite)})"></div>`;
-  return `<div class="st-ico"><img src="${iconUrl(r.icono ?? 'pergamino')}" alt=""></div>`;
+  if (r.sprite) return `<div class="st-fig ${cls}"><div class="st-spr" style="background-image:url(${ASSET(r.sprite)})"></div></div>`;
+  return `<div class="st-fig ${cls}"><div class="st-ico"><img src="${iconUrl(r.icono ?? 'pergamino')}" alt=""></div></div>`;
 }
+const heroFigure = (cls: string) => {
+  const look = HERO_SPRITE[currentHero()] ?? tejonLook;
+  return `<div class="st-fig hero ${cls}"><div class="st-spr hspr" style="background-image:url(${ASSET(look.file)})"></div></div>`;
+};
 
 const BG = (id: string) => {
   const m = /(\d+)$/.exec(id);
-  const n = m ? Math.min(5, +m[1]) : 1;
-  return ASSET(`piso${n}.png`);
+  return ASSET(`piso${m ? Math.min(5, +m[1]) : 1}.png`);
 };
 
 export function storyHtml(f: Extract<typeof ui.flow, { kind: 'story' }>): string {
   const l: Line = f.lines[f.at];
   const p = who(l.quien);
   const narr = l.quien === 'narrador';
-  const side = l.quien === 'heroe' ? 'izq' : 'der';
   const dots = f.lines.map((_, i) => `<i class="${i === f.at ? 'on' : i < f.at ? 'pas' : ''}"></i>`).join('');
   full = l.texto;
   return `<div class="story ${narr ? 'narr' : ''}" style="--bg:url(${BG(f.id)});--who:${p.color}" data-story>
     <div class="st-top"><span class="st-title">${esc(f.title)}</span><button class="mini st-skip" data-story-skip aria-label="Saltar historia">Saltar</button></div>
-    <div class="st-stage ${side}">${narr ? '' : `<div class="st-port">${portrait(p)}</div>`}</div>
+    <div class="st-stage" data-story-stage>${heroFigure(l.quien === 'heroe' ? 'talk' : narr ? '' : 'quiet')}${l.quien === 'heroe' ? '' : figure(narr ? PERSONAJES.narrador : p, narr ? 'quiet' : 'talk')}</div>
     <div class="st-box" data-story-next>
       <b class="st-name">${esc(p.nombre)}</b>
       <p class="st-text" aria-live="polite"></p>

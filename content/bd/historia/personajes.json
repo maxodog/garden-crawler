@@ -18,15 +18,14 @@
   "pipa": {
    "nombre": "Pipa",
    "retrato": {
-    "sprite": "bicho-cucaracha.png",
-    "px": 64
+    "icono": "grillo"
    },
    "color": "#9bd36a"
   },
   "mora": {
    "nombre": "Mora",
    "retrato": {
-    "icono": "estrella"
+    "icono": "liebre"
    },
    "color": "#b98ae0"
   },

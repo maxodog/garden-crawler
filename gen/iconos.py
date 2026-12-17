@@ -234,6 +234,21 @@ def _(g):
 def _(g):
     g.rows({3: [(3, 6), (9, 12)], 4: [(2, 13)], 5: [(2, 13)], 6: [(2, 13)], 7: [(3, 12)], 8: [(4, 11)], 9: [(5, 10)], 10: [(6, 9)], 11: [(7, 8)]}, 'S')
 
+@icon('grillo')
+def _(g):
+    g.disc(7, 10, 4, 'g'); g.rect(4, 8, 11, 11, 'g'); g.rect(4, 12, 11, 12, 'G')       # cuerpo
+    g.rect(11, 6, 14, 10, 'g'); g.pt(13, 7, 'w'); g.pt(13, 7, 'k')                     # cabeza y ojo
+    g.line(14, 6, 15, 1, 'k'); g.line(12, 6, 11, 1, 'k')                              # antenas
+    g.line(5, 11, 2, 14, 'G'); g.line(2, 14, 4, 15, 'G'); g.line(9, 12, 9, 15, 'G')   # patas
+    g.rect(5, 8, 9, 9, 'q')                                                           # ala
+@icon('liebre')
+def _(g):
+    g.rect(4, 0, 6, 6, 's'); g.rect(9, 0, 11, 6, 's'); g.rect(5, 1, 5, 5, 'h'); g.rect(10, 1, 10, 5, 'h')  # orejas
+    g.rect(3, 6, 12, 14, 'w'); g.rect(4, 15, 11, 15, 'w')                              # cara
+    g.rect(5, 9, 6, 10, 'k'); g.rect(9, 9, 10, 10, 'k'); g.pt(5, 9, 'w'); g.pt(9, 9, 'w')
+    g.rect(7, 11, 8, 12, 'r'); g.rect(3, 12, 4, 13, 'h'); g.rect(11, 12, 12, 13, 'h')
+    g.pt(7, 6, 'y'); g.pt(8, 6, 'y'); g.rect(7, 7, 8, 7, 'p')                           # estrella de hechicera
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for n, g in I.items():

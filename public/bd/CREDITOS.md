@@ -12,3 +12,5 @@ Inspirado en las reglas de Buttons & Bugs (solo mecánicas por equivalencia; nom
 | Efectos (`fx-*`), iconos de la app | Derivados del Free pack por `gen/fx.py` | Igual que su origen |
 | Fuente Silkscreen (`@fontsource/silkscreen`) | Jason Kottke | SIL OFL 1.1 |
 | Fuente Pixelify Sans (`@fontsource/pixelify-sans`) | Stefie Justprince | SIL OFL 1.1 |
+| Íconos pixel 16×16 (`iconos/*.svg`: ataque, mover, escudo, curar, alcance, vida, estados, elementos, etc.) | Dibujo propio, generados por `gen/iconos.py` (sin recursos externos) | Propio |
+| Historia (`content/bd/historia/*.json`) | Texto propio (premisa, personajes y diálogos inventados); la historia del juego de referencia solo se usó como medida de extensión | Propio |
