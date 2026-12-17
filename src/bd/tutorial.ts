@@ -196,5 +196,7 @@ export function tutorialAllows(s: State, idx: number, actionId: string): boolean
   const st = TUTORIAL_STEPS[idx];
   // Elegir cartas y descansar se permiten desde «elegir» en los pasos que no son informativos.
   if (FLOW.includes(a.kind)) return idx >= ELEGIR && !st.ack;
+  // Saltar el descanso, el descanso largo y retirar cartas activas: solo en el último paso (antes se enseña lo básico).
+  if (['skipRest', 'longRest', 'loseForRest', 'dismiss'].includes(a.kind)) return idx === TUTORIAL_STEPS.length - 1;
   return st.allow(s, a);
 }
