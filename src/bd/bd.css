@@ -344,14 +344,14 @@ button.c-basic { font-size: 12px; padding: 3px 7px; box-shadow: 0 2px 0 #0006; }
 
 /* ===================== Fase 4: tutorial y reglas de escenario ===================== */
 .tut { position: fixed; z-index: 30; left: 8px; right: 8px; bottom: calc(var(--bottom-h) + 10px); background: var(--c-paper); color: var(--c-text); border: 3px solid var(--c-ink); border-radius: 8px;
-  box-shadow: 0 0 0 3px var(--c-gold), var(--shadow); padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 4px; animation: tut-in .25s ease-out; }
+  box-shadow: 0 0 0 3px var(--c-gold), var(--shadow); padding: 10px 8px 6px 10px; display: flex; flex-direction: row; align-items: center; gap: 8px; animation: tut-in .25s ease-out; }
 .tut::after { content: ''; position: absolute; left: 28px; bottom: -13px; border: 8px solid transparent; border-top-color: var(--c-gold); }
-.tut p { margin: 0; font: 400 14px/1.25 var(--font-title); display: flex; align-items: center; gap: 8px; }
+.tut p { margin: 0; flex: 1; min-width: 0; font: 400 13px/1.25 var(--font-title); display: flex; align-items: center; gap: 8px; }
 .tut-ico { font-size: 22px; }
-.tut-dots { display: flex; gap: 3px; } .tut-dots i { width: 14px; height: 4px; background: var(--c-paper3); } .tut-dots i.d { background: var(--c-go); } .tut-dots i.n { background: var(--c-gold); animation: tut-glow 1s steps(2) infinite; }
-.tut-btns { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
-.tut-btns .btn { min-height: 44px; padding: 4px 14px; }
-.tut-skip { background: none; border: 0; color: var(--c-text2); font: 400 12px var(--font-title); text-decoration: underline; min-height: 44px; padding: 0 8px; cursor: pointer; }
+.tut-dots { position: absolute; top: 3px; left: 10px; display: flex; gap: 3px; } .tut-dots i { width: 14px; height: 4px; background: var(--c-paper3); } .tut-dots i.d { background: var(--c-go); } .tut-dots i.n { background: var(--c-gold); animation: tut-glow 1s steps(2) infinite; }
+.tut-btns { flex: none; display: flex; flex-direction: column; gap: 0; align-items: center; justify-content: center; }
+.tut-btns .btn { min-height: 44px; padding: 4px 12px; font-size: 12px; }
+.tut-skip { background: none; border: 0; color: var(--c-text2); font: 400 12px var(--font-title); text-decoration: underline; min-height: 30px; padding: 0 8px; cursor: pointer; }
 .tut.nudge { animation: tut-shake .35s; }
 @keyframes tut-in { from { transform: translateY(10px); opacity: 0; } }
 @keyframes tut-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }

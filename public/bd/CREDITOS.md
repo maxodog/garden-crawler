@@ -10,6 +10,8 @@ Inspirado en las reglas de Buttons & Bugs (solo mecánicas por equivalencia; nom
 | Sprites y retratos de héroes (`heroe-*`, `retrato-*`), portada | Max (portada generada con Gemini por Max) | Propio |
 | Portada de PC (`portada-pc.jpg`) | Provisional: la portada móvil de Max sobre un fondo desenfocado de ella misma. Se reemplazará por la versión horizontal de Gemini (prompt y script en `gen/portada_pc.py`) | Propio |
 | Pisos 1–5, `Hex Samples`, `terrain 2` | Librerías gratuitas para uso no comercial (según Max) | Sin fines comerciales |
+| Bichos de los escenarios 6–10 (`bicho-rata-*`, `-mariposa-acida`, `-ciempies`, `-cornudo`, `-sapo`, `-peluche*`, `-jinete`, `-principe`, `-trasgo-*`) | Variantes de color de los bichos de Foozle, generadas por `gen/recolor.py` | CC0 |
+| Placa de presión del escenario 8 | Dibujo propio en SVG (`plateHtml` en `src/bd/ui/board.ts`) | Propio |
 | Efectos (`fx-*`), iconos de la app | Derivados del Free pack por `gen/fx.py` | Igual que su origen |
 | Fuente Silkscreen (`@fontsource/silkscreen`) | Jason Kottke | SIL OFL 1.1 |
 | Fuente Pixelify Sans (`@fontsource/pixelify-sans`) | Stefie Justprince | SIL OFL 1.1 |

@@ -15,7 +15,6 @@ const TOPIC_ICON: Record<string, string> = { cartas: '🃏', enemigos: '🐛', t
 export const tutActive = () => !!ui.tut;
 
 export function startTutorial(render: () => void) {
-  const p = loadProgress();
   ui.tut = { idx: 0, stash: ui.s, seed: ui.tut?.seed ?? 7 };
   ui.s = tutorialStart(bdContent, ui.tut.seed);
   ui.fxSeen = ui.s.fxSeq ?? 0;
@@ -24,7 +23,6 @@ export function startTutorial(render: () => void) {
   ui.pick = null;
   ui.info = null;
   ui.flow = { kind: 'game' };
-  void p;
   render();
 }
 

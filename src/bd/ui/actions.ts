@@ -153,6 +153,6 @@ export function startGame(n: number, upgrades: string[], items: string[], diffic
   ui.pick = null;
   save();
   render();
-  for (const r of ui.s.scenario.specialRules ?? []) toast(r);
+  for (const r of bdContent.scenarios[n].specialRules ?? []) toast(r);
   autoStep();
 }

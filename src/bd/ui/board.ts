@@ -52,7 +52,7 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
   const pts = keys.map((k) => center(s, parseKey(k)));
   const minX = Math.min(...pts.map((p) => p.x)) - S, maxX = Math.max(...pts.map((p) => p.x)) + S;
   const minY = Math.min(...pts.map((p) => p.y)) - S, maxY = Math.max(...pts.map((p) => p.y)) + S;
-  const floor = `piso${FLOOR[s.scenario.number] ?? s.scenario.number}.png`;
+  const floor = `piso${FLOOR[s.scenario.number] ?? (s.scenario.number >= 1 && s.scenario.number <= 5 ? s.scenario.number : 1)}.png`;
   const obs = OBSTACLES[s.scenario.number] ?? ['roca.png'];
   const plates = new Set((s.rules?.plates ?? []).map((p) => p.key));
   const visited = new Set(s.rules?.visited ?? []);
