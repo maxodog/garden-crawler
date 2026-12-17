@@ -2,13 +2,13 @@ import { targetsFor } from '../api';
 import { ask } from './dialog';
 import { key, parseKey } from '../../engine/hex';
 import { bdContent } from '../content';
-import { NEGATIVE, answerItemAsk, heroShiftInitiative, chooseCards, chooseLongRest, confirmShortRest, controlMoveOptions, dismissActive, equipError, heroLongRest, heroMoveOptions, heroUseItem, resolveDamage, shortRest, shortRestReroll, skipRest, targetsInRange } from '../engine';
+import { halfDef, NEGATIVE, answerItemAsk, splashOptions, heroShiftInitiative, chooseCards, chooseLongRest, confirmShortRest, controlMoveOptions, dismissActive, equipError, heroLongRest, heroMoveOptions, heroUseItem, resolveDamage, shortRest, shortRestReroll, skipRest, targetsInRange } from '../engine';
 import type { HalfName } from '../engine';
 import type { BdCondition } from '../types';
 import { currentHero, loadProgress, root, saveProgress, toast, ui } from './state';
 import type { Flow } from './state';
 import { ownedItems } from './screens';
-import { itemHighlights, previewState } from './board';
+import { itemHighlights, itemsNow, moveValue, pickBusy, previewState } from './board';
 import { exitTutorial, retryTutorial, startTutorial, tutNext } from './tutorial';
 import { showInfo } from './info';
 import { playScene, SCENE } from './story';
@@ -185,6 +185,10 @@ export function bind() {
     b.onclick = () => {
       const id = b.dataset.useitem!;
       const d = s.defs.items![id];
+      if (Array.isArray(d.effects) && d.effects.some((x) => x.type === 'flipCard')) {
+        ui.itemUse = { id, flip: true };
+        return render();
+      }
       if (Array.isArray(d.effects)) return act(() => heroUseItem(s, id));
       const conds = s.hero.conditions.filter((c) => NEGATIVE.includes(c.c));
       if (!('control' in d.effects) && conds.length === 1) return act(() => heroUseItem(s, id, { condition: conds[0].c }));
@@ -208,17 +212,75 @@ export function bind() {
       ui.itemUse = null;
       act(() => heroUseItem(s, u.id, { targets: [u.target!], ...(u.moveTo ? { moveTo: u.moveTo } : {}) }));
     };
+  /** Tocar una casilla marcada gira el polvo hasta una orientación que la cubra. */
+  const spinSplash = (k: string) => {
+    const p = ui.pick!;
+    const c = p.choices[p.splashAt!];
+    const o = splashOptions(previewState(s, p), c.targets![0]);
+    const hit = o.map((x, i) => (x.hexes.includes(k) ? i : -1)).filter((i) => i >= 0);
+    if (hit.length) c.area = hit.find((i) => i !== c.area) ?? hit[0];
+    render();
+  };
+  for (const b of q('[data-flipsel]'))
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      const u = ui.itemUse!;
+      u.cardId = u.cardId === b.dataset.flipsel ? undefined : b.dataset.flipsel!;
+      render();
+    };
+  for (const b of q('[data-flipok]'))
+    b.onclick = () => {
+      const u = ui.itemUse!;
+      ui.itemUse = null;
+      act(() => heroUseItem(s, u.id, { cardId: u.cardId }));
+    };
+  for (const b of q('[data-haste]'))
+    b.onclick = () => {
+      const p = ui.pick!;
+      const id = b.dataset.haste!;
+      p.hasteAsk = undefined;
+      if (id) {
+        p.haste = id;
+        p.topLen = p.effects.length;
+        p.effects = [...p.effects, ...halfDef(s, p.cardId, 'bottom', false).effects];
+      }
+      advancePick();
+    };
   for (const b of q('[data-atkitem]'))
     b.onclick = () => {
       const p = ui.pick!;
-      const c = p.choices[p.itemAt!];
       const id = b.dataset.atkitem!;
-      c.items = c.items?.includes(id) ? c.items.filter((x) => x !== id) : [...(c.items ?? []), id];
+      const list = p.itemPre ? p.pre![p.itemAt!] : (p.choices[p.itemAt!].items ??= []);
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      if (p.itemPre) p.pre![p.itemAt!] = next;
+      else p.choices[p.itemAt!].items = next;
       render();
     };
   for (const b of q('[data-atkgo]'))
     b.onclick = () => {
-      ui.pick!.itemAt = undefined;
+      const p = ui.pick!;
+      p.itemAt = undefined;
+      p.itemPre = false;
+      advancePick();
+    };
+  for (const b of q('[data-splashrot]'))
+    b.onclick = () => {
+      const p = ui.pick!;
+      const c = p.choices[p.splashAt!];
+      const d = Number(b.dataset.splashrot);
+      c.area = c.area === undefined ? (d > 0 ? 0 : 5) : (c.area + d + 6) % 6;
+      render();
+    };
+  for (const b of q('[data-splashset]'))
+    b.onclick = () => {
+      ui.pick!.choices[ui.pick!.splashAt!].area = Number(b.dataset.splashset);
+      render();
+    };
+  for (const b of q('[data-splashok]'))
+    b.onclick = () => {
+      const p = ui.pick!;
+      if (p.choices[p.splashAt!]?.area === undefined) return;
+      p.splashAt = undefined;
       advancePick();
     };
   for (const b of q('[data-dismiss]'))
@@ -284,6 +346,8 @@ export function bind() {
         return;
       }
       if (!p) return;
+      if (p.splashAt !== undefined) return spinSplash(k);
+      if (pickBusy(p)) return;
       const e = p.effects[p.index];
       const ctl = p.choices[p.index]?.targets?.[0];
       if (e?.type === 'control' && ctl && controlMoveOptions(previewState(s, p), ctl, e.move).has(k)) {
@@ -292,7 +356,7 @@ export function bind() {
         advancePick();
         return;
       }
-      if (e?.type === 'move' && heroMoveOptions(previewState(s, p), e.value, !!e.jump).has(k)) {
+      if (e?.type === 'move' && heroMoveOptions(previewState(s, p), moveValue(s, p, e), !!e.jump).has(k)) {
         p.choices[p.index] = { moveTo: parseKey(k) };
         p.preview = parseKey(k);
         p.index += 1;
@@ -309,10 +373,16 @@ export function bind() {
         return;
       }
       const p = ui.pick;
+      if (p && pickBusy(p)) {
+        ev.stopPropagation();
+        const f = id === 'hero' ? s.hero : s.enemies.find((x) => x.id === id);
+        if (p.splashAt !== undefined && f) spinSplash(key(f.pos));
+        return;
+      }
       const e = p?.effects[p.index];
-      if (p && e?.type === 'attack' && !e.area && !e.targetMovedThrough && !e.allAdjacent && targetsFor(previewState(s, p), e).includes(id)) {
+      if (p && e?.type === 'attack' && !e.area && !e.targetMovedThrough && !e.allAdjacent && targetsFor(previewState(s, p), e, itemsNow(p)).includes(id)) {
         const max = e.targets ?? 1;
-        const inRange = targetsFor(previewState(s, p), e).length;
+        const inRange = targetsFor(previewState(s, p), e, itemsNow(p)).length;
         const cur = p.choices[p.index]?.targets ?? [];
         const sel = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
         p.choices[p.index] = { targets: sel };
@@ -334,7 +404,7 @@ export function bind() {
         // tocar al héroe o a un enemigo no mueve; deja pasar el toque a la casilla de abajo
         const f = id === 'hero' ? s.hero : s.enemies.find((x) => x.id === id);
         const k = f ? key(f.pos) : (s.rules?.bell?.key ?? '');
-        if (heroMoveOptions(previewState(s, p), e.value, !!e.jump).has(k)) {
+        if (heroMoveOptions(previewState(s, p), moveValue(s, p, e), !!e.jump).has(k)) {
           p.choices[p.index] = { moveTo: parseKey(k) };
           p.preview = parseKey(k);
           p.index += 1;

@@ -434,3 +434,14 @@ polygon.tile.tut-focus { outline: none; fill-opacity: 1; stroke: var(--c-gold); 
 .st-fig.hero .st-spr { background-size: 400% 100%; animation: st-idle2 .8s steps(4) infinite; }
 @keyframes st-idle2 { from { background-position-x: 0; } to { background-position-x: 133.3333%; } }
 @media (min-width: 900px) { .prep .row.sticky { bottom: 24px; box-shadow: 0 24px 0 0 #f1e5cc, 0 -6px 8px -6px #0004; } }
+
+/* Casilla de meta del objetivo (escenario 17): dorada, late; se enciende al terminar sobre ella */
+.goal-mark { fill: rgba(255, 214, 90, .12); stroke: #ffd65a; stroke-width: 2.5; stroke-dasharray: 6 4; animation: hexcur 2.4s linear infinite; }
+.goal-pt.ready .goal-mark { fill: rgba(255, 214, 90, .35); stroke-dasharray: none; animation: goalpulse 1s ease-in-out infinite; }
+.goal-pt.on .goal-mark { fill: rgba(103, 209, 107, .4); stroke: #67d16b; stroke-dasharray: none; animation: none; }
+.goal-lbl { fill: #fff; stroke: var(--c-ink); stroke-width: 2.5; paint-order: stroke; font: 700 11px var(--font-title); text-anchor: middle; }
+@keyframes goalpulse { 50% { opacity: .45; } }
+
+/* Polvo inestable: giro de orientación */
+.rot { display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.rot .chip { min-width: 44px; min-height: 44px; }

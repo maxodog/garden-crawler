@@ -1,13 +1,12 @@
 import { objective } from '../api';
 import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from '../describe';
-import { DIFFICULTIES, initiativeItems, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
+import { flipCandidates, moveItems, splashOptions, DIFFICULTIES, initiativeItems, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
 import type { HalfName, State } from '../engine';
-import type { BdEffect } from '../types';
 import { ASSET } from './assets';
 import { esc, ui } from './state';
 import type { Pick } from './state';
 import { SLOT_ICON, itemHtml } from './screens';
-import { heroTurnInput, highlights, lookOf, mapHtml, previewState } from './board';
+import { heroTurnInput, highlights, lookOf, mapHtml, moveValue, previewState } from './board';
 import { cardHtml, flipHtml } from './hand';
 import type { CardPlay } from './hand';
 import { legendKinds } from './info';
@@ -15,21 +14,7 @@ import { tutHtml } from './tutorial';
 import { damageHtml, endHtml, iniAskHtml, infoHtml, itemAskHtml } from './sheets';
 
 /** Objetivo del escenario (lo calcula `objective(s)` de la API). */
-export function objectiveText(s: State): string {
-  const r = s.rules;
-  if (r?.goal === 'visitTiles') {
-    const left = r.plates.length - r.visited.length;
-    return left <= 0 || s.objectiveMet ? 'Objetivo cumplido: termina la ronda' : `Pisa las placas: ${r.visited.length}/${r.plates.length}`;
-  }
-  if (r?.goal === 'ringBell' && r.bell) {
-    const b = r.bell;
-    if (s.objectiveMet) return 'Objetivo cumplido: termina la ronda';
-    if (b.hits < b.need) return `Ataca la campana: golpes ${b.hits}/${b.need}`;
-    const left = b.hitRound !== undefined ? Math.max(0, b.hitRound + b.survive - s.round + 1) : b.survive;
-    return `Sobrevive ${left} ${left === 1 ? 'ronda' : 'rondas'}`;
-  }
-  return objective(s).text;
-}
+export const objectiveText = (s: State): string => objective(s).text;
 
 const legendHtml = () => {
   const l = legendKinds();
@@ -177,6 +162,14 @@ export function itemUseHtml(s: State) {
   const u = ui.itemUse!;
   const d = s.defs.items![u.id];
   let ask = '';
+  if (u.flip) {
+    const lvl = (Array.isArray(d.effects) ? d.effects.find((x) => x.type === 'flipCard') : undefined) as { level?: 1 | 2 } | undefined;
+    const ids = flipCandidates(s, lvl?.level);
+    return `<div class="hint"><b>${SLOT_ICON[d.slot]} ${esc(d.name)}</b>: ${esc(d.text)}</div>
+      <div class="hint">Elige la carta que vuelve a su lado A (tócala para ver ese lado; marca con ✔).</div>
+      <div class="hand pick">${ids.map((id) => flipHtml(s.defs.hero, id, 'B', `flipit:${id}`, { attr: `data-flipsel="${id}"`, on: u.cardId === id, icon: '✔' })).join('')}</div>
+      <div class="row"><button class="btn alt" data-itemcancel>Cancelar</button><button class="btn" data-flipok ${u.cardId ? '' : 'disabled'}>${u.cardId ? `Voltear «${esc(cardDef(s, u.cardId).sides.A.name)}»` : 'Marca una carta'}</button></div>`;
+  }
   if (!Array.isArray(d.effects) && 'control' in d.effects)
     ask = u.target ? 'Toca la casilla verde adonde lo mueves (o Aceptar para no moverlo).' : `Toca un enemigo a ${d.effects.control.range} casillas o menos.`;
   else
@@ -189,17 +182,36 @@ export function itemUseHtml(s: State) {
 }
 
 export function pickHtml(s: State, p: Pick): string {
+  if (p.hasteAsk) {
+    const d = (id: string) => s.defs.items![id];
+    return `<div class="hint"><b>${esc(describeEffect(p.effects[0]))}</b></div><div class="hint">¿Usas un objeto para hacer también la acción de abajo de esta carta?</div>
+      <div class="items">${p.hasteAsk.map((id) => itemHtml(d(id), '', `data-haste="${id}"`, 'Usar')).join('')}</div>
+      <div class="row"><button class="btn alt" data-cancel>Cancelar</button><button class="btn" data-haste="">Sin objeto</button></div>`;
+  }
+  if (p.splashAt !== undefined) {
+    const c = p.choices[p.splashAt];
+    const o = splashOptions(previewState(s, p), c.targets![0]);
+    const sel = c.area;
+    const chips = o.map((x, i) => `<button class="chip ${sel === i ? 'on' : ''}" data-splashset="${i}" aria-label="Orientación ${i + 1}">${i + 1}${x.targets.length ? `: ${x.targets.map((t) => figure(s, t).n).join('+')}` : ''}</button>`).join('');
+    return `<div class="hint"><b>Polvo inestable</b>: ¿hacia dónde cae?</div>
+      <div class="hint">Gira con las flechas o toca una casilla marcada del mapa. ${sel === undefined ? 'Elige una orientación.' : o[sel].targets.length ? `Alcanza a ${o[sel].targets.map((t) => figure(s, t).n).join(' y ')}.` : 'No alcanza a nadie.'}</div>
+      <div class="rot"><button class="chip" data-splashrot="-1" aria-label="Girar a la izquierda">◀</button>${chips}<button class="chip" data-splashrot="1" aria-label="Girar a la derecha">▶</button></div>
+      <div class="row"><button class="btn alt" data-cancel>Cancelar</button><button class="btn" data-splashok ${sel === undefined ? 'disabled' : ''}>Aceptar</button></div>`;
+  }
   if (p.itemAt !== undefined) {
-    const e = p.effects[p.itemAt] as Extract<BdEffect, { type: 'attack' }>;
-    const chosen = p.choices[p.itemAt]?.items ?? [];
-    const ids = attackItems(s, e);
-    return `<div class="hint"><b>${esc(describeEffect(e))}</b></div><div class="hint">¿Usas un objeto en este ataque? Toca para marcarlo.</div>
+    const e = p.effects[p.itemAt];
+    const chosen = p.itemPre ? p.pre?.[p.itemAt] ?? [] : p.choices[p.itemAt]?.items ?? [];
+    const isMove = e.type === 'move';
+    const ids = e.type === 'attack' ? attackItems(s, e) : moveItems(s);
+    const q = isMove ? '¿Usas un objeto para moverte más? Toca para marcarlo y mira cuánto alcanzas.' : p.itemPre ? '¿Usas un objeto en este ataque? Algunos amplían el alcance: al marcarlo se resaltan los blancos.' : '¿Usas un objeto en este ataque? Toca para marcarlo.';
+    const go = p.itemPre ? (chosen.length ? 'Seguir con objeto' : 'Seguir sin objeto') : chosen.length ? 'Atacar con objeto' : 'Atacar sin objeto';
+    return `<div class="hint"><b>${esc(describeEffect(e))}</b></div><div class="hint">${q}</div>
       <div class="items">${ids.map((id) => itemHtml(s.defs.items![id], chosen.includes(id) ? 'on' : '', `data-atkitem="${id}"`, chosen.includes(id) ? '✔ se usa' : '')).join('')}</div>
-      <div class="row"><button class="btn alt" data-cancel>Cancelar</button><button class="btn" data-atkgo>${chosen.length ? 'Atacar con objeto' : 'Atacar sin objeto'}</button></div>`;
+      <div class="row"><button class="btn alt" data-cancel>Cancelar</button><button class="btn" data-atkgo>${go}</button></div>`;
   }
   const eff = p.effects[p.index];
   let ask = '';
-  if (eff.type === 'move') ask = `Toca una casilla verde para ${eff.jump ? 'saltar' : 'moverte'} (hasta ${eff.value}).`;
+  if (eff.type === 'move') ask = `Toca una casilla verde para ${eff.jump ? 'saltar' : 'moverte'} (hasta ${moveValue(s, p, eff)}${moveValue(s, p, eff) > eff.value ? `, con objeto +${moveValue(s, p, eff) - eff.value}` : ''}).`;
   else if (eff.type === 'attack' && eff.targetMovedThrough) ask = 'Ataca a los enemigos que saltaste.';
   else if (eff.type === 'attack' && eff.area) {
     const o = areaOptions(previewState(s, p), eff.area);

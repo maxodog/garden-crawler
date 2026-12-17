@@ -12,14 +12,14 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 export const INTERACTIVE = [
   '[data-go]', '[data-inishift]', '[data-inino]', '[data-tutorial]', '[data-tutnext]', '[data-tutskip]', '[data-tutretry]', '[data-tutend]', '[data-sc]', '[data-continue]', '[data-login]', '[data-hero]', '[data-up]', '[data-start]', '[data-diff]', '[data-equip]',
   '[data-card]', '[data-play]', '[data-longrest]', '[data-askuse]', '[data-askno]', '[data-useitem]', '[data-itemcond]', '[data-itemcancel]',
-  '[data-itemok]', '[data-atkitem]', '[data-atkgo]', '[data-dismiss]', '[data-shortrest]', '[data-skiprest]', '[data-reroll]',
+  '[data-itemok]', '[data-atkitem]', '[data-atkgo]', '[data-haste]', '[data-splashrot]', '[data-splashset]', '[data-splashok]', '[data-flipsel]', '[data-flipok]', '[data-dismiss]', '[data-shortrest]', '[data-skiprest]', '[data-reroll]',
   '[data-confirmrest]', '[data-longmark]', '[data-longlose]', '[data-half]', '[data-cancel]', '[data-skip]', '[data-next]', '[data-area]',
   '[data-take]', '[data-negsel]', '[data-negok]', '[data-speed]', '[data-hints]', '[data-pause]', '[data-log]', '[data-dlg]', '[data-info-close]',
   'button[data-fig]', '[data-legend]', 'polygon[data-hex]', '.d-roll', '.h-opt', '[data-flip]:not(:has(.mark))',
 ].join(',');
 
 const ATTRS = ['go', 'inishift', 'inino', 'tutorial', 'tutnext', 'tutskip', 'tutretry', 'tutend', 'sc', 'continue', 'login', 'hero', 'up', 'start', 'diff', 'equip', 'card', 'play', 'longrest', 'askuse', 'askno', 'useitem', 'itemcond',
-  'itemcancel', 'itemok', 'atkitem', 'atkgo', 'dismiss', 'shortrest', 'skiprest', 'reroll', 'confirmrest', 'longmark', 'longlose', 'half', 'cancel',
+  'itemcancel', 'itemok', 'atkitem', 'atkgo', 'haste', 'splashrot', 'splashset', 'splashok', 'flipsel', 'flipok', 'dismiss', 'shortrest', 'skiprest', 'reroll', 'confirmrest', 'longmark', 'longlose', 'half', 'cancel',
   'skip', 'next', 'area', 'take', 'negsel', 'negok', 'speed', 'hints', 'pause', 'log', 'dlg', 'info-close', 'fig', 'hex', 'flip', 'legend'];
 
 const modalRoot = (): HTMLElement | null => {

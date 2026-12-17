@@ -1,7 +1,8 @@
 import { parseKey, sameHex } from '../../engine/hex';
 import { COND_ICO, svgIco } from './icons';
 import { targetsFor } from '../api';
-import { areaOptions, controlMoveOptions, enemyShield, heroMoveOptions, heroShield, living, targetsInRange } from '../engine';
+import { areaOptions, controlMoveOptions, enemyShield, heroMoveOptions, heroShield, itemMoveBonus, living, splashOptions, targetsInRange } from '../engine';
+import { objective } from '../api';
 import type { State } from '../engine';
 import type { Hex } from '../../engine/types';
 import { ASSET, FALLBACK_LOOK, FLOOR, HERO_SPRITE, SPRITE, obstaclesOf } from './assets';
@@ -74,7 +75,7 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
   const floor = `piso${FLOOR[s.scenario.number] ?? (s.scenario.number >= 1 && s.scenario.number <= 5 ? s.scenario.number : 1)}.png`;
   const obs = obstaclesOf(s.scenario.number);
   const bell = s.rules?.bell;
-  const plates = new Set((s.rules?.plates ?? []).map((p) => p.key));
+  const plates = new Set((s.rules?.goal === 'killAllAt' ? [] : s.rules?.plates ?? []).map((p) => p.key));
   const visited = new Set(s.rules?.visited ?? []);
   let out = `<defs><pattern id="fl" patternUnits="userSpaceOnUse" width="32" height="32"><image href="${ASSET(floor)}" width="32" height="32" style="image-rendering:pixelated"/></pattern></defs>`;
   for (const k of keys) {
@@ -92,6 +93,11 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
       out += `<image href="${ASSET(img)}" x="${c.x - 18}" y="${c.y - 18}" width="36" height="36" class="noev" style="image-rendering:pixelated"/>`;
       out += `<text x="${c.x + 6}" y="${c.y + 20}" class="hz noev">${t.hazard?.damage ?? 1}</text>${cond ? svgIco(COND_ICO[cond], c.x + 9, c.y + 9, 12) : ''}`;
     }
+  }
+  const goal = objective(s);
+  if (goal.kind === 'killAllAt' && s.tiles[goal.tile]) {
+    const c = center(s, parseKey(goal.tile));
+    out += `<g class="goal-pt noev ${goal.onTile ? 'on' : ''} ${goal.enemiesLeft === 0 && !goal.met ? 'ready' : ''}" data-goal="${goal.tile}"><polygon points="${corners(s, parseKey(goal.tile), S - 4)}" class="goal-mark"/><text x="${c.x}" y="${c.y + 3}" class="goal-lbl">${goal.ch}</text></g>`;
   }
   (s.rules?.spawn?.points ?? []).forEach((k, i) => {
     const c = center(s, parseKey(k));
@@ -138,6 +144,13 @@ export function itemHighlights(s: State) {
   return { moves: controlMoveOptions(s, u.target, mv?.type === 'move' ? mv.value : 0), targets: new Set([u.target]) };
 }
 
+/** Objetos elegidos para el efecto en curso (antes de elegir: respuestas de la pregunta previa). */
+export const itemsNow = (p: Pick, i = p.index): string[] => p.pre?.[i] ?? p.choices[i]?.items ?? [];
+/** Movimiento de un efecto de mover con los objetos que sumen (aceite de engranes). */
+export const moveValue = (s: State, p: Pick, e: { value: number }, i = p.index) => e.value + itemMoveBonus(s, p.pre?.[i] ?? []);
+/** ¿La pantalla espera una respuesta de objetos (o de polvo) antes de elegir casillas o blancos? */
+export const pickBusy = (p: Pick) => p.hasteAsk !== undefined || p.itemAt !== undefined || p.splashAt !== undefined;
+
 export function highlights(s: State) {
   const empty = { moves: new Set<string>(), targets: new Set<string>() };
   if (ui.itemUse) return itemHighlights(s);
@@ -145,9 +158,22 @@ export function highlights(s: State) {
   if (!p) return empty;
   const eff = p.effects[p.index];
   const pv = previewState(s, p);
-  if (eff?.type === 'move') return { moves: heroMoveOptions(pv, eff.value, !!eff.jump), targets: new Set<string>() };
+  if (p.splashAt !== undefined) {
+    const c = p.choices[p.splashAt];
+    const id = c?.targets?.[0];
+    if (!id) return empty;
+    const o = splashOptions(pv, id);
+    const sel = c.area;
+    return {
+      moves: new Set(o.flatMap((x) => x.hexes)),
+      targets: new Set([id, ...(sel !== undefined ? o[sel]?.targets ?? [] : [])]),
+      area: sel !== undefined ? o[sel]?.hexes : undefined,
+    };
+  }
+  if (p.hasteAsk) return empty;
+  if (eff?.type === 'move') return { moves: heroMoveOptions(pv, moveValue(s, p, eff), !!eff.jump), targets: new Set<string>() };
   if (eff?.type === 'attack' && !eff.area && !eff.targetMovedThrough && !eff.allAdjacent)
-    return { moves: new Set<string>(), targets: new Set(targetsFor(pv, eff, p.choices[p.index]?.items ?? [])) };
+    return { moves: new Set<string>(), targets: new Set(targetsFor(pv, eff, itemsNow(p))) };
   if (eff?.type === 'condition' && eff.target === 'enemyInRange')
     return { moves: new Set<string>(), targets: new Set(targetsInRange(pv, eff.range ?? 1).map((f) => f.id)) };
   if (eff?.type === 'control') {

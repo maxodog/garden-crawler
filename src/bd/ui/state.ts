@@ -38,12 +38,21 @@ export type Pick = {
   preview: Hex;
   /** Índice del ataque para el que se pregunta si usar objetos. */
   itemAt?: number;
+  /** La pregunta de objetos va antes de elegir (movimiento extra, alcance extra): sus respuestas viven en `pre`. */
+  itemPre?: boolean;
+  pre?: Record<number, string[]>;
+  /** Objetos de «también la acción de abajo» que se ofrecen antes de empezar; `haste` = el elegido; `topLen` = habilidades de arriba. */
+  hasteAsk?: string[];
+  haste?: string;
+  topLen?: number;
+  /** Índice del ataque cuyo polvo hay que orientar (el jugador elige entre 6 orientaciones). */
+  splashAt?: number;
 };
 
 export const ui = {
   flow: { kind: 'home' } as Flow,
   /** Objeto de turno que pide elegir enemigo/casilla o estado. */
-  itemUse: null as null | { id: string; target?: string; moveTo?: Hex },
+  itemUse: null as null | { id: string; target?: string; moveTo?: Hex; flip?: boolean; cardId?: string },
   s: null as State | null,
   /** Tutorial en curso: paso, partida guardada que se restaura al salir y semilla. */
   tut: null as null | { idx: number; stash: State | null; seed: number },
