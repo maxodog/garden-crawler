@@ -129,3 +129,114 @@ def gif(sheet_path, salida, escala=6, ms=120):
             f.alpha_composite(sh.crop((i * FRAME, r * FRAME, (i + 1) * FRAME, (r + 1) * FRAME)), (r * FRAME, 0))
         frames.append(f.convert('RGB').resize((f.width * escala, f.height * escala), Image.NEAREST))
     frames[0].save(salida, save_all=True, append_images=frames[1:], duration=ms, loop=0)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Modelado por volúmenes: figuras hechas de elipsoides y cápsulas iluminadas, con rampas de color por material.
+# Da un sombreado más «pintado» y menos caricaturesco que las elipses planas de Lienzo.
+import math as _m
+
+
+def rampa(*hexes):
+    return [rgb(h) for h in hexes]
+
+
+class Volumen:
+    """Lista de piezas en orden de dibujo (de atrás hacia adelante). Cada pieza: forma, material y ruido opcional."""
+
+    def __init__(self, luz=(-0.55, -0.7, 0.45)):
+        n = _m.sqrt(sum(v * v for v in luz))
+        self.luz = tuple(v / n for v in luz)
+        self.piezas = []
+
+    def elipsoide(self, cx, cy, rx, ry, mat, rz=None, mancha=None):
+        self.piezas.append(('e', (cx, cy, rx, ry, rz or (rx + ry) / 2), mat, mancha))
+
+    def capsula(self, pts, r0, r1, mat, mancha=None):
+        for (a, b), k in zip(zip(pts, pts[1:]), range(len(pts) - 1)):
+            ra = r0 + (r1 - r0) * k / (len(pts) - 1)
+            rb = r0 + (r1 - r0) * (k + 1) / (len(pts) - 1)
+            self.piezas.append(('c', (a, b, ra, rb), mat, mancha))
+
+    def _hit(self, pz, x, y):
+        t, g = pz[0], pz[1]
+        if t == 'e':
+            cx, cy, rx, ry, rz = g
+            dx, dy = (x - cx) / rx, (y - cy) / ry
+            d = dx * dx + dy * dy
+            if d > 1:
+                return None
+            dz = _m.sqrt(1 - d)
+            n = (dx / rx, dy / ry, dz / rz)
+        else:
+            (ax, ay), (bx, by), ra, rb = g
+            vx, vy = bx - ax, by - ay
+            L2 = vx * vx + vy * vy or 1e-6
+            t_ = max(0, min(1, ((x - ax) * vx + (y - ay) * vy) / L2))
+            px, py = ax + vx * t_, ay + vy * t_
+            r = ra + (rb - ra) * t_
+            dx, dy = x - px, y - py
+            d2 = dx * dx + dy * dy
+            if d2 > r * r:
+                return None
+            dz = _m.sqrt(max(0, r * r - d2))
+            n = (dx, dy, dz)
+        L = _m.sqrt(sum(v * v for v in n)) or 1
+        return tuple(v / L for v in n)
+
+    def pintar(self, size=FRAME, ruido=0.0, semilla=1, brillo=(0.18, 0.82)):
+        """Devuelve una imagen RGBA: luz difusa + ambiente, en bandas de la rampa del material, con ruido estable."""
+        import random
+        rnd = random.Random(semilla)
+        tabla = [[rnd.random() for _ in range(size)] for _ in range(size)]
+        im = Image.new('RGBA', (size, size), (0, 0, 0, 0)); p = im.load()
+        for y in range(size):
+            for x in range(size):
+                for pz in reversed(self.piezas):
+                    n = self._hit(pz, x + 0.5, y + 0.5)
+                    if n is None:
+                        continue
+                    mat = pz[2]
+                    if pz[3]:
+                        mat = pz[3](x, y, mat)
+                    l = max(0, -(n[0] * self.luz[0] + n[1] * self.luz[1]) + n[2] * self.luz[2])
+                    l = brillo[0] + brillo[1] * l + (tabla[y][x] - 0.5) * ruido
+                    i = max(0, min(len(mat) - 1, int(l * len(mat))))
+                    p[x, y] = mat[i]
+                    break
+        return im
+
+
+def contorno_sel(im, oscuro=(34, 22, 30), fuerza=0.55):
+    """Contorno selectivo: el borde toma el color del pixel vecino oscurecido, no un negro parejo."""
+    src = im.copy(); s = src.load(); p = im.load(); W, H = im.size
+    for y in range(H):
+        for x in range(W):
+            if s[x, y][3]:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < W and 0 <= ny < H and s[nx, ny][3]:
+                    c = s[nx, ny]
+                    p[x, y] = tuple(int(c[i] * (1 - fuerza) + oscuro[i] * fuerza) for i in range(3)) + (255,)
+                    break
+    return im
+
+
+def capas(lista, size=FRAME, contorno=OUTLINE):
+    """Une capas (Lienzo) de atrás hacia adelante; cada capa trae su propio contorno, así las partes de adelante
+    quedan separadas de las de atrás por una línea oscura (como en el pixel art hecho a mano)."""
+    im = Image.new('RGBA', (size, size), (0, 0, 0, 0)); p = im.load()
+    for L in lista:
+        borde = getattr(L, 'borde', True)
+        if borde:
+            for (x, y) in L.px:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = (x + dx, y + dy)
+                    if q not in L.px and 0 <= q[0] < size and 0 <= q[1] < size:
+                        if borde == 'afuera' and p[q][3]:
+                            continue
+                        p[q] = contorno
+        for (x, y), c in L.px.items():
+            p[x, y] = c
+    return im
