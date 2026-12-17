@@ -4,7 +4,7 @@ import { expect, type Page, type TestInfo } from '@playwright/test';
 /** Recoge errores de página y de consola; `errores.length` debe ser 0 al final. */
 export function vigilar(page: Page) {
   const errores: string[] = [];
-  page.on('pageerror', (e) => errores.push(`pageerror: ${e.message}`));
+  page.on('pageerror', (e) => errores.push(`pageerror: ${e.message} @ ${(e.stack ?? '').split('\n').slice(1, 3).map((l) => l.trim().replace(/http:\/\/127.0.0.1:5190/, '')).join(' < ')}`));
   page.on('console', (m) => {
     if (m.type() === 'error' && !/favicon|manifest|Failed to load resource/.test(m.text())) errores.push(`console: ${m.text()}`);
   });
