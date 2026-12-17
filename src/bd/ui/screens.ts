@@ -1,7 +1,8 @@
 import { bdContent } from '../content';
+import { routeFor, stageScenarios } from '../campaign';
 import { DIFFICULTIES, equipError, equipSlots, itemsOwned } from '../engine';
 import type { BdItem } from '../types';
-import { ASSET, HERO_SPRITE, ROUTE } from './assets';
+import { ASSET, HERO_SPRITE } from './assets';
 import { currentHero, doneFor, esc, loadProgress, ui } from './state';
 import type { Flow } from './state';
 import { flipHtml } from './hand';
@@ -52,7 +53,7 @@ export function menuHtml(): string {
   const p = loadProgress();
   const HERO = currentHero();
   const doneList = doneFor(p, HERO);
-  const scs = Object.values(bdContent.scenarios).sort((a, b) => a.number - b.number);
+  const scs = stageScenarios(bdContent);
   const rows = scs
     .map((sc) => {
       const done = doneList.includes(sc.number);
@@ -67,7 +68,7 @@ export function menuHtml(): string {
     <div class="ribbon">Elige la etapa</div>
     <div class="panel">
       <button class="who" data-go="heroes"><img src="${portraitOf(HERO)}" alt=""><span><b>${esc(h.name)}</b><small>Cambiar héroe</small></span></button>
-      <p class="hint">Con ${esc(h.name.toLowerCase())} la historia va ${ROUTE[HERO] ?? '1 → 2 → 3 → 5'}.</p>${rows}
+      <p class="hint">Con ${esc(h.name.toLowerCase())} la historia va ${routeFor(bdContent, HERO).join(' → ')}.</p>${rows}
       <div class="row"><button class="btn alt" data-go="home">Inicio</button></div></div>
     ${CREDITS}</div>`;
 }
