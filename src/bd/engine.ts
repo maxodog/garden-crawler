@@ -1025,7 +1025,7 @@ const canEnd = (s: State, mover: Fig, k: string) => {
  * Rutas del héroe: para cada casilla y cada costo exacto ≤ movimiento, el camino con menos trampas.
  * Así llega a todo lo que alcanza y, entre caminos posibles, pisa las menos trampas.
  */
-function heroRoutes(s: State, value: number, jump: boolean): Map<string, string[]> {
+export function heroRoutes(s: State, value: number, jump: boolean): Map<string, string[]> {
   return figureRoutes(s, s.hero, value, jump, 'min');
 }
 
@@ -1362,14 +1362,17 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
         const k = key(ch.moveTo);
         const okMove = moveItems(s);
         if ((ch.items ?? []).some((id) => !okMove.includes(id))) throw new Error('No puedes usar ese objeto en este movimiento');
-        const bonus = itemMoveBonus(s, ch.items ?? []);
-        const route = heroRoutes(s, eff.value + bonus, !!eff.jump).get(k);
+        // Los objetos de movimiento solo se gastan si el destino no se alcanza con el movimiento base.
+        const baseRoute = heroRoutes(s, eff.value, !!eff.jump).get(k);
+        const useItems = baseRoute ? [] : (ch.items ?? []);
+        const bonus = itemMoveBonus(s, useItems);
+        const route = baseRoute ?? heroRoutes(s, eff.value + bonus, !!eff.jump).get(k);
         if (!route) {
           // Si un empuje o atracción te movió antes en este turno, lo elegido ya no vale: se omite en vez de dar error.
           if (s.heroTurn!.displaced) return;
           throw new Error('No llegas ahí');
         }
-        for (const id of ch.items ?? []) spendItem(s, id);
+        for (const id of useItems) spendItem(s, id);
         if (eff.jump) {
           // Enemigos atravesados: el camino más corto que pase por más enemigos.
           s.heroTurn!.movedThrough = enemiesOnBestJump(s, h.pos, ch.moveTo, eff.value + bonus);

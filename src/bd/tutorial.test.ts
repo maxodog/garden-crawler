@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bdContent } from './content';
 import { legalActions, reachFor, type LegalAction } from './api';
 import { stageScenarios, routeFor, emptyProgress } from './campaign';
-import { chooseCards, confirmShortRest, heroPlayHalf, living, resolveDamage, skipRest, shortRest, step, type State } from './engine';
+import { heroRoutes, chooseCards, confirmShortRest, heroPlayHalf, living, resolveDamage, skipRest, shortRest, step, type State } from './engine';
 import { distance, parseKey } from '../engine/hex';
 import { TUTORIAL_STEPS, tutorialAdvance, tutorialAllows, tutorialStart, tutorialView } from './tutorial';
 import { playRandom } from './testkit';
@@ -157,5 +157,30 @@ describe('escenario 0 y tutorial', () => {
       const { s } = playRandom('tejon', 0, seed, { difficulty: 'muy-facil' });
       expect(['won', 'lost']).toContain(s.phase);
     }
+  });
+});
+
+describe('arreglos 4d', () => {
+  it('el resalte de «mover» nunca marca una casilla cuyo camino pisa la trampa', () => {
+    for (const seed of [7, 1, 2, 3, 11, 42]) {
+      let s = tutorialStart(bdContent, seed);
+      const ids = legalActions(s).filter((a) => a.kind === 'choose').map((a) => a.cardId!);
+      s = chooseCards(s, [ids[0], ids[1]], ids[0]);
+      const idx = TUTORIAL_STEPS.findIndex((x) => x.id === 'mover');
+      for (const f of TUTORIAL_STEPS[idx].focus!(s)) {
+        if (f.kind !== 'hex') continue;
+        const route = heroRoutes(s, 2, false).get(f.hex) ?? [];
+        expect(route.some((c) => s.tiles[c].kind === 'hazard'), `seed ${seed} ${f.hex}`).toBe(false);
+      }
+    }
+  });
+
+  it('el paso del dado pide tirarlo: no avanza con una acción sin dado y sí con el suceso mod', () => {
+    const st = TUTORIAL_STEPS.find((x) => x.id === 'dado')!;
+    expect(st.ack).toBeFalsy();
+    const s = tutorialStart(bdContent);
+    expect(st.done(s, s)).toBe(false);
+    const withMod = { ...s, fxSeq: 5, fx: [{ n: 6, t: 'mod', id: 'e1', to: 'hero' }] } as unknown as State;
+    expect(st.done(withMod, s)).toBe(true);
   });
 });

@@ -59,6 +59,11 @@ describe('objetos de las cartas 6 a 10 (mitad de arriba)', () => {
     const far = [...heroMoveOptions(s, 6)].find((k) => !near.has(k))!;
     expect(far).toBeDefined();
     expect(() => heroPlayHalf(s, { cardId: 'zarpazo-con-escudo', half: 'bottom', choices: { 0: { moveTo: parseKey(far) } } })).toThrow();
+    // Un destino dentro del alcance base no gasta el objeto aunque se ofrezca.
+    const close = [...near].find((k) => k !== key(s.hero.pos))!;
+    const free = heroPlayHalf(s, { cardId: 'zarpazo-con-escudo', half: 'bottom', choices: { 0: { moveTo: parseKey(close), items: ['aceite-de-engranes'] } } });
+    expect(key(free.hero.pos)).toBe(close);
+    expect(free.items![0].status).toBe('ready');
     // Sin moverse no se gasta.
     const idle = heroPlayHalf(s, { cardId: 'zarpazo-con-escudo', half: 'bottom', choices: { 0: { items: ['aceite-de-engranes'] } } });
     expect(idle.items![0].status).toBe('ready');

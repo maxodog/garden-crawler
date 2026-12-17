@@ -1,7 +1,7 @@
 // Tutorial guiado: lógica pura (sin DOM). Se juega en el escenario de práctica (número 0) con el dado y la tabla reales.
 // La pantalla guarda solo `idx` (número de paso), muestra `tutorialView` y consulta `tutorialAllows` antes de cada acción.
 import { neighbors, key } from '../engine/hex';
-import { createGame, type BdContent, type State } from './engine';
+import { createGame, heroRoutes, type BdContent, type State } from './engine';
 import { legalActions, reachFor, type LegalAction } from './api';
 
 export const TUTORIAL_SCENARIO = 0;
@@ -46,7 +46,10 @@ function approachHexes(s: State): string[] {
   const card = s.selection?.cards[0];
   if (!e || !card || s.current?.figureId !== 'hero') return [];
   const near = new Set(neighbors(e.pos).map(key));
-  return reachFor(s, { cardId: card, half: 'bottom', basic: true }).hexes.filter((k) => near.has(k) && s.tiles[k].kind !== 'hazard');
+  const hexes = reachFor(s, { cardId: card, half: 'bottom', basic: true }).hexes.filter((k) => near.has(k) && s.tiles[k].kind !== 'hazard');
+  // Se descartan las casillas cuya ruta más corta pisa una trampa (el motor camina por esa ruta).
+  const routes = heroRoutes(s, 2, false);
+  return hexes.filter((k) => !(routes.get(k) ?? []).some((c) => s.tiles[c]?.kind === 'hazard'));
 }
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
@@ -109,11 +112,11 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'dado',
     topic: 'dado',
-    text: 'El dado suma, resta o deja igual.',
-    ack: true,
-    done: () => false,
+    text: 'Pasa turno y tira el dado del bicho.',
+    // Se completa al tirar el dado de verdad (suceso `mod` nuevo) o si la ronda acaba sin que el bicho ataque.
+    done: (s, prev) => newFx(s, prev).some((f) => f.t === 'mod') || s.phase === 'endRound' || s.phase === 'won' || (s.phase === 'select' && s.round > 1),
     allow: () => false,
-    focus: () => [{ kind: 'panel', id: 'dice' }],
+    focus: () => [{ kind: 'button', id: 'step' }, { kind: 'panel', id: 'dice' }],
   },
   {
     id: 'turno-bicho',
