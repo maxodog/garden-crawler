@@ -91,3 +91,13 @@ export const enfoque = (page: Page) =>
   });
 
 export { expect };
+
+/** SOLO EXPLORACIÓN: el juego no trae sprite de los 14 enemigos nuevos (informe 03, B-1) y se rompe al empezar el escenario 6+.
+ *  Esta ayuda sirve el módulo `assets.ts` con un sprite prestado para poder mirar el resto de la pantalla. */
+export async function conSpritesPrestados(page: Page, ids: string[]) {
+  await page.route(/src\/bd\/ui\/assets\.ts/, async (route) => {
+    const r = await route.fetch();
+    const extra = ids.map((i) => `if (!SPRITE[${JSON.stringify(i)}]) SPRITE[${JSON.stringify(i)}] = SPRITE['hormiga-guardiana'];`).join('\n');
+    await route.fulfill({ response: r, body: (await r.text()) + '\n' + extra });
+  });
+}
