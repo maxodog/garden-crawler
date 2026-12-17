@@ -11,8 +11,21 @@ export function vigilar(page: Page) {
   return errores;
 }
 
+/** Todas las escenas de historia (prólogo, intro/conclusión 1–20, final). */
+export const TODAS_LAS_ESCENAS = ['prologo', 'final', ...Array.from({ length: 20 }, (_, i) => [`i${i + 1}`, `c${i + 1}`]).flat()];
+
+/** Siembra en localStorage (`bd.progreso.v2`) las escenas ya vistas, antes de que cargue la página. Solo si no hay progreso previo,
+ *  así lo guardado durante la prueba sobrevive a las recargas. `escenas: []` = jugador nuevo (verá toda la historia). */
+export async function sembrar(page: Page, escenas: string[] = TODAS_LAS_ESCENAS, extra: Record<string, unknown> = {}) {
+  await page.addInitScript(([esc, ex]) => {
+    if (localStorage.getItem('bd.progreso.v2')) return;
+    localStorage.setItem('bd.progreso.v2', JSON.stringify({ v: 2, doneBy: {}, equipBy: {}, choices: {}, scenes: esc, tutorialDone: true, ...(ex as object) }));
+  }, [escenas, extra] as const);
+}
+
 /** Abre el juego y espera a que acepte entradas (defecto baja: lo pulsado en el primer ~1 s se pierde; ver informe 02). */
-export async function cargar(page: Page) {
+export async function cargar(page: Page, escenas: string[] | null = TODAS_LAS_ESCENAS) {
+  if (escenas) await sembrar(page, escenas);
   await page.goto('/bugs-dungeon/');
   await page.locator('[data-go=heroes]').waitFor();
   await page.waitForTimeout(1200);
@@ -32,6 +45,7 @@ export async function toca(page: Page, sel: string, info: TestInfo) {
 
 /** Portada → héroe → etapa 1 → preparación → «Empezar» (con ratón o dedo). */
 export async function irAlEscenario1(page: Page, info: TestInfo, heroe = 'tejon') {
+  await sembrar(page);
   await page.goto('/bugs-dungeon/');
   await toca(page, '[data-go=heroes]', info);
   await toca(page, `[data-hero=${heroe}]`, info);

@@ -1,7 +1,7 @@
 // QA · Celular 390×844 táctil: la mano cabe sin scroll, objetivos ≥ 44 px, mantener el dedo muestra información.
 // Contrato para la información: un elemento visible con [data-info] o [role=dialog] (o .sheet/.info-sheet).
 import { test, expect, type Page } from '@playwright/test';
-import { irAlEscenario1, quietud, toca, vigilar } from './helpers';
+import { irAlEscenario1, quietud, sembrar, toca, vigilar } from './helpers';
 
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'celular', 'solo celular'); });
 
@@ -55,6 +55,7 @@ test('turno del héroe: las mitades de las cartas jugables se ven sin scroll', a
 
 test('objetivos táctiles ≥ 44×44 px en portada, héroe, etapas, preparación y selección', async ({ page }, info) => {
   const malos: Record<string, unknown[]> = {};
+  await sembrar(page);
   await page.goto('/bugs-dungeon/');
   malos.portada = await chicos(page);
   await toca(page, '[data-go=heroes]', info);
