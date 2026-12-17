@@ -1,0 +1,43 @@
+{
+  "id": "barrido-de-trastos",
+  "number": 18,
+  "name": "Barrido de trastos",
+  "level": 5,
+  "layout": "flat",
+  "map": [
+    " .1R...",
+    " ..R..2",
+    " ....RR",
+    " R.RR..",
+    " RdRdd.",
+    " Rd.t..",
+    " 3..R.H"
+  ],
+  "enemies": {
+    "1": "trasgo-de-barro",
+    "2": "trasgo-de-rafaga",
+    "3": "trasgo-de-escarcha"
+  },
+  "hazards": {
+    "t": {
+      "damage": 2
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "requiresHero": "heroe-roca",
+  "intro": "El camino hacia la bodega está atestado de trastos: carretes, hilos, bolsas y huesos de cena. Entre el desorden se mueven demonios que también buscan a la hechicera. Toca abrirse paso a golpes.",
+  "outro": "Con el último demonio fuera de combate, el desorden de la bodega queda a tus pies. Más adelante se oyen voces: el resto de la horda ya está rebuscando.",
+  "next": [
+    {
+      "scenario": 19
+    }
+  ],
+  "items": [],
+  "ref": "Recursos base #129 (solo mapa)",
+  "dudas": [
+    "Foto #129: no hay carta de historia de este escenario (no se fotografió). Quedan sin confirmar: el nivel (se puso 5, como el 17 y el 19), el objetivo (se supuso «derrotar a todos»), los enemigos que dice la carta (se tomaron los del mapa: demonio de tierra, de viento y de escarcha), las reglas especiales, los objetos de recompensa (ninguno por ahora), el escenario siguiente (se supuso el 19) y los textos de historia (provisionales, sin carta). Max: ¿tienes la carta del escenario 18?",
+    "Mapa (lado plano): las columnas impares quedan corridas hacia abajo; se dejó una columna vacía a la izquierda. Los carretes (2 casillas), el saco, la rama, el hilo y los huesos con borde verde se tomaron como obstáculos; las telarañas y las manchas moradas, como terreno difícil; la trampa con «2», daño 2.",
+    "La bifurcación del 15 al 18 usa el id provisional «heroe-roca» (equivalente a Cragheart): el 18 es solo suyo."
+  ]
+}

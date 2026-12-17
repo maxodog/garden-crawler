@@ -48,13 +48,14 @@ describe('escenarios 16 a 20: preparación', () => {
     const exp: Record<number, [number, string[]]> = {
       16: [4, ['trasgo-de-barro', 'trasgo-de-rafaga', 'trasgo-de-brasa']],
       17: [5, ['trasgo-de-brasa', 'trasgo-de-rafaga', 'trasgo-de-escarcha']],
+      18: [5, ['trasgo-de-barro', 'trasgo-de-rafaga', 'trasgo-de-escarcha']],
     };
     for (const [n, [lvl, en]] of Object.entries(exp)) {
       const s = game(Number(n));
       expect(s.scenario.level).toBe(lvl);
       expect(s.enemies.map((e) => e.defId)).toEqual(en);
     }
-    expect([16, 17].map((n) => bdContent.scenarios[n].layout)).toEqual(['flat', 'flat']);
+    expect([16, 17, 18].map((n) => bdContent.scenarios[n].layout)).toEqual(['flat', 'flat', 'flat']);
     expect(bdContent.scenarios[17].goal).toBe('killAllAt');
     expect(bdContent.scenarios[15].next.at(-1)).toEqual({ scenario: 17 });
     expect(bdContent.scenarios[17].next).toEqual([{ scenario: 19 }]);
@@ -142,6 +143,38 @@ describe('escenario 17: derrotar a todos y terminar un turno en A', () => {
   it('partidas al azar', () => {
     for (let seed = 1; seed <= 5; seed++) {
       let s = game(17, { items: [seed % 2 ? 'gota-de-brebaje-de-fuerza' : 'gema-de-arcoiris'] }, seed % 2 ? 'tejon' : 'comadreja', seed);
+      const rnd = rndOf(seed);
+      let guard = 0;
+      while (s.phase !== 'won' && s.phase !== 'lost' && guard++ < 1500) {
+        s = randomAct(s, rnd);
+        for (const e of living(s)) expect(s.tiles[key(e.pos)].kind).not.toBe('obstacle');
+      }
+      expect(guard).toBeLessThan(1500);
+    }
+  });
+});
+
+describe('escenario 18: derrotar a todos (sin carta de historia)', () => {
+  it('es solo del héroe de roca, sigue al 19 y no da objetos por ahora', () => {
+    const sc = bdContent.scenarios[18];
+    expect(sc.requiresHero).toBe('heroe-roca');
+    expect(sc.goal).toBe('killAll');
+    expect(sc.items).toEqual([]);
+    expect(sc.next).toEqual([{ scenario: 19 }]);
+    expect(bdContent.scenarios[15].next[0]).toEqual({ hero: 'heroe-roca', scenario: 18 });
+    expect(sc.dudas!.join(' ')).toContain('#129');
+    expect(sc.ref).toContain('#129');
+  });
+  it('mapa: una trampa de daño 2, terrenos difíciles y los tres enemigos en su sitio', () => {
+    const s = game(18);
+    expect(Object.values(s.tiles).filter((t) => t.kind === 'hazard')).toHaveLength(1);
+    expect(Object.values(s.tiles).filter((t) => t.kind === 'difficult')).toHaveLength(4);
+    expect(Object.values(s.tiles).filter((t) => t.kind === 'obstacle')).toHaveLength(11);
+    expect(distance(s.hero.pos, s.enemies[2].pos)).toBeGreaterThan(3);
+  });
+  it('partidas al azar', () => {
+    for (let seed = 1; seed <= 5; seed++) {
+      let s = game(18, {}, seed % 2 ? 'tejon' : 'comadreja', seed);
       const rnd = rndOf(seed);
       let guard = 0;
       while (s.phase !== 'won' && s.phase !== 'lost' && guard++ < 1500) {
