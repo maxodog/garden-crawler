@@ -45,6 +45,8 @@ export const ui = {
   /** Objeto de turno que pide elegir enemigo/casilla o estado. */
   itemUse: null as null | { id: string; target?: string; moveTo?: Hex },
   s: null as State | null,
+  /** Tutorial en curso: paso, partida guardada que se restaura al salir y semilla. */
+  tut: null as null | { idx: number; stash: State | null; seed: number },
   selected: [] as string[],
   initiative: null as string | null,
   pick: null as Pick | null,
@@ -58,6 +60,8 @@ export const ui = {
   showLog: false,
   info: null as string | null,
   busy: false,
+  /** Ya se decidió (o se descartó) cambiar la iniciativa con un objeto en esta ronda. */
+  iniDone: false,
   fxSeen: 0,
   animating: false,
   /** Teclado: el cursor de foco vive aquí (no en el DOM) y se vuelve a dibujar tras cada render. */
@@ -77,8 +81,8 @@ export function setRoot(el: HTMLElement) { root = el; }
 
 export function save() {
   try {
-    if (ui.s && ui.flow.kind === 'game') localStorage.setItem(SAVE, JSON.stringify(ui.s));
-    else localStorage.removeItem(SAVE);
+    if (ui.s && ui.flow.kind === 'game' && !ui.tut) localStorage.setItem(SAVE, JSON.stringify(ui.s));
+    else if (!ui.tut) localStorage.removeItem(SAVE);
   } catch {
     /* sin almacenamiento */
   }

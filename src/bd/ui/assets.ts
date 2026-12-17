@@ -32,6 +32,21 @@ export const SPRITE: Record<string, Look> = {
   'escarabajo-tenaza': bug('escarabajo', 8, 8, 13),
   'polilla-hechicera': bug('polilla', 2, 4, 12),
   'rey-dedal': bug('rey', 2, 4, 12),
+  // Escenarios 6-10: variantes de color de los mismos recortes (gen/recolor.py).
+  'rata-mosquera': bug('rata-mosquera', 8, 8, 13),
+  'rata-de-desague': bug('rata-desague', 8, 8, 13),
+  'mariposa-acida': bug('mariposa-acida', 2, 4, 12),
+  'ciempies-ponzonoso': bug('ciempies', 8, 8, 13),
+  'escarabajo-cornudo': bug('cornudo', 8, 8, 13),
+  'sapo-lugubre': bug('sapo', 8, 8, 13),
+  'peluche-andrajoso': bug('peluche', 12, 8, 14),
+  'peluche-panzon': bug('peluche-panzon', 12, 8, 14),
+  'principe-jinete': bug('jinete', 12, 8, 14),
+  'principe-trasgo': bug('principe', 2, 4, 12),
+  'trasgo-de-barro': bug('trasgo-barro', 12, 8, 14),
+  'trasgo-de-brasa': bug('trasgo-brasa', 12, 8, 14),
+  'trasgo-de-escarcha': bug('trasgo-escarcha', 12, 8, 14),
+  'trasgo-de-rafaga': bug('trasgo-rafaga', 12, 8, 14),
 };
 export const OBSTACLES: Record<number, string[]> = {
   1: ['barril.png', 'canasto.png', 'urna.png'],
@@ -39,5 +54,13 @@ export const OBSTACLES: Record<number, string[]> = {
   3: ['costillas.png', 'calavera.png', 'roca2.png'],
   4: ['roca.png', 'maceta.png'],
   5: ['fruta.png', 'manzanas.png', 'canasto.png'],
+  6: ['canasto.png', 'barril.png', 'manzanas.png'],
+  7: ['urna.png', 'maceta.png', 'roca2.png'],
+  8: ['roca.png', 'roca2.png', 'costillas.png'],
+  9: ['roca2.png', 'calavera.png', 'costillas.png'],
+  10: ['calavera.png', 'roca.png', 'urna.png'],
 };
 
+
+/** Pisos de los escenarios 6-10 (aún sin arte propio): se reparten los cinco existentes. */
+export const FLOOR: Record<number, number> = { 6: 1, 7: 3, 8: 4, 9: 2, 10: 3 };

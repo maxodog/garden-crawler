@@ -76,3 +76,21 @@ export function endHtml(s: State) {
     ${!won ? `<button class="btn" data-sc="${s.scenario.number}">Reintentar</button>` : ''}
     ${won && !nextSc ? '<span class="hint">Por ahora hay 5 escenarios.</span>' : ''}</div></div></div>`;
 }
+
+/** Justo después de fijar la iniciativa: ofrece objetos que la cambian (rueda dentada). */
+export function iniAskHtml(s: State, ids: string[]) {
+  const ini = s.order.find((a) => a.kind === 'hero')?.initiative ?? 0;
+  const rows = ids
+    .map((id) => {
+      const d = s.defs.items![id];
+      const e = (d.effects as { type: string; value: number }[]).find((x) => x.type === 'initiativeShift');
+      const v = e?.value ?? 10;
+      return `<div class="ini-item"><b>${esc(d.name)}</b><small>${esc(d.text)}</small>
+        <div class="row"><button class="btn alt" data-inishift="${id}|${-v}" ${ini - v < 1 ? 'disabled' : ''}>− ${v}</button><button class="btn alt" data-inishift="${id}|${v}" ${ini + v > 99 ? 'disabled' : ''}>+ ${v}</button></div></div>`;
+    })
+    .join('');
+  return `<div class="sheet ini-ask"><div class="panel">
+    <b>Tu iniciativa es ${ini}</b>
+    <div class="hint">¿Usas un objeto para cambiarla antes de que empiece la ronda?</div>
+    ${rows}<div class="row"><button class="btn" data-inino>Seguir con ${ini}</button></div></div></div>`;
+}

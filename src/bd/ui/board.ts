@@ -3,7 +3,7 @@ import { COND_ICO, svgIco } from './icons';
 import { areaOptions, controlMoveOptions, enemyShield, heroMoveOptions, heroShield, living, targetsInRange } from '../engine';
 import type { State } from '../engine';
 import type { Hex } from '../../engine/types';
-import { ASSET, HERO_SPRITE, OBSTACLES, SPRITE } from './assets';
+import { ASSET, FLOOR, HERO_SPRITE, OBSTACLES, SPRITE } from './assets';
 import type { Look } from './assets';
 import { ui } from './state';
 import type { Pick } from './state';
@@ -25,6 +25,15 @@ export function corners(s: State, h: Hex, size = S - 1) {
 }
 export const hash = (k: string) => [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+/** Placa de presión (escenario 8): botón rojo sin pisar; al pisarla se hunde y se pone verde con un destello. */
+export function plateHtml(x: number, y: number, k: string, visited: boolean) {
+  const px = (c: string, rx: number, ry: number, w: number, h: number) => `<rect x="${x + rx}" y="${y + ry}" width="${w}" height="${h}" fill="${c}"/>`;
+  const base = px('#1d1424', -13, -9, 26, 20) + px('#8a8f99', -11, -7, 22, 16) + px('#5e636e', -11, 5, 22, 4) + px('#b8bcc6', -11, -7, 22, 3);
+  const off = px('#7a1f1c', -7, -5, 14, 9) + px('#e24b3b', -6, -6, 12, 8) + px('#ff9a8a', -5, -5, 6, 2);
+  const on = px('#1f5a2a', -7, -2, 14, 6) + px('#67d16b', -6, -3, 12, 5) + px('#c9ffcb', -4, -3, 5, 2) + px('#67d16b', -2, -12, 4, 3) + px('#67d16b', -2, 12, 4, 3);
+  return `<g class="plate noev ${visited ? 'visited' : ''}" data-plate="${k}" style="shape-rendering:crispEdges">${base}<g class="off">${off}</g><g class="on">${on}</g></g>`;
+}
+
 export function sprite(file: string, frames: number, x: number, y: number, size: number, dur = 1, px = 64) {
   const vals = Array.from({ length: frames }, (_, i) => -i * px).join(';');
   // La tira ancha hace que la caja de la figura sea más ancha que la casilla; un punto invisible a la izquierda
@@ -43,8 +52,10 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
   const pts = keys.map((k) => center(s, parseKey(k)));
   const minX = Math.min(...pts.map((p) => p.x)) - S, maxX = Math.max(...pts.map((p) => p.x)) + S;
   const minY = Math.min(...pts.map((p) => p.y)) - S, maxY = Math.max(...pts.map((p) => p.y)) + S;
-  const floor = `piso${s.scenario.number}.png`;
+  const floor = `piso${FLOOR[s.scenario.number] ?? (s.scenario.number >= 1 && s.scenario.number <= 5 ? s.scenario.number : 1)}.png`;
   const obs = OBSTACLES[s.scenario.number] ?? ['roca.png'];
+  const plates = new Set((s.rules?.plates ?? []).map((p) => p.key));
+  const visited = new Set(s.rules?.visited ?? []);
   let out = `<defs><pattern id="fl" patternUnits="userSpaceOnUse" width="32" height="32"><image href="${ASSET(floor)}" width="32" height="32" style="image-rendering:pixelated"/></pattern></defs>`;
   for (const k of keys) {
     const t = s.tiles[k];
@@ -53,6 +64,7 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
     const cls = ['tile', t.kind, hl.moves.has(k) ? 'move' : '', hl.area?.includes(k) ? 'area' : ''].join(' ');
     out += `<polygon points="${corners(s, h)}" class="${cls}" data-hex="${k}" fill="url(#fl)"/>`;
     if (t.kind === 'obstacle') out += `<image href="${ASSET(obs[hash(k) % obs.length])}" x="${c.x - 22}" y="${c.y - 22}" width="44" height="44" class="noev" style="image-rendering:pixelated"/>`;
+    if (plates.has(k)) out += plateHtml(c.x, c.y, k, visited.has(k));
     if (t.kind === 'hazard') {
       const cond = t.hazard?.conditions?.[0];
       const img = cond === 'poison' ? 'veneno.png' : cond === 'wound' ? 'herida.png' : cond === 'muddle' ? 'aturdir.png' : 'trampa.png';
@@ -60,6 +72,10 @@ export function mapHtml(s: State, hl: { moves: Set<string>; targets: Set<string>
       out += `<text x="${c.x + 6}" y="${c.y + 20}" class="hz noev">${t.hazard?.damage ?? 1}</text>${cond ? svgIco(COND_ICO[cond], c.x + 9, c.y + 9, 12) : ''}`;
     }
   }
+  (s.rules?.spawn?.points ?? []).forEach((k, i) => {
+    const c = center(s, parseKey(k));
+    out += `<g class="spawn-pt noev" data-spawn="${k}"><polygon points="${corners(s, parseKey(k), S - 5)}" class="spawn-mark"/><text x="${c.x}" y="${c.y + 3}" class="spawn-lbl">${'ABCDEF'[i] ?? i + 1}</text></g>`;
+  });
   if (hl.moves.size || hl.area) for (const k of hl.moves) {
     const c = center(s, parseKey(k));
     out += `<circle cx="${c.x}" cy="${c.y}" r="5" class="dot noev"/>`;

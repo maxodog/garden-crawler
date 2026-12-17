@@ -1,13 +1,14 @@
 import { ask } from './dialog';
 import { key, parseKey } from '../../engine/hex';
 import { bdContent } from '../content';
-import { NEGATIVE, answerItemAsk, chooseCards, chooseLongRest, confirmShortRest, controlMoveOptions, dismissActive, equipError, heroLongRest, heroMoveOptions, heroUseItem, resolveDamage, shortRest, shortRestReroll, skipRest, targetsInRange } from '../engine';
+import { NEGATIVE, answerItemAsk, heroShiftInitiative, chooseCards, chooseLongRest, confirmShortRest, controlMoveOptions, dismissActive, equipError, heroLongRest, heroMoveOptions, heroUseItem, resolveDamage, shortRest, shortRestReroll, skipRest, targetsInRange } from '../engine';
 import type { HalfName } from '../engine';
 import type { BdCondition } from '../types';
 import { currentHero, loadProgress, root, saveProgress, toast, ui } from './state';
 import type { Flow } from './state';
 import { ownedItems } from './screens';
 import { itemHighlights, previewState } from './board';
+import { exitTutorial, retryTutorial, startTutorial, tutNext } from './tutorial';
 import { playScene, SCENE } from './story';
 import { act, advancePick, autoStep, beginPick, render, startGame } from './actions';
 
@@ -16,6 +17,12 @@ export function bind() {
   for (const b of q('[data-go]'))
     b.onclick = async () => {
       const go = b.dataset.go as 'menu' | 'home' | 'heroes';
+      if (ui.tut) return exitTutorial(render);
+      if (go === 'heroes' && ui.flow.kind === 'home' && !loadProgress().tutorialDone) {
+        // Primera vez: se ofrece el tutorial; decir que no (o terminarlo) lo da por visto.
+        if (await ask('¿Quieres aprender a jugar antes de empezar? Dura un minuto.', 'Aprender', 'Saltar')) return startTutorial(render);
+        saveProgress({ ...loadProgress(), tutorialDone: true });
+      }
       if (ui.flow.kind === 'game' && ui.s && ui.s.phase !== 'won' && ui.s.phase !== 'lost' && !(await ask('¿Salir al menú? La partida se guarda.', 'Salir', 'Seguir jugando'))) return;
       if (go === 'heroes' && ui.flow.kind === 'home')
         return playScene(SCENE.prologo, () => {
@@ -68,6 +75,15 @@ export function bind() {
       b.classList.add('on');
       b.prepend(cur);
     };
+  for (const b of q('[data-tutorial]')) b.onclick = () => startTutorial(render);
+  for (const b of q('[data-tutnext]'))
+    b.onclick = () => {
+      tutNext();
+      render();
+    };
+  for (const b of q('[data-tutskip]')) b.onclick = () => exitTutorial(render);
+  for (const b of q('[data-tutend]')) b.onclick = () => exitTutorial(render);
+  for (const b of q('[data-tutretry]')) b.onclick = () => retryTutorial(render);
   for (const b of q('[data-login]')) b.onclick = () => toast('Iniciar sesión estará disponible pronto.');
   for (const b of q('[data-continue]'))
     b.onclick = () => {
@@ -149,6 +165,18 @@ export function bind() {
     };
   for (const b of q('[data-longrest]')) b.onclick = () => act(() => chooseLongRest(s));
   for (const b of q('[data-askuse]')) b.onclick = () => act(() => answerItemAsk(s, [b.dataset.askuse!]));
+  for (const b of q('[data-inishift]'))
+    b.onclick = () => {
+      const [id, d] = b.dataset.inishift!.split('|');
+      ui.iniDone = true;
+      act(() => heroShiftInitiative(s, id, Number(d)));
+    };
+  for (const b of q('[data-inino]'))
+    b.onclick = () => {
+      ui.iniDone = true;
+      render();
+      autoStep();
+    };
   for (const b of q('[data-askno]')) b.onclick = () => act(() => answerItemAsk(s, []));
   for (const b of q('[data-useitem]'))
     b.onclick = () => {

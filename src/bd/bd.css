@@ -341,3 +341,42 @@ button.c-basic { font-size: 12px; padding: 3px 7px; box-shadow: 0 2px 0 #0006; }
 .quip { font-size: 14px; font-style: italic; margin: 4px 0; }
 @media (min-width: 900px) { .story { padding: 24px; } .st-fig { width: 192px; height: 192px; } .st-ico img { width: 112px; height: 112px; } .st-text { font-size: 20px; } .st-box { min-height: 170px; } }
 @media (prefers-reduced-motion: reduce) { .st-fig, .st-spr, .st-ico img { animation: none !important; } }
+
+/* ===================== Fase 4: tutorial y reglas de escenario ===================== */
+.tut { position: fixed; z-index: 30; left: 8px; right: 8px; bottom: calc(var(--bottom-h) + 10px); background: var(--c-paper); color: var(--c-text); border: 3px solid var(--c-ink); border-radius: 8px;
+  box-shadow: 0 0 0 3px var(--c-gold), var(--shadow); padding: 10px 8px 6px 10px; display: flex; flex-direction: row; align-items: center; gap: 8px; animation: tut-in .25s ease-out; }
+.tut::after { content: ''; position: absolute; left: 28px; bottom: -13px; border: 8px solid transparent; border-top-color: var(--c-gold); }
+.tut p { margin: 0; flex: 1; min-width: 0; font: 400 13px/1.25 var(--font-title); display: flex; align-items: center; gap: 8px; }
+.tut-ico { font-size: 22px; }
+.tut-dots { position: absolute; top: 3px; left: 10px; display: flex; gap: 3px; } .tut-dots i { width: 14px; height: 4px; background: var(--c-paper3); } .tut-dots i.d { background: var(--c-go); } .tut-dots i.n { background: var(--c-gold); animation: tut-glow 1s steps(2) infinite; }
+.tut-btns { flex: none; display: flex; flex-direction: column; gap: 0; align-items: center; justify-content: center; }
+.tut-btns .btn { min-height: 44px; padding: 4px 12px; font-size: 12px; }
+.tut-skip { background: none; border: 0; color: var(--c-text2); font: 400 12px var(--font-title); text-decoration: underline; min-height: 30px; padding: 0 8px; cursor: pointer; }
+.tut.nudge { animation: tut-shake .35s; }
+@keyframes tut-in { from { transform: translateY(10px); opacity: 0; } }
+@keyframes tut-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes tut-glow { 50% { opacity: .35; } }
+/* Apagado: se ve, pero no responde. */
+.tut-off { opacity: .35; filter: grayscale(.8); cursor: not-allowed; }
+.tut-hot { animation: tut-pulse 1s ease-in-out infinite; }
+.tut-focus { animation: tut-pulse 1s ease-in-out infinite; outline: 3px solid var(--c-gold); outline-offset: 2px; border-radius: 6px; }
+@keyframes tut-pulse { 50% { filter: brightness(1.35) drop-shadow(0 0 6px var(--c-gold)); } }
+polygon.tile.tut-focus { outline: none; fill-opacity: 1; stroke: var(--c-gold); stroke-width: 4; animation: tut-hex 1s ease-in-out infinite; }
+@keyframes tut-hex { 50% { stroke-width: 1.5; stroke-opacity: .5; } }
+.fig.tut-focus { outline: none; } .fig.tut-focus .ring { stroke: var(--c-gold); stroke-width: 4; fill: #f3c64e33; }
+.tut-arrow { fill: var(--c-gold); stroke: var(--c-ink); stroke-width: 1.5; font: 700 14px var(--font-title); animation: tut-bob .7s ease-in-out infinite alternate; }
+@keyframes tut-bob { to { transform: translateY(-6px); } }
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+  .tut { left: 16px; right: auto; width: calc(44% - 16px); bottom: 34px; }
+  .tut::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tut, .tut-hot, .tut-focus, .tut-arrow, .tut-dots i.n { animation: none !important; } }
+
+/* Placas del escenario 8 y puntos de aparición del 6/8 */
+.plate .on { display: none; } .plate.visited .on { display: inline; } .plate.visited .off { display: none; }
+.plate.pop { animation: plate-pop .5s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes plate-pop { 40% { transform: scale(1.35); } }
+.spawn-mark { fill: none; stroke: var(--c-foe); stroke-width: 2; stroke-dasharray: 5 4; opacity: .7; animation: hexcur 2s linear infinite; }
+.spawn-lbl { fill: #fff; stroke: var(--c-ink); stroke-width: 2; paint-order: stroke; font: 700 9px var(--font-title); text-anchor: middle; }
+.spawn-in { animation: spawn-in .7s ease-out; }
+@keyframes spawn-in { from { transform: translateY(-26px) scale(.4); opacity: 0; } 60% { opacity: 1; } }

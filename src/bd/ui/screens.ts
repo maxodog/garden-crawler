@@ -26,6 +26,7 @@ export function homeHtml(): string {
   const items: [string, string][] = [
     ...(g ? ([['data-continue', 'Continuar']] as [string, string][]) : []),
     ['data-go="heroes"', g ? 'Nueva partida' : 'Jugar'],
+    ['data-tutorial', 'Aprender a jugar'],
     ['data-login', 'Iniciar sesión'],
   ];
   const lk = HERO_SPRITE.tejon;
