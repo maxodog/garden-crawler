@@ -1,0 +1,17 @@
+{
+  "id": "agujas-de-coser",
+  "name": "Agujas de coser",
+  "slot": "hand",
+  "use": "spent",
+  "when": "yourAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "pierce": 1
+    }
+  ],
+  "text": "En tu ataque, suma Perforar 1.",
+  "scenario": 11,
+  "ref": "Recursos base #143 arriba"
+}

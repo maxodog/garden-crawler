@@ -1,0 +1,45 @@
+{
+  "id": "cajones-hacia-la-ventana",
+  "number": 11,
+  "name": "Cajones hacia la ventana",
+  "level": 3,
+  "layout": "pointy",
+  "map": [
+    "...3.",
+    "2..R4",
+    "RR..R",
+    ".dR.R",
+    ".d1..",
+    "..Rd.",
+    " RdHR"
+  ],
+  "enemies": {
+    "1": "ciempies-ponzonoso",
+    "2": "ciempies-ponzonoso",
+    "3": "ciempies-ponzonoso",
+    "4": "rata-de-desague"
+  },
+  "goal": "killAll",
+  "specialRules": [
+    "Empiezas el escenario con un elemento comodín infundido (vale como cualquiera hasta que lo gastes)."
+  ],
+  "startElements": [
+    "any"
+  ],
+  "intro": "El Coleccionista debería saber ya que nada es fácil. Entre tú y la ventana hay más bichos esperando sobre los cajones de la cómoda, y arriba del todo, una rata enorme.",
+  "outro": "Desde lo alto por fin ves el siguiente paso: un hilo fino baja de esta ventana hasta otra del primer piso de la posada, al otro lado de la calle, con una plataforma de madera colgando. «Súbete y yo la hago deslizar», dice el Coleccionista. «La gravedad hace casi todo el trabajo.»",
+  "next": [
+    {
+      "scenario": 13
+    }
+  ],
+  "items": [
+    "agujas-de-coser",
+    "pizca-de-polvo-ruinoso"
+  ],
+  "ref": "Recursos base #142 (mapa) y #143 (carta)",
+  "dudas": [
+    "Foto #142: la fila 6 (la de abajo) no muestra su primera casilla completa (cortada por el borde): no se contó. Se tomaron como obstáculo (R) todas las casillas con objeto pintado (carrete, nueces, huesos, jarrones, bolsa, pila de botones) y como terreno difícil (d) las telarañas moradas.",
+    "La carta dice que empiezas con un elemento con «?»; se modeló como un comodín infundido que dura hasta que se gaste (no se renueva por ronda). Confirmar con la carta física."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "pizca-de-polvo-ruinoso",
+  "name": "Pizca de polvo ruinoso",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "conditions": [
+        "muddle",
+        "poison"
+      ]
+    }
+  ],
+  "text": "En tu ataque, el objetivo queda aturdido y envenenado. Se pierde al usarla.",
+  "scenario": 11,
+  "ref": "Recursos base #143 abajo"
+}

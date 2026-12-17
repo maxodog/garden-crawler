@@ -134,7 +134,13 @@ export type BdItem = {
   slot: 'hand' | 'twoHands' | 'pocket';
   use: 'spent' | 'lost' | 'passive';
   /** Cuándo se puede usar. */
-  when: 'yourTurn' | 'yourAttack' | 'yourMeleeAttack' | 'yourRangedAttack' | 'yourMove' | 'enemyAttack' | 'afterInitiative';
+  when: 'yourTurn' | 'yourAttack' | 'yourMeleeAttack' | 'yourRangedAttack' | 'yourSingleMeleeAttack' | 'yourMove' | 'enemyAttack' | 'afterEnemyAttack' | 'afterInitiative';
+  /** Elementos que hay que gastar (uno de ellos) para usarlo (p. ej. «después del ataque de un enemigo»). */
+  consume?: BdElement[];
+  /** Efecto especial: en tu ataque, un modificador negativo cuenta como +0. */
+  special?: 'minusAsZero';
+  /** Ataque cuerpo a cuerpo de un solo objetivo: además golpea a los enemigos en línea recta detrás (hasta esa longitud total). */
+  line?: number;
   effects: BdEffect[] | { control: { range: number; effects: BdEffect[] } } | { removeNegativeCondition: true; consume: BdElement[] };
   text: string;
   scenario: number;
@@ -154,13 +160,19 @@ export type BdScenario = {
   enemies: Record<string, string>;
   hazards?: Record<string, BdHazard>;
   /** killAll = derrotar a todos; visitTiles = terminar al menos un turno en cada casilla de `goalTiles`. */
-  goal: 'killAll' | 'visitTiles';
+  goal: 'killAll' | 'visitTiles' | 'ringBell';
   /** Letras mayúsculas del mapa (una casilla cada una) que hay que pisar al terminar un turno (goal visitTiles). */
   goalTiles?: string[];
   /** Aparición de enemigos al empezar cada ronda desde `fromRound` (por defecto 2): uno si hay menos de `max`, en el siguiente punto. */
   spawns?: { enemy: string; points: string[]; max: number; fromRound?: number };
   /** Elementos infundidos al empezar el escenario (siguen hasta que se gasten). */
-  startElements?: BdElement[];
+  startElements?: (BdElement | 'any')[];
+  /** goal ringBell: la casilla `goalTiles[0]` es la campana (se ataca, no se pisa): `hits` ataques y luego sobrevivir `survive` rondas. */
+  bell?: { hits: number; survive: number };
+  /** Cuando cae un enemigo de tipo `when`, aparece `spawn`: en la misma casilla (ahora, actúa esa ronda) o en los puntos (al empezar la ronda siguiente, rotando). */
+  spawnOnDeath?: { when: string; spawn: string; where: 'sameHex' | 'points'; points?: string[] };
+  /** Al empezar el escenario todas las cartas de habilidad quedan de este lado. */
+  startSide?: 'B';
   specialRules: string[];
   requiresHero?: string;
   /** Escenario de práctica: queda fuera de la lista de etapas y de la campaña. */
@@ -205,7 +217,7 @@ export type Fx =
   | { n: number; t: 'die'; id: string; defId: string; pos: Hex; source?: HitSource }
   | { n: number; t: 'heal'; id: string; amount: number; blockedByPoison?: boolean }
   /** Tirada del dado de modificadores: tabla completa, fila en juego, columnas salidas (0-2) y cuál se usó. */
-  | { n: number; t: 'mod'; id: string; to?: string; table: ModTable; row: number; rows: number; cells: ModCell[]; picks: number[]; used: number; value: number; total: number; two?: 'adv' | 'dis' }
+  | { n: number; t: 'mod'; id: string; to?: string; table: ModTable; row: number; rows: number; cells: ModCell[]; picks: number[]; used: number; value: number; total: number; two?: 'adv' | 'dis'; asZero?: boolean }
   | { n: number; t: 'round'; round: number; op: 'start' | 'end' }
   | { n: number; t: 'turn'; actor: string; initiative: number; kind: 'hero' | 'enemy' | 'rest' }
   | { n: number; t: 'column'; defId: string; col: number; initiative: number }
@@ -213,14 +225,16 @@ export type Fx =
   | { n: number; t: 'cond'; id: string; c: BdCondition; op: 'add' | 'refresh' | 'remove' | 'expire'; source?: string }
   | { n: number; t: 'shield'; id: string; value: number; op: 'gain' | 'absorb' | 'end'; absorbed?: number }
   | { n: number; t: 'retaliate'; id: string; value: number; range: number; op: 'gain' | 'end' }
-  | { n: number; t: 'element'; key: string; el: BdElement; op: 'infuse' | 'consume' | 'refresh'; source: 'card' | 'enemy' | 'item' | 'rule'; by?: string }
+  | { n: number; t: 'element'; key: string; el: BdElement; op: 'infuse' | 'consume' | 'refresh'; source: 'card' | 'enemy' | 'item' | 'rule'; by?: string; wild?: boolean }
   | { n: number; t: 'bonus'; id: string; kind: BonusKind; value?: number; op: 'gain' | 'use' | 'end' }
   | { n: number; t: 'item'; itemId: string; op: 'use' | 'spent' | 'lost' | 'recovered' }
   | { n: number; t: 'card'; cardId: string; from: CardZone; to: CardZone; side: 'A' | 'B' }
   | { n: number; t: 'rest'; kind: 'short' | 'long' | 'skip'; lost?: string }
   | { n: number; t: 'skip'; id: string; why: 'disarm' | 'immobilize' | 'invisible' | 'noPath' }
   /** Un enemigo aparece por una regla del escenario (spawns). */
-  | { n: number; t: 'spawn'; id: string; defId: string; pos: Hex; point: string }
+  | { n: number; t: 'spawn'; id: string; defId: string; pos: Hex; point: string; reason?: 'round' | 'death' }
+  /** Campana (goal ringBell): op hit = un ataque la alcanzó (hits/need); survive = ronda sobrevivida tras tocarla (left = faltan). */
+  | { n: number; t: 'bell'; hex: string; op: 'hit' | 'survive'; hits: number; need: number; left?: number }
   /** El héroe terminó su turno en una casilla objetivo; `left` = las que faltan. */
   | { n: number; t: 'plate'; hex: string; ch: string; left: number }
   | { n: number; t: 'end'; result: 'objective' | 'won' | 'lost'; why?: string };

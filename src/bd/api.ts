@@ -2,6 +2,7 @@
 import { distance, key, parseKey } from '../engine/hex';
 import {
   areaOptions,
+  bellInRange,
   attackItems,
   canRest,
   canStep,
@@ -171,15 +172,21 @@ const rangeHexes = (s: State, range: number) =>
 export function targetsFor(s: State, eff: BdEffect): string[] {
   const alive = living(s);
   let t: typeof alive = [];
+  let bell = false;
   if (eff.type === 'attack') {
     if (eff.targetMovedThrough) t = (s.heroTurn?.movedThrough ?? []).map((id) => alive.find((e) => e.id === id)).filter((e): e is (typeof alive)[number] => !!e);
     else if (eff.allAdjacent) t = alive.filter((e) => distance(e.pos, s.hero.pos) === 1);
     else if (eff.area) t = [...new Set(areaOptions(s, eff.area).flatMap((o) => o.targets))].map((id) => alive.find((e) => e.id === id)!);
-    else t = alive.filter((e) => distance(e.pos, s.hero.pos) <= (eff.range ?? 1));
+    else {
+      t = alive.filter((e) => distance(e.pos, s.hero.pos) <= (eff.range ?? 1));
+      // La campana (escenario 15) se elige como un blanco más: id «bell».
+      if (bellInRange(s, eff.range ?? 1)) bell = true;
+    }
   } else if (eff.type === 'control') t = alive.filter((e) => distance(e.pos, s.hero.pos) <= eff.range);
   else if (eff.type === 'condition' && eff.target === 'enemyInRange') t = alive.filter((e) => distance(e.pos, s.hero.pos) <= (eff.range ?? 1));
   else if (eff.type === 'condition' && eff.target === 'adjacentEnemies') t = alive.filter((e) => distance(e.pos, s.hero.pos) === 1);
-  return t.map((e) => e.id).sort((a, b) => s.enemies.findIndex((e) => e.id === a) - s.enemies.findIndex((e) => e.id === b));
+  const ids = t.map((e) => e.id).sort((a, b) => s.enemies.findIndex((e) => e.id === a) - s.enemies.findIndex((e) => e.id === b));
+  return bell ? [...ids, 'bell'] : ids;
 }
 
 /** Qué alcanza una mitad (con las reglas del motor: terreno, trampas, inmovilizado, saltos). */

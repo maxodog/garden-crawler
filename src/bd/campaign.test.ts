@@ -67,19 +67,22 @@ describe('migración v1 → v2', () => {
 });
 
 describe('ruta de la campaña', () => {
-  it('el tejón va 1 → 2 → 4 → 5 → 6 → 8 → 10 y la comadreja 1 → 2 → 3 → 5 → 6 → 9 → 10', () => {
-    expect(routeFor(bdContent, 'tejon')).toEqual([1, 2, 4, 5, 6, 8, 10]);
-    expect(routeFor(bdContent, 'comadreja')).toEqual([1, 2, 3, 5, 6, 9, 10]);
+  it('el tejón va 1 → 2 → 4 → 5 → 6 → 8 → 10 → 11 → 13 → 14 → 15 y la comadreja 1 → 2 → 3 → 5 → 6 → 9 → 10 → 11 → 13 → 14 → 15', () => {
+    expect(routeFor(bdContent, 'tejon')).toEqual([1, 2, 4, 5, 6, 8, 10, 11, 13, 14, 15]);
+    expect(routeFor(bdContent, 'comadreja')).toEqual([1, 2, 3, 5, 6, 9, 10, 11, 13, 14, 15]);
   });
   it('bifurcaciones por héroe: el 5 lleva al 7 solo al héroe mente y el 10 al 12 solo al inventor', () => {
     expect(routeFor(bdContent, 'heroe-mente').slice(0, 5)).toEqual([1, 2, 3, 5, 7]);
     expect(nextAfter(bdContent, 7, 'heroe-mente')).toBe(8);
     expect(nextAfter(bdContent, 6, 'comadreja')).toBe(9);
     expect(nextAfter(bdContent, 6, 'tejon')).toBe(8);
-    expect(nextAfter(bdContent, 10, 'heroe-inventor')).toBeNull(); // el 12 aún no existe
+    expect(nextAfter(bdContent, 10, 'heroe-inventor')).toBe(12);
+    expect(routeFor(bdContent, 'heroe-inventor').slice(-5)).toEqual([10, 12, 13, 14, 15]);
+    expect(nextAfter(bdContent, 14, 'heroe-hechicero')).toBe(null); // el 16 aún no existe
+    expect(nextAfter(bdContent, 10, 'tejon')).toBe(11);
   });
-  it('después del 10 no hay más escenarios por ahora', () => {
-    expect(nextAfter(bdContent, 10, 'tejon')).toBeNull();
+  it('después del 15 no hay más escenarios por ahora', () => {
+    expect(nextAfter(bdContent, 15, 'tejon')).toBeNull();
     expect(nextAfter(bdContent, 99, 'tejon')).toBeNull();
   });
   it('se desbloquea de uno en uno según lo superado', () => {
