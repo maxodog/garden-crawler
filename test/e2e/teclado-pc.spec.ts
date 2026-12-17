@@ -15,7 +15,7 @@ class Teclista {
   sinAnillo: string[] = [];
   constructor(private page: Page) {}
   async tecla(k: string) {
-    this.pulsaciones++;
+    this.pulsaciones++; if (process.env.DBG) console.log('KEY', this.pulsaciones, k);
     await this.page.keyboard.press(k);
     await this.page.waitForTimeout(60);
     const f = await enfoque(this.page);
@@ -94,9 +94,9 @@ class Teclista {
 
 const visible = (page: Page, sel: string) => page.locator(sel).first().isVisible().catch(() => false);
 
-// FIXME justificado (informe 03, M-2): el bot necesita >120 pulsaciones porque elegir objetivo/casilla exige caminar el cursor
-// hex a hex (≈10 flechas por ataque o movimiento; no hay «siguiente objetivo» con Tab) y no hay ayuda para descansar. Se mantiene
-// el código para reactivarlo cuando exista un atajo (p. ej. Tab entre objetivos marcados).
+// Informe 04: M-2 resuelto a medias. El atajo N (siguiente objetivo/casilla válida) baja atacar/mover a 2–3 pulsaciones, pero este bot
+// (sin estrategia, tira cartas al azar) necesita ≈14 pulsaciones por ronda y el escenario dura >8 rondas: no cabe en 120 y además
+// el descanso largo exige marcar con ✖ la carta que se pierde (el bot no lo sabe). Se deja fixme hasta tener un bot con estrategia.
 test.fixme('escenario 1 completo solo con teclado', async ({ page }) => {
   test.setTimeout(240_000);
   const limite = Date.now() + 200_000;
@@ -122,19 +122,36 @@ test.fixme('escenario 1 completo solo con teclado', async ({ page }) => {
     if (await visible(page, '[data-next]:not([disabled])')) {
       // elegir objetivo/casilla con el teclado si la hoja lo pide
       if (await visible(page, '[data-fig].target, .tile.move')) {
-        await t.activar('[data-fig].target, .tile.move', true);
+        // Atajo N = «siguiente objetivo/casilla válida». Para atacar basta N + Enter; para moverse se recorre con N hasta la
+        // casilla más cercana a un enemigo (el cursor empieza en la más cercana al héroe).
+        if (await page.locator('.tile.move').count()) {
+          const mejor = await page.evaluate(() => {
+            const m = (e: Element) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+            const foes = [...document.querySelectorAll('.fig.enemy circle.ring')].map(m);
+            const h = document.querySelector('.fig.hero circle.ring');
+            const [hx, hy] = h ? m(h) : [0, 0];
+            const tiles = [...document.querySelectorAll('.tile.move')].map(m).map((p) => ({ p, d: Math.hypot(p[0] - hx, p[1] - hy) })).sort((a, b) => a.d - b.d);
+            const dist = (p: number[]) => Math.min(...foes.map((f) => Math.hypot(f[0] - p[0], f[1] - p[1])));
+            let best = 0;
+            tiles.forEach((tl, i) => { if (dist(tl.p) < dist(tiles[best].p) - 1) best = i; });
+            return best;
+          });
+          for (let i = 0; i <= mejor; i++) await t.tecla('n');
+        } else await t.tecla('n');
+        await t.tecla('Enter');
         continue;
       }
       await t.activar('[data-next]');
       continue;
     }
     if (await visible(page, '.sheet:has-text("Victoria"), .sheet:has-text("Derrota")')) break;
+    if (await visible(page, '[data-longrest]') && !(await page.locator('[data-card]').count())) { await t.tecla('r'); continue; }
     const elegidas = await page.locator('[data-card].sel').count();
     if (await visible(page, '[data-play]') && elegidas < 2) { ronda++; await t.tecla(`Digit${elegidas + 1}`); continue; }
     if (await visible(page, '[data-play]:not([disabled])')) { await t.tecla('p'); continue; }
     if (await visible(page, '[data-half]')) {
       const quedanArriba = await page.locator('[data-half*="|top|"]').count();
-      await t.tecla(quedanArriba > 0 ? 'Digit1' : 'Shift+Digit2');
+      await t.tecla(quedanArriba > 0 ? 'Digit1' : (t.pulsaciones % 2 ? 'Shift+Digit1' : 'Shift+Digit2'));
       continue;
     }
   }
