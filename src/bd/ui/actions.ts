@@ -8,6 +8,7 @@ import { gameHtml } from './game';
 import { bind } from './bind';
 import { afterRender, initInput } from './input';
 import { playFx, speedK } from './fx';
+import { iconize } from './icons';
 
 export function startBd(el: HTMLElement) {
   setRoot(el);
@@ -72,11 +73,11 @@ export function autoStep() {
 
 export function render() {
   const f = ui.flow;
-  if (f.kind === 'home') root.innerHTML = homeHtml();
-  else if (f.kind === 'heroes') root.innerHTML = heroesHtml();
-  else if (f.kind === 'menu') root.innerHTML = menuHtml();
-  else if (f.kind === 'prep') root.innerHTML = prepHtml(f);
-  else root.innerHTML = gameHtml(ui.s!);
+  if (f.kind === 'home') root.innerHTML = iconize(homeHtml());
+  else if (f.kind === 'heroes') root.innerHTML = iconize(heroesHtml());
+  else if (f.kind === 'menu') root.innerHTML = iconize(menuHtml());
+  else if (f.kind === 'prep') root.innerHTML = iconize(prepHtml(f));
+  else root.innerHTML = iconize(gameHtml(ui.s!));
   bind();
   afterRender();
 }

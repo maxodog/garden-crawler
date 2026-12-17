@@ -93,10 +93,11 @@ export function save() {
   }
 }
 
+import { iconize } from './icons';
 export function toast(msg: string) {
   const t = document.createElement('div');
   t.className = 'toast';
-  t.textContent = msg;
+  t.innerHTML = iconize(esc(msg));
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2200);
 }

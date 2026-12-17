@@ -1,5 +1,5 @@
 import { parseKey } from '../../engine/hex';
-import { COND_ICON } from '../describe';
+import { COND_ICO, iconUrl, iconize } from './icons';
 import { modLabel } from '../engine';
 import type { Fx, State } from '../engine';
 import type { Hex } from '../../engine/types';
@@ -57,12 +57,21 @@ export function playStrip(parent: Element, st: Strip, x: number, y: number, size
   });
 }
 
-export function popup(svg: Element, x: number, y: number, text: string, cls: string) {
-  const el = document.createElementNS(SVGNS, 'text');
-  el.setAttribute('x', String(x));
-  el.setAttribute('y', String(y));
-  el.setAttribute('class', `pop ${cls} noev`);
-  el.textContent = text;
+export function popup(svg: Element, x: number, y: number, text: string, cls: string, icon?: string) {
+  const el = document.createElementNS(SVGNS, 'g');
+  el.setAttribute('class', `popg ${cls} noev`);
+  const tx = document.createElementNS(SVGNS, 'text');
+  tx.setAttribute('x', String(x + (icon ? 7 : 0)));
+  tx.setAttribute('y', String(y));
+  tx.setAttribute('class', `pop ${cls} noev`);
+  tx.textContent = text;
+  el.appendChild(tx);
+  if (icon) {
+    const im = document.createElementNS(SVGNS, 'image');
+    for (const [k, v] of Object.entries({ href: iconUrl(icon), x: x - 17 + (text ? 0 : 8), y: y - 15, width: 16, height: 16 })) im.setAttribute(k, String(v));
+    im.setAttribute('style', 'image-rendering:pixelated');
+    el.appendChild(im);
+  }
   svg.appendChild(el);
   el.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(0,-26px)', opacity: 1, offset: 0.6 }, { transform: 'translate(0,-34px)', opacity: 0 }], {
     duration: 900 * FAST(),
@@ -225,7 +234,7 @@ export async function playFx(s: State, list: Fx[]) {
     } else if (e.t === 'cond') {
       if (e.op !== 'add' && e.op !== 'remove') continue;
       const p = at(e.id);
-      popup(svg, p.x, p.y - 22, `${e.op === 'add' ? '' : '✕'}${COND_ICON[e.c]}`, e.op === 'add' ? 'bad' : 'heal');
+      popup(svg, p.x - 4, p.y - 22, e.op === 'add' ? '' : '✕', e.op === 'add' ? 'bad' : 'heal', COND_ICO[e.c]);
       await wait(100 * FAST());
     } else if (e.t === 'round' && e.op === 'start') {
       await banner(`Ronda ${e.round}`);
@@ -280,14 +289,14 @@ export async function playDice(s: State, e: Extract<Fx, { t: 'mod' }>) {
         .join('')}</tr>`,
     )
     .join('');
-  ov.innerHTML = `<div class="dice ${mine ? 'd-mine' : 'd-foe'}">
+  ov.innerHTML = iconize(`<div class="dice ${mine ? 'd-mine' : 'd-foe'}">
     <div class="d-who">${who}</div>
     <div class="d-val">Ataque ${e.value}${e.two ? ` · <b>${e.two === 'adv' ? 'ventaja: 2 dados, el mejor' : 'desventaja: 2 dados, el peor'}</b>` : ''}</div>
     <div class="d-dice">${e.picks.map(() => `<div class="die3d"><div class="shadow"></div>${cubeHtml()}</div>`).join('')}</div>
     <table class="d-table"><thead><tr><th>Fila</th>${SYM.map((x) => `<th><i>${x}</i></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
     <div class="d-res">&nbsp;</div>
     <button class="btn d-roll">🎲 Tirar</button>
-  </div>`;
+  </div>`);
   root.appendChild(ov);
   const T = FAST();
   ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 * T });

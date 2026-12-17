@@ -3,6 +3,7 @@
 import { key } from '../../engine/hex';
 import { bdContent } from '../content';
 import { COND_ICON, COND_TEXT } from '../describe';
+import { iconize } from './icons';
 import type { BdCondition } from '../types';
 import { cardHtml } from './hand';
 import { currentHero, esc, ui } from './state';
@@ -31,7 +32,7 @@ function open(html: string, cls = '') {
   closeInfo();
   layer = document.createElement('div');
   layer.className = `info-ov ${cls}`;
-  layer.innerHTML = `<div class="info-box" role="dialog" aria-live="polite">${html}<p class="info-x">Toca o pulsa Esc para cerrar</p></div>`;
+  layer.innerHTML = iconize(`<div class="info-box" role="dialog" aria-live="polite">${html}<p class="info-x">Toca o pulsa Esc para cerrar</p></div>`);
   layer.onclick = () => closeInfo();
   document.body.appendChild(layer);
 }
