@@ -12,7 +12,7 @@ import {
   runUntilInput,
   type State,
 } from './engine';
-import { randomAct, UPGRADES } from './testkit';
+import { playRobot, randomAct, UPGRADES } from './testkit';
 import type { Fx, ModTable } from './types';
 
 const ZERO: ModTable = Array.from({ length: 6 }, () => [{ m: '0' }, { m: '0' }, { m: '0' }]);
@@ -41,7 +41,7 @@ const heroTurn = (s: State) => {
 const E = (s: State, id: string) => s.enemies.find((e) => e.id === id)!;
 const freeNeighbor = (s: State, h: { q: number; r: number }) =>
   neighbors(h).find((n) => (s.tiles[key(n)]?.kind === 'floor' || s.tiles[key(n)]?.kind === 'difficult') && !living(s).some((e) => key(e.pos) === key(n)))!;
-void [distance, heroTurn, E];
+void [heroTurn, E];
 
 describe('escenarios 16 a 20: preparación', () => {
   it('niveles, enemigos y objetivo', () => {
@@ -50,13 +50,14 @@ describe('escenarios 16 a 20: preparación', () => {
       17: [5, ['trasgo-de-brasa', 'trasgo-de-rafaga', 'trasgo-de-escarcha']],
       18: [5, ['trasgo-de-barro', 'trasgo-de-rafaga', 'trasgo-de-escarcha']],
       19: [5, ['trasgo-de-barro', 'trasgo-de-rafaga', 'trasgo-de-escarcha', 'trasgo-de-brasa']],
+      20: [5, ['principe-jinete']],
     };
     for (const [n, [lvl, en]] of Object.entries(exp)) {
       const s = game(Number(n));
       expect(s.scenario.level).toBe(lvl);
       expect(s.enemies.map((e) => e.defId)).toEqual(en);
     }
-    expect([16, 17, 18, 19].map((n) => bdContent.scenarios[n].layout)).toEqual(['flat', 'flat', 'flat', 'flat']);
+    expect([16, 17, 18, 19, 20].map((n) => bdContent.scenarios[n].layout)).toEqual(['flat', 'flat', 'flat', 'flat', 'pointy']);
     expect(bdContent.scenarios[17].goal).toBe('killAllAt');
     expect(bdContent.scenarios[15].next.at(-1)).toEqual({ scenario: 17 });
     expect(bdContent.scenarios[17].next).toEqual([{ scenario: 19 }]);
@@ -208,5 +209,114 @@ describe('escenario 19: cuatro demonios y dos objetos nuevos', () => {
       }
       expect(guard).toBeLessThan(1500);
     }
+  });
+});
+
+describe('escenario 20: al caer el príncipe jinete aparecen el escarabajo en A y el príncipe trasgo en B', () => {
+  const kill = (s: State) => {
+    const prince = s.enemies[0];
+    prince.hp = 1;
+    s.mods.hero.table = Array.from({ length: 6 }, () => [{ m: '+2' as const }, { m: '+2' as const }, { m: '+2' as const }]); // vence su escudo 2
+    s.hero.hp = s.hero.maxHp = 100;
+    s.hero.pos = freeNeighbor(s, prince.pos);
+    s = chooseCards(s, [s.hand[0].id, s.hand[1].id], s.hand[0].id);
+    s.order = [{ kind: 'hero', initiative: 1 }];
+    s = runUntilInput(s);
+    return heroPlayHalf(s, { cardId: s.selection!.cards[0], half: 'top', basic: true, choices: { 0: { targets: [prince.id] } } });
+  };
+  it('es el final: sin objetos ni siguiente, con el mapa de punta arriba y 3 tipos de peligro', () => {
+    const sc = bdContent.scenarios[20];
+    expect(sc.next).toEqual([]);
+    expect(sc.items).toEqual([]);
+    expect(sc.goal).toBe('killAll');
+    const s = game(20);
+    expect(s.rules!.spawnAt!.spawns).toHaveLength(2);
+    const hz = Object.values(s.tiles).filter((t) => t.kind === 'hazard').map((t) => t.hazard!);
+    expect(hz).toHaveLength(6);
+    expect(hz.filter((h) => h.conditions?.includes('poison'))).toHaveLength(2);
+    expect(hz.filter((h) => h.conditions?.includes('muddle'))).toHaveLength(2);
+    expect(hz.every((h) => h.damage === 1)).toBe(true);
+  });
+  it('aparecen al caer, cada uno en su punto, y actúan esa misma ronda', () => {
+    let s = kill(game(20, {}, 'tejon', 3));
+    const [A, B] = s.rules!.spawnAt!.spawns.map((x) => x.point);
+    expect(s.enemies.map((e) => e.defId)).toEqual(['principe-jinete', 'escarabajo-cornudo', 'principe-trasgo']);
+    expect(s.enemies[0].hp).toBe(0);
+    expect(key(s.enemies[1].pos)).toBe(A);
+    expect(key(s.enemies[2].pos)).toBe(B);
+    const sp = evs(s, 'spawn');
+    expect(sp.map((x) => [x.defId, x.point, x.reason])).toEqual([
+      ['escarabajo-cornudo', A, 'death'],
+      ['principe-trasgo', B, 'death'],
+    ]);
+    const queued = s.order.filter((a) => a.kind === 'enemy').map((a) => (a.kind === 'enemy' ? a.figureId : ''));
+    expect(queued).toEqual(expect.arrayContaining([s.enemies[1].id, s.enemies[2].id]));
+    expect(s.enemyCols['escarabajo-cornudo']).toBeDefined();
+    expect(s.enemyCols['principe-trasgo']).toBeDefined();
+    expect(s.rules!.spawnAt!.done).toBe(true);
+    expect(living(s)).toHaveLength(2);
+    expect(s.objectiveMet).toBe(false);
+  });
+  it('si el escarabajo ya está en A, el nuevo aparece en la casilla libre más cercana', () => {
+    const s0 = game(20, {}, 'tejon', 3);
+    const [A] = s0.rules!.spawnAt!.spawns.map((x) => x.point);
+    s0.enemies.push({ ...s0.enemies[0], id: 'e9', n: 9, defId: 'escarabajo-cornudo', pos: parseKey(A), hp: 5, maxHp: 5 });
+    const s = kill(s0);
+    const born = s.enemies.find((e) => e.defId === 'escarabajo-cornudo' && e.id !== 'e9')!;
+    expect(distance(born.pos, parseKey(A))).toBe(1);
+  });
+  it('se vence derrotando también a los dos que aparecen; ocurre una sola vez', () => {
+    let s = kill(game(20, {}, 'tejon', 3));
+    for (const e of s.enemies) e.hp = 0;
+    s.hero.hp = s.hero.maxHp = 100;
+    s = runUntilInput(s);
+    expect(living(s)).toHaveLength(0);
+    expect(evs(s, 'spawn')).toHaveLength(2);
+  });
+  it('partidas al azar', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      let s = game(20, {}, seed % 2 ? 'tejon' : 'comadreja', seed);
+      const rnd = rndOf(seed);
+      let guard = 0;
+      while (s.phase !== 'won' && s.phase !== 'lost' && guard++ < 2000) {
+        s = randomAct(s, rnd);
+        expect(s.hero.hp).toBeGreaterThanOrEqual(0);
+        expect(new Set(s.enemies.map((e) => e.id)).size).toBe(s.enemies.length);
+        for (const e of living(s)) expect(s.tiles[key(e.pos)].kind).not.toBe('obstacle');
+      }
+      expect(guard).toBeLessThan(2000);
+    }
+  });
+});
+
+describe('robot sensato en los escenarios 16 a 20', () => {
+  for (const n of [16, 17, 18, 19, 20])
+    it(`escenario ${n}: las partidas terminan (ganadas o perdidas)`, () => {
+      for (const hero of ['tejon', 'comadreja'])
+        for (let seed = 1; seed <= 4; seed++) {
+          const { s } = playRobot(hero, n, seed);
+          expect(['won', 'lost']).toContain(s.phase);
+        }
+    }, 60000);
+});
+
+describe('un empuje en mitad de una carta no rompe lo ya elegido', () => {
+  it('si la represalia te aleja del objetivo, el segundo ataque se omite sin error', () => {
+    let s = game(8, {}, 'comadreja', 4);
+    s.hero.hp = s.hero.maxHp = 100;
+    for (const e of s.enemies.slice(1)) e.hp = 0;
+    const e = s.enemies[0];
+    e.hp = e.maxHp = 50;
+    e.pos = freeNeighbor(s, s.hero.pos);
+    e.roundRetaliate = [{ value: 1, range: 3, conditions: [], push: 2 }];
+    s = chooseCards(s, ['finta-de-duelo', 'treta-larga'], 'finta-de-duelo');
+    s.order = [{ kind: 'hero', initiative: 1 }];
+    s = runUntilInput(s);
+    const before = key(s.hero.pos);
+    s = heroPlayHalf(s, { cardId: 'finta-de-duelo', half: 'top', choices: { 0: { targets: [e.id] }, 2: { targets: [e.id] } } });
+    expect(key(s.hero.pos)).not.toBe(before);
+    expect(distance(s.hero.pos, s.enemies[0].pos)).toBeGreaterThan(1);
+    expect(evs(s, 'attack').filter((a) => a.from === 'hero' && !a.retaliate)).toHaveLength(1);
+    expect(s.heroTurn!.displaced).toBe(true);
   });
 });

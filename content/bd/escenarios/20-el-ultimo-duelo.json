@@ -1,0 +1,65 @@
+{
+  "id": "el-ultimo-duelo",
+  "number": 20,
+  "name": "El último duelo",
+  "level": 5,
+  "layout": "pointy",
+  "map": [
+    "RRR.tR",
+    "..1..",
+    ".BR.R.",
+    ".gdm.",
+    "t.....",
+    ".RHRA",
+    "R....R",
+    "m..gR"
+  ],
+  "enemies": {
+    "1": "principe-jinete"
+  },
+  "hazards": {
+    "t": {
+      "damage": 1
+    },
+    "g": {
+      "damage": 1,
+      "conditions": [
+        "poison"
+      ]
+    },
+    "m": {
+      "damage": 1,
+      "conditions": [
+        "muddle"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [
+    "Cuando cae el príncipe jinete, aparecen el escarabajo cornudo en la casilla A y el príncipe trasgo en la B (actúan en esa misma ronda)."
+  ],
+  "spawnOnDeathAt": {
+    "when": "principe-jinete",
+    "spawns": [
+      {
+        "enemy": "escarabajo-cornudo",
+        "point": "A"
+      },
+      {
+        "enemy": "principe-trasgo",
+        "point": "B"
+      }
+    ]
+  },
+  "intro": "Basta de rodeos y de charla. Cargas de frente contra el demonio mientras los demás retroceden, ansiosos por ver el combate más grande de la bodega.",
+  "outro": "El príncipe demonio cae gritando y le arrancas la gema de las garras. Los otros demonios amenazan con rodearte, pero entonces una escoba gigantesca barre el suelo y los lanza contra la pared. Arriba aparece la hechicera: «Tengo que limpiar este lugar. Pero antes, creo que teníamos un trato». De pronto el mundo recupera su perspectiva normal. El Coleccionista, todavía pequeño, te guiña un ojo y se esfuma por un agujero de ratón. «Ahora sal de aquí y no vuelvas», dice ella, quitándote la gema de las manos antes de desaparecer. Da igual: ya te dio justo lo que buscabas, la aventura de tu vida. Fin.",
+  "next": [],
+  "items": [],
+  "ref": "Recursos base #125 (mapa) y #126 (carta)",
+  "dudas": [
+    "Foto #125 (hexágonos de punta arriba): las filas impares quedan corridas a la derecha y tienen 5 casillas completas; las pares, 6. Las casillas pegadas a la viga y al borde inferior no se contaron.",
+    "Trampas: pinchos con «1» sin estado (t); baba verde con «1» y calavera = veneno (g); hongos con «1» y signo de interrogación = aturdir (m), como en el escenario 7. Las dos velas, el carrete, la pila de botones (dos veces), la nuez, las dos pilas de huesos, la calabaza, el dedal y la naranja con borde verde se tomaron como obstáculos; la telaraña, como terreno difícil.",
+    "El escenario 20 no tiene carta de recompensa: es el final del juego (sin objetos ni escenario siguiente).",
+    "Los puntos A y B de aparición son las dos casillas marcadas del mapa: A abajo a la derecha, B arriba a la izquierda."
+  ]
+}

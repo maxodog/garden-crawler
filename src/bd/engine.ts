@@ -141,7 +141,7 @@ export type State = {
   order: Actor[];
   orderIndex: number;
   selection: null | { cards: string[]; initiativeCard: string | null; longRest: boolean };
-  heroTurn: null | { used: { cardId: string; half: HalfName; basic: boolean; also?: boolean }[]; movedThrough: string[]; meleePierce?: number };
+  heroTurn: null | { used: { cardId: string; half: HalfName; basic: boolean; also?: boolean }[]; movedThrough: string[]; meleePierce?: number; displaced?: boolean };
   turnCounter: number;
   current: null | { figureId: string; effectIndex: number; turnStart: number; askedAt?: number; attacked?: boolean; elPicks?: Record<number, string> };
   damage: Damage[];
@@ -1238,6 +1238,7 @@ function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
     fx(s, { t: 'move', id: target.id, path: [key(target.pos), key(opts[0])], forced: true, ...(pull ? { pull: true } : {}), from: from.id });
     target.pos = opts[0];
     moved = true;
+    if (target.kind === 'hero' && s.heroTurn) s.heroTurn.displaced = true;
     if (target.kind === 'hero') enterHazard(s, target, key(opts[0]));
     else enemyEnters(s, target, key(opts[0]));
     if (target.hp <= 0) return;
@@ -1363,7 +1364,11 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
         if ((ch.items ?? []).some((id) => !okMove.includes(id))) throw new Error('No puedes usar ese objeto en este movimiento');
         const bonus = itemMoveBonus(s, ch.items ?? []);
         const route = heroRoutes(s, eff.value + bonus, !!eff.jump).get(k);
-        if (!route) throw new Error('No llegas ahí');
+        if (!route) {
+          // Si un empuje o atracción te movió antes en este turno, lo elegido ya no vale: se omite en vez de dar error.
+          if (s.heroTurn!.displaced) return;
+          throw new Error('No llegas ahí');
+        }
         for (const id of ch.items ?? []) spendItem(s, id);
         if (eff.jump) {
           // Enemigos atravesados: el camino más corto que pase por más enemigos.
@@ -1397,8 +1402,10 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
             hitsBell = true;
           }
           targets = ids.filter((id) => id !== 'bell').map((id) => figure(s, id));
-          if (targets.some((t) => t.kind !== 'enemy' || t.hp <= 0 || distance(t.pos, h.pos) > reach))
+          if (targets.some((t) => t.kind !== 'enemy' || t.hp <= 0 || distance(t.pos, h.pos) > reach)) {
+            if (s.heroTurn!.displaced) return;
             throw new Error('Objetivo fuera de alcance');
+          }
         }
         if (!targets.length) {
           if (hitsBell) hitBell(s);

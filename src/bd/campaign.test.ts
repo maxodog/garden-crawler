@@ -67,9 +67,9 @@ describe('migración v1 → v2', () => {
 });
 
 describe('ruta de la campaña', () => {
-  it('el tejón va 1 → 2 → 4 → 5 → 6 → 8 → 10 → 11 → 13 → 14 → 15 → 17 → 19 y la comadreja 1 → 2 → 3 → 5 → 6 → 9 → 10 → 11 → 13 → 14 → 15 → 17', () => {
-    expect(routeFor(bdContent, 'tejon')).toEqual([1, 2, 4, 5, 6, 8, 10, 11, 13, 14, 15, 17, 19]);
-    expect(routeFor(bdContent, 'comadreja')).toEqual([1, 2, 3, 5, 6, 9, 10, 11, 13, 14, 15, 17, 19]);
+  it('el tejón va 1 → 2 → 4 → 5 → 6 → 8 → 10 → 11 → 13 → 14 → 15 → 17 → 19 → 20 y la comadreja 1 → 2 → 3 → 5 → 6 → 9 → 10 → 11 → 13 → 14 → 15 → 17', () => {
+    expect(routeFor(bdContent, 'tejon')).toEqual([1, 2, 4, 5, 6, 8, 10, 11, 13, 14, 15, 17, 19, 20]);
+    expect(routeFor(bdContent, 'comadreja')).toEqual([1, 2, 3, 5, 6, 9, 10, 11, 13, 14, 15, 17, 19, 20]);
   });
   it('bifurcaciones por héroe: el 5 lleva al 7 solo al héroe mente y el 10 al 12 solo al inventor', () => {
     expect(routeFor(bdContent, 'heroe-mente').slice(0, 5)).toEqual([1, 2, 3, 5, 7]);
@@ -77,7 +77,7 @@ describe('ruta de la campaña', () => {
     expect(nextAfter(bdContent, 6, 'comadreja')).toBe(9);
     expect(nextAfter(bdContent, 6, 'tejon')).toBe(8);
     expect(nextAfter(bdContent, 10, 'heroe-inventor')).toBe(12);
-    expect(routeFor(bdContent, 'heroe-inventor').slice(-7)).toEqual([10, 12, 13, 14, 15, 17, 19]);
+    expect(routeFor(bdContent, 'heroe-inventor').slice(-8)).toEqual([10, 12, 13, 14, 15, 17, 19, 20]);
     expect(nextAfter(bdContent, 14, 'heroe-hechicero')).toBe(16);
     expect(nextAfter(bdContent, 10, 'tejon')).toBe(11);
   });
@@ -90,10 +90,14 @@ describe('ruta de la campaña', () => {
     expect(nextAfter(bdContent, 15, 'heroe-roca')).toBe(18);
     expect(nextAfter(bdContent, 18, 'heroe-roca')).toBe(19);
     expect(nextAfter(bdContent, 17, 'tejon')).toBe(19);
-    expect(routeFor(bdContent, 'heroe-hechicero').slice(-5)).toEqual([13, 14, 16, 17, 19]);
+    expect(nextAfter(bdContent, 19, 'tejon')).toBe(20);
+    expect(routeFor(bdContent, 'heroe-hechicero').slice(-6)).toEqual([13, 14, 16, 17, 19, 20]);
+
+    expect(routeFor(bdContent, 'heroe-hechicero').slice(-6)).toEqual([13, 14, 16, 17, 19, 20]);
   });
   it('no hay escenarios inexistentes', () => {
     expect(nextAfter(bdContent, 99, 'tejon')).toBeNull();
+    expect(nextAfter(bdContent, 20, 'tejon')).toBeNull(); // el 20 es el final
   });
   it('se desbloquea de uno en uno según lo superado', () => {
     let p = migrateProgress({});
