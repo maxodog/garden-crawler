@@ -1,0 +1,32 @@
+{
+  "id": "practica",
+  "number": 0,
+  "name": "El patio de práctica",
+  "level": 1,
+  "layout": "pointy",
+  "tutorial": true,
+  "map": [
+    "..1..",
+    ".x.R.",
+    "..H.."
+  ],
+  "enemies": {
+    "1": "avispa-tiradora"
+  },
+  "hazards": {
+    "x": {
+      "damage": 1
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "Antes de la aventura, un rincón tranquilo del patio: una avispa curiosa y una piedra afilada para aprender lo básico.",
+  "outro": "Ya sabes lo básico. Adelante, el primer encontronazo te espera.",
+  "next": [
+    {
+      "scenario": 1
+    }
+  ],
+  "items": [],
+  "ref": "Propio: escenario de práctica del tutorial (no existe en el juego de referencia)"
+}

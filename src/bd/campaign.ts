@@ -115,3 +115,9 @@ export function unlocked(ct: BdContent, p: ProgressV2, hero: string): number[] {
 /** El próximo escenario sin superar en la ruta del héroe, o null si ya terminó todo lo que existe. */
 export const nextScenario = (ct: BdContent, p: ProgressV2, hero: string): number | null =>
   unlocked(ct, p, hero).find((n) => !doneFor(p, hero).includes(n)) ?? null;
+
+/** Escenarios de la lista de etapas: todos menos el de práctica (escenario 0), que solo abre el tutorial. */
+export const stageScenarios = (ct: BdContent) =>
+  Object.values(ct.scenarios)
+    .filter((s) => !s.tutorial)
+    .sort((a, b) => a.number - b.number);
