@@ -1,0 +1,1 @@
+Origen: https://github.com/mankidev/codixel (commit 604a9dc, licencia MIT). Instalada a pedido de Max el 17-dic-2026. Solo SKILL.md, core/pixel.js y LICENSE; las imágenes de ejemplo del repo original no se copiaron. Se agregó package.json con "type": "commonjs" porque el repo usa módulos ES y pixel.js es CommonJS.
