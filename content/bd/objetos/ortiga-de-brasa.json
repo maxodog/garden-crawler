@@ -1,0 +1,27 @@
+{
+  "id": "ortiga-de-brasa",
+  "name": "Ortiga de brasa",
+  "slot": "pocket",
+  "use": "passive",
+  "when": "afterEnemyAttack",
+  "consume": [
+    "fire",
+    "earth"
+  ],
+  "effects": [
+    {
+      "type": "condition",
+      "conditions": [
+        "wound"
+      ],
+      "target": "enemyInRange",
+      "range": 99
+    }
+  ],
+  "text": "Después del ataque de un enemigo, gasta fuego o tierra para herirlo.",
+  "scenario": 14,
+  "ref": "Recursos base #137 abajo",
+  "notas": [
+    "No tiene marca de gastado ni de perdido: se supone pasiva (se usa cada vez que haya un elemento que gastar)."
+  ]
+}

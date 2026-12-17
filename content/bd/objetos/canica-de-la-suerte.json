@@ -1,0 +1,12 @@
+{
+  "id": "canica-de-la-suerte",
+  "name": "Canica de la suerte",
+  "slot": "pocket",
+  "use": "spent",
+  "when": "yourAttack",
+  "special": "minusAsZero",
+  "effects": [],
+  "text": "En tu ataque, un modificador negativo cuenta como +0.",
+  "scenario": 14,
+  "ref": "Recursos base #137 arriba"
+}

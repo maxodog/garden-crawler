@@ -1,0 +1,66 @@
+{
+  "id": "el-portero-de-trapo",
+  "number": 14,
+  "name": "El portero de trapo",
+  "level": 4,
+  "layout": "flat",
+  "map": [
+    "R.....",
+    ".dRw..",
+    "..R.1.",
+    "..H...",
+    ".t..Rg",
+    ".R.R.d",
+    " . . ."
+  ],
+  "enemies": {
+    "1": "peluche-panzon"
+  },
+  "hazards": {
+    "t": {
+      "damage": 2
+    },
+    "w": {
+      "damage": 0,
+      "conditions": [
+        "wound"
+      ]
+    },
+    "g": {
+      "damage": 0,
+      "conditions": [
+        "poison"
+      ]
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [
+    "Cuando cae el peluche panzón, aparece el peluche andrajoso en la casilla que ocupaba (actúa en esa misma ronda)."
+  ],
+  "spawnOnDeath": {
+    "when": "peluche-panzon",
+    "spawn": "peluche-andrajoso",
+    "where": "sameHex"
+  },
+  "intro": "El portero resulta ser un muñeco de tela animado salido de tus peores pesadillas. Se desploma sobre la mesa junto a la ventana y te mira con sus ojos de botón muertos. «Es todo tuyo», chilla el Coleccionista.",
+  "outro": "El muñeco por fin cae de la mesa dando vueltas. «¡Mira!», señala el Coleccionista. «¡Es ella!» Frente a ti, de tamaño normal y absorta en sus estudios, está la hechicera. Ahora solo falta llamar su atención.",
+  "next": [
+    {
+      "hero": "heroe-hechicero",
+      "scenario": 16
+    },
+    {
+      "scenario": 15
+    }
+  ],
+  "items": [
+    "canica-de-la-suerte",
+    "ortiga-de-brasa"
+  ],
+  "ref": "Recursos base #136 (mapa) y #137 (carta)",
+  "dudas": [
+    "Foto #136 (lado plano): la primera columna queda más baja que la segunda (even-q normal). La última fila solo tiene casillas completas en las columnas impares; las pares quedan bajo el arte y no se contaron.",
+    "Las trampas de herida y de veneno (naranja, solo ícono) no muestran número: se supuso daño 0 con el estado. La de pinchos con «2»: daño 2. Las manchas moradas se tomaron como terreno difícil (d).",
+    "La bifurcación del 14 al 16 usa el id provisional «heroe-hechicero» (equivalente a Spellweaver)."
+  ]
+}
