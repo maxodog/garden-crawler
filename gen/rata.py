@@ -37,4 +37,5 @@ def build(name, F, idle_row, atk_row, hit_cells, base_cell):
 
 build('rata-mosquera', 60, 0, 2, [(0, 3), (1, 3), (0, 3), (1, 3)], (2, 3))
 build('rata-desague', 40, 0, 2, [(0, 3), (1, 3), (2, 3), (3, 3)], (3, 3))
-print('ratas listas')
+build('mariposa-acida', 40, 0, 2, [(0, 3), (1, 3), (2, 3), (3, 3)], (3, 3))  # supuesto: la mariposa venenosa de Max es la ácida
+print('hojas listas')

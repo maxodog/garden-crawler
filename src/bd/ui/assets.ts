@@ -28,6 +28,7 @@ export const bug = (name: string, idle: number, atk: number, die: number): Look 
 });
 export const SPRITE: Record<string, Look> = {
   // Arte de Max (17-dic): hojas propias recortadas por gen/rata.py.
+  'mariposa-acida': { ...bug('mariposa-acida', 6, 6, 12), px: 40, atk: { file: 't/bicho-mariposa-acida-ataque.png', frames: 6, px: 40 }, die: { file: 't/bicho-mariposa-acida-muere.png', frames: 12, px: 40 } },
   'rata-de-desague': { ...bug('rata-desague', 6, 6, 12), px: 40, atk: { file: 't/bicho-rata-desague-ataque.png', frames: 6, px: 40 }, die: { file: 't/bicho-rata-desague-muere.png', frames: 12, px: 40 } },
   'rata-mosquera': { ...bug('rata-mosquera', 6, 6, 12), px: 60, atk: { file: 't/bicho-rata-mosquera-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-rata-mosquera-muere.png', frames: 12, px: 60 } },
   'hormiga-guardiana': bug('langosta', 12, 8, 14),
@@ -37,7 +38,6 @@ export const SPRITE: Record<string, Look> = {
   'polilla-hechicera': bug('polilla', 2, 4, 12),
   'rey-dedal': bug('rey', 2, 4, 12),
   // Escenarios 6-10: variantes de color de los mismos recortes (gen/recolor.py).
-  'mariposa-acida': bug('mariposa-acida', 2, 4, 12),
   'ciempies-ponzonoso': bug('ciempies', 8, 8, 13),
   'escarabajo-cornudo': bug('cornudo', 8, 8, 13),
   'sapo-lugubre': bug('sapo', 8, 8, 13),
