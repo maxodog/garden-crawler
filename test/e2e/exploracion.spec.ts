@@ -1,4 +1,4 @@
-// QA · Exploración fase 3-4: juega los escenarios 10, 13, 15, 17 y 20 (ruta del tejón) (con clics o toques) y fotografía cada tipo de pantalla nuevo.
+// QA · Exploración fase 3-4: juega los escenarios 10, 13, 15, 17 y 20 (ruta del tejón; el 8 verifica B-2..B-4 del informe 03) (con clics o toques) y fotografía cada tipo de pantalla nuevo.
 // No verifica reglas: vigila errores de consola y que la partida avance. Las capturas (test/capturas/explo-*) se revisan a mano.
 import { test, expect, type Page } from '@playwright/test';
 import { esCelular, sembrar, toca, vigilar, TODAS_LAS_ESCENAS } from './helpers';
@@ -13,7 +13,7 @@ async function pulsa(page: Page, sel: string, info: Parameters<typeof esCelular>
 }
 
 // Lenta (≈1,5 min cada una): solo con EXPLORAR=1. El 8 falla por B-2 (playFx con enemigo aparecido) y se marca como fallo esperado.
-for (const n of [10, 13, 15, 17, 20]) {
+for (const n of [8, 10, 13, 15, 17, 20]) {
   test(`explorar escenario ${n}`, async ({ page }, info) => {
     test.skip(!process.env.EXPLORAR, 'exploración manual: EXPLORAR=1');
     test.setTimeout(300_000);
