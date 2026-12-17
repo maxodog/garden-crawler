@@ -1,0 +1,46 @@
+{
+  "id": "bengala-bajo-la-mesa",
+  "number": 16,
+  "name": "Bengala bajo la mesa",
+  "level": 4,
+  "layout": "flat",
+  "map": [
+    " .....",
+    " .1t..",
+    " ..R2.",
+    " R.RRd",
+    " R....",
+    " H . 3"
+  ],
+  "enemies": {
+    "1": "trasgo-de-barro",
+    "2": "trasgo-de-rafaga",
+    "3": "trasgo-de-brasa"
+  },
+  "hazards": {
+    "t": {
+      "damage": 2
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "requiresHero": "heroe-hechicero",
+  "intro": "El Coleccionista mencionó a los demonios de pasada, y a ti se te ocurre una idea: con su poder elemental podrías armar un destello enorme que se vea desde muy lejos. Justo debajo de la mesa hay un grupo que viene de perlas. Será un espectáculo.",
+  "outro": "El escándalo no pasa inadvertido. La hechicera se asoma, te tumba con un grito y te mira de arriba abajo: «Pues sí que odias ser pequeño. Debiste pensarlo antes de colarte sin invitación». Camina de un lado a otro y de pronto se detiene: «Aunque... me falta alguien chiquito. Perdí una gema verde diminuta en la bodega del fondo. Tráemela y quizá te devuelva tu tamaño.»",
+  "next": [
+    {
+      "scenario": 17
+    }
+  ],
+  "items": [
+    "gota-de-elixir-de-aguante",
+    "gota-de-elixir-de-prisa"
+  ],
+  "ref": "Recursos base #132 (mapa) y #133 (carta)",
+  "dudas": [
+    "Foto #132 (lado plano): las columnas impares quedan corridas hacia abajo; se dejó una columna vacía a la izquierda para el formato even-q. La fila de arriba tiene hexágonos pegados a la viga: se contaron los de contorno completo.",
+    "Las velas altas (2 casillas) y la mancha negra (2 casillas) llevan borde verde: se tomaron como obstáculos. La vela junto a la trampa tapa parte de su casilla; se contó como obstáculo aparte.",
+    "La mancha morada se tomó como terreno difícil (d). La trampa de pinchos con «2»: daño 2 sin estado.",
+    "La bifurcación del 14 al 16 usa el id provisional «heroe-hechicero» (equivalente a Spellweaver): el 16 es solo suyo."
+  ]
+}

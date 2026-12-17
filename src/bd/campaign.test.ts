@@ -78,11 +78,14 @@ describe('ruta de la campaña', () => {
     expect(nextAfter(bdContent, 6, 'tejon')).toBe(8);
     expect(nextAfter(bdContent, 10, 'heroe-inventor')).toBe(12);
     expect(routeFor(bdContent, 'heroe-inventor').slice(-5)).toEqual([10, 12, 13, 14, 15]);
-    expect(nextAfter(bdContent, 14, 'heroe-hechicero')).toBe(null); // el 16 aún no existe
+    expect(nextAfter(bdContent, 14, 'heroe-hechicero')).toBe(16);
     expect(nextAfter(bdContent, 10, 'tejon')).toBe(11);
   });
-  it('después del 15 no hay más escenarios por ahora', () => {
-    expect(nextAfter(bdContent, 15, 'tejon')).toBeNull();
+  it('el 16 es solo del hechicero y sigue al 17', () => {
+    expect(bdContent.scenarios[16].requiresHero).toBe('heroe-hechicero');
+    expect(bdContent.scenarios[16].next).toEqual([{ scenario: 17 }]);
+  });
+  it('no hay escenarios inexistentes', () => {
     expect(nextAfter(bdContent, 99, 'tejon')).toBeNull();
   });
   it('se desbloquea de uno en uno según lo superado', () => {
