@@ -107,6 +107,8 @@ export type State = {
   elementAsk?: null | { attacker: string; index: number; options: Infusion[] };
   /** Escudo de objetos contra el ataque en curso. */
   attackShield?: number;
+  /** Represalia de objetos contra el ataque enemigo en curso (se aplica con la del héroe y se vacía). */
+  attackRetaliate?: Ret[];
   difficulty?: string;
   /** Reglas del escenario: objetivo de casillas, apariciones y elementos de inicio. */
   rules?: {
@@ -118,6 +120,8 @@ export type State = {
     /** Campana: casilla (obstáculo atacable), ataques que faltan, ronda en que se tocó la última vez y rondas por sobrevivir. */
     bell?: { key: string; need: number; hits: number; survive: number; hitRound?: number };
     /** Aparición al caer un enemigo: `queue` = apariciones pendientes al empezar la ronda siguiente. */
+    /** Aparición inmediata en puntos fijos al caer un enemigo (el escenario 20). */
+    spawnAt?: { when: string; spawns: { enemy: string; point: string }[]; done: boolean };
     spawnDeath?: { when: string; spawn: string; where: 'sameHex' | 'points'; points: string[]; queue: number; next: number };
   };
   tiles: Record<string, Tile>;
@@ -137,7 +141,7 @@ export type State = {
   order: Actor[];
   orderIndex: number;
   selection: null | { cards: string[]; initiativeCard: string | null; longRest: boolean };
-  heroTurn: null | { used: { cardId: string; half: HalfName; basic: boolean }[]; movedThrough: string[]; meleePierce?: number };
+  heroTurn: null | { used: { cardId: string; half: HalfName; basic: boolean; also?: boolean }[]; movedThrough: string[]; meleePierce?: number };
   turnCounter: number;
   current: null | { figureId: string; effectIndex: number; turnStart: number; askedAt?: number; attacked?: boolean; elPicks?: Record<number, string> };
   damage: Damage[];
@@ -405,7 +409,7 @@ export function createGame(ct: BdContent, number: number, heroId: string, upgrad
   });
   const maxHp = hd.hp[Math.min(sc.level, hd.hp.length) - 1];
   let rules: State['rules'];
-  if (sc.goal !== 'killAll' || sc.spawns || sc.startElements?.length || sc.spawnOnDeath) {
+  if (sc.goal !== 'killAll' || sc.spawns || sc.startElements?.length || sc.spawnOnDeath || sc.spawnOnDeathAt) {
     if (sc.spawns) {
       if (!ct.enemies[sc.spawns.enemy]) throw new Error(`Enemigo de aparición desconocido: ${sc.spawns.enemy}`);
       enemyDefs[sc.spawns.enemy] = ct.enemies[sc.spawns.enemy];
@@ -418,6 +422,9 @@ export function createGame(ct: BdContent, number: number, heroId: string, upgrad
       startElements: sc.startElements ?? [],
       ...(sc.goal === 'ringBell' && sc.bell && sc.goalTiles?.[0] && p.marks[sc.goalTiles[0]]
         ? { bell: { key: key(p.marks[sc.goalTiles[0]]), need: sc.bell.hits, hits: 0, survive: sc.bell.survive } }
+        : {}),
+      ...(sc.spawnOnDeathAt
+        ? { spawnAt: { when: sc.spawnOnDeathAt.when, spawns: sc.spawnOnDeathAt.spawns.map((x) => ({ enemy: x.enemy, point: key(p.marks[x.point]) })), done: false } }
         : {}),
       ...(sc.spawnOnDeath
         ? {
@@ -432,6 +439,11 @@ export function createGame(ct: BdContent, number: number, heroId: string, upgrad
           }
         : {}),
     };
+    for (const x of sc.spawnOnDeathAt?.spawns ?? []) {
+      if (!ct.enemies[x.enemy]) throw new Error(`Enemigo de aparición desconocido: ${x.enemy}`);
+      if (!p.marks[x.point]) throw new Error(`Punto de aparición desconocido: ${x.point}`);
+      enemyDefs[x.enemy] = ct.enemies[x.enemy];
+    }
     if (sc.spawnOnDeath) {
       if (!ct.enemies[sc.spawnOnDeath.spawn]) throw new Error(`Enemigo de aparición desconocido: ${sc.spawnOnDeath.spawn}`);
       enemyDefs[sc.spawnOnDeath.spawn] = ct.enemies[sc.spawnOnDeath.spawn];
@@ -448,6 +460,7 @@ export function createGame(ct: BdContent, number: number, heroId: string, upgrad
     roundItems: [],
     itemAsk: null,
     attackShield: 0,
+    attackRetaliate: [],
     difficulty,
     rules,
     askElements: !!opts.askElements,
@@ -559,6 +572,14 @@ function spawnEnemies(s: State) {
 
 /** Un enemigo cayó: según el escenario aparece otro en su casilla (y actúa esa ronda) o queda uno pendiente para la ronda siguiente. */
 function onEnemyDeath(s: State, dead: Fig) {
+  const at = s.rules?.spawnAt;
+  if (at && !at.done && dead.defId === at.when) {
+    at.done = true;
+    for (const x of at.spawns) {
+      const f = placeEnemy(s, x.enemy, x.point, 'death');
+      if (f && s.phase === 'turns') actThisRound(s, f);
+    }
+  }
   const sd = s.rules?.spawnDeath;
   if (!sd || dead.defId !== sd.when) return;
   if (sd.where === 'points') {
@@ -568,7 +589,11 @@ function onEnemyDeath(s: State, dead: Fig) {
   }
   const f = placeEnemy(s, sd.spawn, key(dead.pos), 'death');
   if (!f || s.phase !== 'turns') return;
-  // Actúa en esta misma ronda: se tira su columna si aún no salió y entra en el orden según su iniciativa (nunca antes del turno en curso).
+  actThisRound(s, f);
+}
+
+/** Actúa en esta misma ronda: se tira su columna si aún no salió y entra en el orden según su iniciativa (nunca antes del turno en curso). */
+function actThisRound(s: State, f: Fig) {
   if (s.enemyCols[f.defId] === undefined) rollColumn(s, f.defId);
   const ini = s.defs.enemies[f.defId].actions[s.enemyCols[f.defId]].initiative;
   let at = s.orderIndex + (s.current ? 1 : 0);
@@ -721,9 +746,19 @@ function endTurn(s: State, f: Fig) {
 /** Objetivo de casillas: al terminar un turno del héroe sobre una de ellas, queda cumplida. */
 function checkPlates(s: State) {
   const r = s.rules;
-  if (!r || r.goal !== 'visitTiles' || s.hero.hp <= 0) return;
+  if (!r || (r.goal !== 'visitTiles' && r.goal !== 'killAllAt') || s.hero.hp <= 0) return;
   const k = key(s.hero.pos);
   const p = r.plates.find((x) => x.key === k);
+  if (r.goal === 'killAllAt') {
+    // Derrotar a todos y terminar un turno en la casilla marcada.
+    if (!p || living(s).length || s.objectiveMet) return;
+    r.visited.push(k);
+    fx(s, { t: 'plate', hex: k, ch: p.ch, left: 0 });
+    s.objectiveMet = true;
+    fx(s, { t: 'end', result: 'objective' });
+    log(s, '¡Objetivo cumplido! El escenario termina al final de la ronda.');
+    return;
+  }
   if (!p || r.visited.includes(k)) return;
   r.visited.push(k);
   const left = r.plates.length - r.visited.length;
@@ -737,7 +772,7 @@ function checkPlates(s: State) {
 }
 
 function checkObjective(s: State) {
-  if (s.rules?.goal === 'visitTiles' || s.rules?.goal === 'ringBell') return;
+  if (s.rules?.goal === 'visitTiles' || s.rules?.goal === 'ringBell' || s.rules?.goal === 'killAllAt') return;
   if (!s.objectiveMet && living(s).length === 0) {
     s.objectiveMet = true;
     fx(s, { t: 'end', result: 'objective' });
@@ -928,13 +963,16 @@ export const resolveDamage = pure((s: State, ch: DamageChoice) => {
 function heroRetaliates(s: State, enemyId: string) {
   const f = s.enemies.find((e) => e.id === enemyId);
   const h = s.hero;
+  const extra = s.attackRetaliate ?? [];
+  s.attackRetaliate = [];
   if (!f) return;
-  for (const r of heroRetaliate(s))
+  for (const r of [...heroRetaliate(s), ...extra])
     if (f.hp > 0 && h.hp > 0 && distance(f.pos, h.pos) <= r.range) {
       log(s, `${h.name} devuelve ${r.value} a ${f.name}.`);
       fx(s, { t: 'attack', from: h.id, to: f.id, dmg: r.value, ranged: false, retaliate: true });
       damageEnemy(s, f, r.value, r.conditions, { source: 'retaliate', fromId: h.id });
     }
+  for (const r of extra) fx(s, { t: 'retaliate', id: 'hero', value: r.value, range: r.range, op: 'end' });
 }
 
 // ---------- Movimiento ----------
@@ -1209,7 +1247,7 @@ function forceMove(s: State, from: Fig, target: Fig, n: number, pull: boolean) {
 
 type AttackEff = Extract<BdEffect, { type: 'attack' }>;
 
-type Extra = { bonus: number; pierce: number; push: number; pull?: number; conds: BdCondition[]; line?: number; minusAsZero?: boolean };
+type Extra = { bonus: number; pierce: number; push: number; pull?: number; conds: BdCondition[]; line?: number; minusAsZero?: boolean; splash?: boolean };
 
 function heroAttack(s: State, eff: AttackEff, target: Fig, extra: Extra) {
   const h = s.hero;
@@ -1292,8 +1330,12 @@ export function playableHalves(s: State): { cardId: string; half: HalfName }[] {
 
 /** Elección para cada efecto de la mitad, por índice. */
 /** `elements`: claves de infusión (de `consumeCandidates`) que prefieres gastar, en orden; si faltan o no sirven se gasta la primera. */
-export type EffectChoice = { moveTo?: Hex; targets?: string[]; area?: number; items?: string[]; elements?: string[] };
-export type HalfPlay = { cardId: string; half: HalfName; basic?: boolean; choices?: Record<number, EffectChoice> };
+export type EffectChoice = { moveTo?: Hex; targets?: string[]; area?: number; items?: string[]; elements?: string[]; cardId?: string };
+/**
+ * `haste`: id de un objeto «también la acción de abajo» (Elixir de prisa): al jugar la mitad de arriba de una carta de habilidad,
+ * se hace además la de abajo de esa misma carta (con las elecciones `hasteChoices`) sin gastar el turno de abajo.
+ */
+export type HalfPlay = { cardId: string; half: HalfName; basic?: boolean; choices?: Record<number, EffectChoice>; haste?: string; hasteChoices?: Record<number, EffectChoice> };
 
 export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
   if (!playableHalves(s).some((p) => p.cardId === play.cardId && p.half === play.half)) throw new Error('No puedes jugar esa mitad');
@@ -1301,20 +1343,31 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
   const hd = halfDef(s, play.cardId, play.half, !!play.basic);
   const halfDuration: Duration | undefined = play.basic ? undefined : hd.active;
   const kept: BdEffect[] = [];
-  const picks = [...Object.values(play.choices ?? {}).flatMap((c) => c.elements ?? [])];
-  hd.effects.forEach((eff, i) => {
+  let alsoHalf: BdHalf | null = null;
+  if (play.haste) {
+    if (play.basic || play.half !== 'top' || !hasteItems(s).includes(play.haste)) throw new Error('No puedes usar ese objeto ahora');
+    alsoHalf = halfDef(s, play.cardId, 'bottom', false);
+    spendItem(s, play.haste);
+  }
+  const run = (effects: BdEffect[], choices: Record<number, EffectChoice> | undefined, kept: BdEffect[]) => {
+  const picks = [...Object.values(choices ?? {}).flatMap((c) => c.elements ?? [])];
+  effects.forEach((eff, i) => {
     if (s.phase !== 'turns') return;
-    const ch = play.choices?.[i] ?? {};
+    const ch = choices?.[i] ?? {};
     switch (eff.type) {
       case 'move': {
         if (!ch.moveTo || sameHex(ch.moveTo, h.pos)) return;
         if (has(h, 'immobilize')) throw new Error('Estás inmovilizado');
         const k = key(ch.moveTo);
-        const route = heroRoutes(s, eff.value, !!eff.jump).get(k);
+        const okMove = moveItems(s);
+        if ((ch.items ?? []).some((id) => !okMove.includes(id))) throw new Error('No puedes usar ese objeto en este movimiento');
+        const bonus = itemMoveBonus(s, ch.items ?? []);
+        const route = heroRoutes(s, eff.value + bonus, !!eff.jump).get(k);
         if (!route) throw new Error('No llegas ahí');
+        for (const id of ch.items ?? []) spendItem(s, id);
         if (eff.jump) {
           // Enemigos atravesados: el camino más corto que pase por más enemigos.
-          s.heroTurn!.movedThrough = enemiesOnBestJump(s, h.pos, ch.moveTo, eff.value);
+          s.heroTurn!.movedThrough = enemiesOnBestJump(s, h.pos, ch.moveTo, eff.value + bonus);
         }
         fx(s, { t: 'move', id: 'hero', path: [key(h.pos), ...route], jump: !!eff.jump });
         h.pos = { ...ch.moveTo };
@@ -1371,6 +1424,12 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
             if (b) targets.push(b);
           }
         }
+        if (extra.splash && targets.length === 1) {
+          const opts = splashOptions(s, targets[0].id);
+          const pick = ch.area !== undefined ? opts[ch.area] : [...opts].sort((a, b) => b.targets.length - a.targets.length)[0];
+          if (!pick) throw new Error('Área inválida');
+          targets.push(...pick.targets.map((id) => figure(s, id)));
+        }
         for (const k of kept) if (k.type === 'attackConditions') extra.conds.push(...k.conditions);
         for (const a of s.active.filter((x) =>
           x.effects.some((e) => e.type === 'nextAttackBonus' && (!e.whileInvisible || has(h, 'invisible'))),
@@ -1420,6 +1479,10 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
         return;
     }
   });
+  };
+  run(hd.effects, play.choices, kept);
+  const keptAlso: BdEffect[] = [];
+  if (alsoHalf && s.phase === 'turns') run(alsoHalf.effects, play.hasteChoices, keptAlso);
   if (s.phase !== 'turns') return;
   const card = s.inPlay.find((x) => x.id === play.cardId)!;
   if (kept.length) {
@@ -1429,7 +1492,14 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
     bonusFx(s, 'hero', kept, 'gain');
     log(s, `Activa (${dur === 'round' ? 'esta ronda' : 'persistente'}): ${cardDef(s, card.id).sides[card.side].name}.`);
   }
-  s.heroTurn!.used.push({ cardId: play.cardId, half: play.half, basic: !!play.basic });
+  if (keptAlso.length) {
+    const effDur = keptAlso.map((e) => ('duration' in e ? e.duration : undefined)).find(Boolean);
+    const dur: Duration = alsoHalf!.active ?? effDur ?? 'round';
+    s.active.push({ card: { ...card }, half: 'bottom', duration: dur, effects: keptAlso });
+    bonusFx(s, 'hero', keptAlso, 'gain');
+    log(s, `Activa (${dur === 'round' ? 'esta ronda' : 'persistente'}): ${cardDef(s, card.id).sides[card.side].name}.`);
+  }
+  s.heroTurn!.used.push({ cardId: play.cardId, half: play.half, basic: !!play.basic, ...(alsoHalf ? { also: true } : {}) });
   if (s.heroTurn!.used.length === 2 && !s.damage.length) finishHeroTurn(s);
 });
 
@@ -1487,7 +1557,8 @@ export function attackItems(s: State, eff: AttackEff): string[] {
       d.when !== 'yourAttack' &&
       !(d.when === 'yourMeleeAttack' && isMelee(eff)) &&
       !(d.when === 'yourSingleMeleeAttack' && single) &&
-      !(d.when === 'yourRangedAttack' && !isMelee(eff) && !eff.area)
+      !(d.when === 'yourRangedAttack' && !isMelee(eff) && !eff.area) &&
+      !(d.when === 'yourSingleRangedAttack' && !isMelee(eff) && !eff.area && !eff.allAdjacent && !eff.targetMovedThrough && (eff.targets ?? 1) === 1)
     )
       return false;
     const a = attackEffOf(d);
@@ -1499,6 +1570,11 @@ function applyAttackItem(s: State, id: string, extra: Extra, picks: string[] = [
   const d = itemDef(s, id);
   if (d.special === 'minusAsZero') {
     extra.minusAsZero = true;
+    spendItem(s, id);
+    return;
+  }
+  if (d.special === 'splashTriangle') {
+    extra.splash = true;
     spendItem(s, id);
     return;
   }
@@ -1525,6 +1601,26 @@ function applyAttackItem(s: State, id: string, extra: Extra, picks: string[] = [
   spendItem(s, id);
 }
 
+/** Objetos listos para sumar movimiento (`yourMove`) al mover. */
+export const moveItems = (s: State): string[] => readyItems(s).filter((id) => itemDef(s, id).when === 'yourMove');
+/** Movimiento extra de esos objetos (`EffectChoice.items` de un efecto de mover). */
+export const itemMoveBonus = (s: State, ids: string[]): number =>
+  ids.reduce((n, id) => n + (Array.isArray(itemDef(s, id).effects) ? (itemDef(s, id).effects as BdEffect[]).reduce((m, e) => m + (e.type === 'move' ? e.value : 0), 0) : 0), 0);
+/** Cartas de tu mano o descarte en lado B (y del nivel pedido) que un objeto puede voltear al lado A. */
+export const flipCandidates = (s: State, level?: 1 | 2): string[] =>
+  [...s.hand, ...s.discard].filter((c) => c.side === 'B' && (!level || cardDef(s, c.id).level === level)).map((c) => c.id);
+/** Las seis orientaciones del triángulo (objetivo + 2 casillas contiguas a él) y los enemigos que quedan dentro, sin el objetivo. */
+export function splashOptions(s: State, targetId: string): { hexes: string[]; targets: string[] }[] {
+  const t = figure(s, targetId);
+  const ring = neighbors(t.pos);
+  return ring.map((a, i) => {
+    const b = ring[(i + 1) % 6];
+    return { hexes: [key(a), key(b)], targets: living(s).filter((e) => e.id !== t.id && (sameHex(e.pos, a) || sameHex(e.pos, b))).map((e) => e.id) };
+  });
+}
+/** Objetos «además haz la acción de abajo» que se pueden usar al jugar la mitad de arriba de una carta de habilidad. */
+export const hasteItems = (s: State): string[] => (s.heroTurn && !s.damage.length ? readyItems(s).filter((id) => itemDef(s, id).special === 'alsoBottom') : []);
+
 const heroTurnOpen = (s: State) => s.phase === 'turns' && s.current?.figureId === 'hero' && !!s.heroTurn && !s.damage.length;
 
 /** Objetos de «en tu turno» que se pueden usar ahora. */
@@ -1534,7 +1630,7 @@ export function turnItems(s: State): string[] {
     const d = itemDef(s, id);
     if (d.when !== 'yourTurn') return false;
     const e = d.effects;
-    if (Array.isArray(e)) return true;
+    if (Array.isArray(e)) return e.every((x) => x.type !== 'flipCard' || flipCandidates(s, x.level).length > 0);
     if ('control' in e) return living(s).some((f) => distance(f.pos, s.hero.pos) <= e.control.range);
     return s.hero.conditions.some((c) => NEGATIVE.includes(c.c)) && canConsume(s, e.consume);
   });
@@ -1554,6 +1650,15 @@ export const heroUseItem = pure((s: State, id: string, ch: EffectChoice & { cond
         bonusFx(s, 'hero', [x], 'gain');
       }
       else if (x.type === 'heal') heal(s, h, x.value);
+      else if (x.type === 'condition' && x.target === 'self') addConds(s, h, x.conditions);
+      else if (x.type === 'flipCard') {
+        if (!ch.cardId || !flipCandidates(s, x.level).includes(ch.cardId)) throw new Error('Elige una carta de tu mano o descarte');
+        const zone: CardZone = s.hand.some((c) => c.id === ch.cardId) ? 'hand' : 'discard';
+        const card = (zone === 'hand' ? s.hand : s.discard).find((c) => c.id === ch.cardId)!;
+        card.side = 'A';
+        cardFx(s, card.id, zone, zone, 'A');
+        log(s, `${cardDef(s, card.id).sides.A.name} vuelve a su lado A.`);
+      }
       else if (x.type === 'createElements') {
         s.createdElements = (s.createdElements ?? 0) + x.count;
         for (let i = 0; i < x.count; i++) fx(s, { t: 'element', key: `x:${s.createdElements - x.count + i}`, el: 'fire', op: 'infuse', source: 'item' });
@@ -1607,6 +1712,9 @@ export const answerItemAsk = pure((s: State, ids: string[]) => {
         if (x.type === 'shield') {
           s.attackShield = (s.attackShield ?? 0) + x.value;
           fx(s, { t: 'shield', id: 'hero', value: x.value, op: 'gain' });
+        } else if (x.type === 'retaliate') {
+          (s.attackRetaliate ??= []).push({ value: x.value, range: x.range ?? 1, conditions: x.conditions ?? [] });
+          fx(s, { t: 'retaliate', id: 'hero', value: x.value, range: x.range ?? 1, op: 'gain' });
         }
     spendItem(s, id);
   }
@@ -1643,8 +1751,9 @@ function finishHeroTurn(s: State) {
     const card = removeCard(s.inPlay, id);
     const u = used.find((x) => x.cardId === id);
     const half = u && !u.basic ? cardDef(s, id).sides[card.side][u.half] : null;
+    const alsoLost = u?.also ? cardDef(s, id).sides[card.side].bottom.lost : false;
     const act = s.active.find((a) => a.card.id === id);
-    if (half?.lost) {
+    if (half?.lost || alsoLost) {
       s.lost.push(card);
       cardFx(s, id, 'inPlay', 'lost', card.side);
       for (const a of s.active.filter((a) => a.card.id === id)) bonusFx(s, 'hero', a.effects, 'end');

@@ -1,0 +1,12 @@
+{
+  "id": "gota-de-elixir-de-prisa",
+  "name": "Gota de elixir de prisa",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTopAction",
+  "special": "alsoBottom",
+  "effects": [],
+  "text": "Después de hacer la acción de arriba de una carta de habilidad, haces también su acción de abajo. Se pierde al usarla.",
+  "scenario": 16,
+  "ref": "Recursos base #133 abajo"
+}

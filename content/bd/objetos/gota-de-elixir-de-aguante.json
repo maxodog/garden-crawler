@@ -1,0 +1,15 @@
+{
+  "id": "gota-de-elixir-de-aguante",
+  "name": "Gota de elixir de aguante",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "flipCard"
+    }
+  ],
+  "text": "En tu turno, vuelves al lado A una carta cualquiera de tu mano o de tu descarte. Se pierde al usarla.",
+  "scenario": 16,
+  "ref": "Recursos base #133 arriba"
+}

@@ -15,10 +15,13 @@ import {
   createGame,
   damageOptions,
   dismissActive,
+  flipCandidates,
   heroLongRest,
   heroMoveOptions,
   heroPlayHalf,
   heroUseItem,
+  itemMoveBonus,
+  moveItems,
   living,
   playableHalves,
   resolveDamage,
@@ -64,6 +67,8 @@ export function randomAct(s: State, rnd: (k: number) => number): State {
         const to = m.length ? m[0].split(',').map(Number) : null;
         return heroUseItem(s, id, { targets: [t.id], ...(to ? { moveTo: { q: to[0], r: to[1] } } : {}) });
       }
+      const flip = Array.isArray(d.effects) ? d.effects.find((x) => x.type === 'flipCard') : undefined;
+      if (flip && flip.type === 'flipCard') return heroUseItem(s, id, { cardId: flipCandidates(s, flip.level)[rnd(flipCandidates(s, flip.level).length)] });
       return heroUseItem(s, id);
     }
     const p = playableHalves(s)[0];
@@ -72,10 +77,11 @@ export function randomAct(s: State, rnd: (k: number) => number): State {
     const choices: Record<number, EffectChoice> = {};
     half.effects.forEach((e, i) => {
       if (e.type === 'move') {
-        const m = [...heroMoveOptions(s, e.value, !!e.jump)];
+        const mi = rnd(2) ? moveItems(s) : [];
+        const m = [...heroMoveOptions(s, e.value + itemMoveBonus(s, mi), !!e.jump)];
         if (m.length) {
           const [q, rr] = m[rnd(m.length)].split(',').map(Number);
-          choices[i] = { moveTo: { q, r: rr } };
+          choices[i] = { moveTo: { q, r: rr }, ...(mi.length ? { items: mi } : {}) };
         }
       }
       if (Object.values(choices).some((c) => c.moveTo)) return;

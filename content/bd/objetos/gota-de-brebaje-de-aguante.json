@@ -1,0 +1,16 @@
+{
+  "id": "gota-de-brebaje-de-aguante",
+  "name": "Gota de brebaje de aguante",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "flipCard",
+      "level": 1
+    }
+  ],
+  "text": "En tu turno, vuelves al lado A una carta de nivel 1 de tu mano o de tu descarte. Se pierde al usarla.",
+  "scenario": 10,
+  "ref": "Recursos base #123 arriba"
+}

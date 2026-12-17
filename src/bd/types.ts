@@ -78,7 +78,9 @@ export type BdEffect =
   /** Objeto: suma o resta `value` a tu iniciativa recién fijada. */
   | { type: 'initiativeShift'; value: number }
   /** Objeto: crea `count` elementos comodín (valen como cualquiera) hasta el fin de la ronda. */
-  | { type: 'createElements'; count: number };
+  | { type: 'createElements'; count: number }
+  /** Objeto: voltea al lado A una carta de tu mano o descarte (si `level`, solo de ese nivel). Elige la pantalla con `EffectChoice.cardId`. */
+  | { type: 'flipCard'; level?: 1 | 2 };
 
 export type BdHalf = { effects: BdEffect[]; lost?: boolean; active?: Duration };
 export type BdSide = { name: string; initiative: number; element?: BdElement; top: BdHalf; bottom: BdHalf };
@@ -136,11 +138,11 @@ export type BdItem = {
   slot: 'hand' | 'twoHands' | 'pocket';
   use: 'spent' | 'lost' | 'passive';
   /** Cuándo se puede usar. */
-  when: 'yourTurn' | 'yourAttack' | 'yourMeleeAttack' | 'yourRangedAttack' | 'yourSingleMeleeAttack' | 'yourMove' | 'enemyAttack' | 'afterEnemyAttack' | 'afterInitiative';
+  when: 'yourTurn' | 'yourAttack' | 'yourMeleeAttack' | 'yourRangedAttack' | 'yourSingleMeleeAttack' | 'yourSingleRangedAttack' | 'yourMove' | 'yourTopAction' | 'enemyAttack' | 'afterEnemyAttack' | 'afterInitiative';
   /** Elementos que hay que gastar (uno de ellos) para usarlo (p. ej. «después del ataque de un enemigo»). */
   consume?: BdElement[];
   /** Efecto especial: en tu ataque, un modificador negativo cuenta como +0. */
-  special?: 'minusAsZero';
+  special?: 'minusAsZero' | 'splashTriangle' | 'alsoBottom';
   /** Ataque cuerpo a cuerpo de un solo objetivo: además golpea a los enemigos en línea recta detrás (hasta esa longitud total). */
   line?: number;
   effects: BdEffect[] | { control: { range: number; effects: BdEffect[] } } | { removeNegativeCondition: true; consume: BdElement[] };
@@ -161,8 +163,9 @@ export type BdScenario = {
   map: string[];
   enemies: Record<string, string>;
   hazards?: Record<string, BdHazard>;
-  /** killAll = derrotar a todos; visitTiles = terminar al menos un turno en cada casilla de `goalTiles`. */
-  goal: 'killAll' | 'visitTiles' | 'ringBell';
+  /** killAll = derrotar a todos; visitTiles = terminar al menos un turno en cada casilla de `goalTiles`;
+   *  killAllAt = derrotar a todos y terminar un turno en la casilla de `goalTiles` (con todos derrotados). */
+  goal: 'killAll' | 'visitTiles' | 'ringBell' | 'killAllAt';
   /** Letras mayúsculas del mapa (una casilla cada una) que hay que pisar al terminar un turno (goal visitTiles). */
   goalTiles?: string[];
   /** Aparición de enemigos al empezar cada ronda desde `fromRound` (por defecto 2): uno si hay menos de `max`, en el siguiente punto. */
@@ -173,6 +176,8 @@ export type BdScenario = {
   bell?: { hits: number; survive: number };
   /** Cuando cae un enemigo de tipo `when`, aparece `spawn`: en la misma casilla (ahora, actúa esa ronda) o en los puntos (al empezar la ronda siguiente, rotando). */
   spawnOnDeath?: { when: string; spawn: string; where: 'sameHex' | 'points'; points?: string[] };
+  /** Cuando cae un enemigo de tipo `when`, aparecen ahora (y actúan esa ronda) los enemigos de `spawns`, cada uno junto a su punto del mapa. */
+  spawnOnDeathAt?: { when: string; spawns: { enemy: string; point: string }[] };
   /** Al empezar el escenario todas las cartas de habilidad quedan de este lado. */
   startSide?: 'B';
   specialRules: string[];

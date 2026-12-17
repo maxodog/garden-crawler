@@ -1,0 +1,27 @@
+{
+  "id": "polen-de-dulcamara",
+  "name": "Polen de dulcamara",
+  "slot": "pocket",
+  "use": "passive",
+  "when": "afterEnemyAttack",
+  "consume": [
+    "earth",
+    "dark"
+  ],
+  "effects": [
+    {
+      "type": "condition",
+      "conditions": [
+        "poison"
+      ],
+      "target": "enemyInRange",
+      "range": 99
+    }
+  ],
+  "text": "Después del ataque de un enemigo, gasta tierra u oscuridad para envenenarlo.",
+  "scenario": 6,
+  "ref": "Recursos base #118 arriba",
+  "notas": [
+    "Sin marca de gastado ni de perdido: se supone pasivo, como la Ortiga de brasa. El elemento es mixto (hoja verde y círculo oscuro con la marca de gastar)."
+  ]
+}

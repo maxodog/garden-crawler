@@ -1,0 +1,20 @@
+{
+  "id": "rodela-de-castana",
+  "name": "Rodela de castaña",
+  "slot": "hand",
+  "use": "spent",
+  "when": "enemyAttack",
+  "effects": [
+    {
+      "type": "shield",
+      "value": 1
+    },
+    {
+      "type": "retaliate",
+      "value": 1
+    }
+  ],
+  "text": "Cuando un enemigo te ataca, ganas Escudo 1 y Represalia 1 contra ese ataque.",
+  "scenario": 8,
+  "ref": "Recursos base #113 arriba"
+}

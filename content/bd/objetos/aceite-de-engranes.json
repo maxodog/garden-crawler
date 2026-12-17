@@ -1,0 +1,19 @@
+{
+  "id": "aceite-de-engranes",
+  "name": "Aceite de engranes",
+  "slot": "pocket",
+  "use": "spent",
+  "when": "yourMove",
+  "effects": [
+    {
+      "type": "move",
+      "value": 2
+    }
+  ],
+  "text": "Al mover, suma +2 de movimiento.",
+  "scenario": 9,
+  "ref": "Recursos base #111 arriba",
+  "notas": [
+    "El ícono tras el «+2» se leyó como movimiento (bota); si fuera salto habría que cambiarlo."
+  ]
+}

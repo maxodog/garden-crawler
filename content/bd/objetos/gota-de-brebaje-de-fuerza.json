@@ -1,0 +1,19 @@
+{
+  "id": "gota-de-brebaje-de-fuerza",
+  "name": "Gota de brebaje de fuerza",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "condition",
+      "conditions": [
+        "strengthen"
+      ],
+      "target": "self"
+    }
+  ],
+  "text": "En tu turno, quedas Fortalecido. Se pierde al usarla.",
+  "scenario": 17,
+  "ref": "Recursos base #131 arriba"
+}

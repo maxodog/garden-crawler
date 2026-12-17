@@ -1,0 +1,20 @@
+{
+  "id": "rodela-de-nacar",
+  "name": "Rodela de nácar",
+  "slot": "hand",
+  "use": "spent",
+  "when": "yourTurn",
+  "effects": [
+    {
+      "type": "shield",
+      "value": 1
+    },
+    {
+      "type": "createElements",
+      "count": 1
+    }
+  ],
+  "text": "En tu turno, ganas Escudo 1 durante la ronda y creas un elemento comodín.",
+  "scenario": 19,
+  "ref": "Recursos base #128 abajo"
+}

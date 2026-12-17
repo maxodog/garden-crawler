@@ -78,6 +78,8 @@ export function describeEffect(e: BdEffect): string {
       return `Iniciativa ±${e.value}`;
     case 'createElements':
       return `Creas ${e.count} elemento(s) comodín`;
+    case 'flipCard':
+      return `Volteas al lado A una carta de tu mano o descarte${e.level ? ` (nivel ${e.level})` : ''}`;
     case 'control':
       return `Controla a un enemigo a 🎯${e.range}: 👣 Mover ${e.move}${e.conditions?.length ? ', luego ' + conds(e.conditions) : ''}`;
   }

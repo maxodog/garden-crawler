@@ -1,0 +1,29 @@
+{
+  "id": "gema-de-arcoiris",
+  "name": "Gema de arcoíris",
+  "slot": "pocket",
+  "use": "spent",
+  "when": "yourAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "consume": [
+        {
+          "elements": [
+            "fire",
+            "ice",
+            "air",
+            "earth",
+            "light",
+            "dark"
+          ],
+          "bonus": 1
+        }
+      ]
+    }
+  ],
+  "text": "En tu ataque, gasta un elemento cualquiera para sumar +1 de ataque.",
+  "scenario": 17,
+  "ref": "Recursos base #131 abajo"
+}

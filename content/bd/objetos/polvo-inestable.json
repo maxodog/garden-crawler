@@ -1,0 +1,16 @@
+{
+  "id": "polvo-inestable",
+  "name": "Polvo inestable",
+  "slot": "pocket",
+  "use": "lost",
+  "when": "yourSingleRangedAttack",
+  "special": "splashTriangle",
+  "effects": [],
+  "text": "En tu ataque a distancia contra un solo objetivo, el ataque también golpea a los enemigos de dos casillas contiguas al objetivo (un triángulo de 3 casillas con él). Se pierde al usarlo.",
+  "scenario": 7,
+  "ref": "Recursos base #115 arriba",
+  "notas": [
+    "El dibujo muestra un triángulo de 3 casillas rojas. Se modeló como el objetivo más 2 casillas contiguas entre sí y a él; el jugador elige la orientación (6 posibles) o se toma la que golpea a más enemigos.",
+    "dudas: si el triángulo puede girarse a voluntad o va fijo (el dibujo no marca la casilla del objetivo)."
+  ]
+}
