@@ -15,7 +15,7 @@
             "air"
           ],
           "pierce": 1,
-          "range": 1
+          "rangeBonus": 1
         }
       ]
     }
@@ -24,6 +24,6 @@
   "scenario": 6,
   "ref": "Recursos base #118 abajo",
   "notas": [
-    "El +1 de alcance no está soportado por el motor aún; solo se aplica Perforar 1."
+    "El +1 de alcance se aplica como rangeBonus al elegir el objetivo (el alcance sube solo si hay fuego o aire para gastar)."
   ]
 }

@@ -28,7 +28,7 @@ export type Side = 'A' | 'B';
 export type HalfName = 'top' | 'bottom';
 export type CardState = { id: string; side: Side };
 export type Cond = { c: BdCondition; t: number };
-export type Ret = { value: number; range: number; conditions: BdCondition[] };
+export type Ret = { value: number; range: number; conditions: BdCondition[]; push?: number };
 
 export type Fig = {
   id: string;
@@ -322,7 +322,7 @@ const findActive = (s: State, type: BdEffect['type']) => s.active.find((a) => a.
 export const enemyShield = (s: State, f: Fig) => (s.defs.enemies[f.defId].shield ?? 0) + f.roundShield;
 const enemyRetaliate = (s: State, f: Fig): Ret[] => {
   const d = s.defs.enemies[f.defId].retaliate;
-  return [...(d ? [{ value: d.value, range: d.range ?? 1, conditions: d.conditions ?? [] }] : []), ...f.roundRetaliate];
+  return [...(d ? [{ value: d.value, range: d.range ?? 1, conditions: d.conditions ?? [], ...(d.push ? { push: d.push } : {}) }] : []), ...f.roundRetaliate];
 };
 
 // ---------- Creación ----------
@@ -1127,6 +1127,16 @@ export function areaOptions(s: State, area: [number, number][]): { hexes: string
   return out;
 }
 
+/** Alcance extra que dan estos objetos en un ataque (solo si hay un elemento para gastar). */
+export function itemRangeBonus(s: State, ids: string[]): number {
+  let bonus = 0;
+  for (const id of ids) {
+    const c = attackEffOf(itemDef(s, id))?.consume?.find((x) => x.rangeBonus && canConsume(s, x.elements));
+    bonus += c?.rangeBonus ?? 0;
+  }
+  return bonus;
+}
+
 /** La campana (goal ringBell) está a alcance del héroe y aún falta atacarla. */
 export const bellInRange = (s: State, range: number) => {
   const b = s.rules?.bell;
@@ -1236,6 +1246,8 @@ function heroAttack(s: State, eff: AttackEff, target: Fig, extra: Extra) {
         log(s, `${target.name} devuelve ${r.value}.`);
         fx(s, { t: 'attack', from: target.id, to: h.id, dmg: r.value, ranged: false, retaliate: true });
         hurtHero(s, r.value, r.conditions, `represalia de ${target.name}`, false, { source: 'retaliate', fromId: target.id });
+        // Los efectos añadidos (empujar) se aplican al atacante después del daño de la represalia.
+        if (r.push && s.phase === 'turns' && h.hp > 0) forceMove(s, target, h, r.push, false);
       }
 }
 
@@ -1326,12 +1338,13 @@ export const heroPlayHalf = pure((s: State, play: HalfPlay) => {
           const ids = ch.targets ?? [];
           if (!ids.length) return;
           if (ids.length > (eff.targets ?? 1)) throw new Error('Demasiados objetivos');
+          const reach = (eff.range ?? 1) + itemRangeBonus(s, ch.items ?? []);
           if (ids.includes('bell')) {
-            if (!bellInRange(s, eff.range ?? 1)) throw new Error('La campana está fuera de alcance');
+            if (!bellInRange(s, reach)) throw new Error('La campana está fuera de alcance');
             hitsBell = true;
           }
           targets = ids.filter((id) => id !== 'bell').map((id) => figure(s, id));
-          if (targets.some((t) => t.kind !== 'enemy' || t.hp <= 0 || distance(t.pos, h.pos) > (eff.range ?? 1)))
+          if (targets.some((t) => t.kind !== 'enemy' || t.hp <= 0 || distance(t.pos, h.pos) > reach))
             throw new Error('Objetivo fuera de alcance');
         }
         if (!targets.length) {
@@ -1716,7 +1729,7 @@ function continueEnemy(s: State) {
       case 'retaliate':
         f.afterTurn = {
           shield: f.afterTurn?.shield ?? 0,
-          retaliate: [...(f.afterTurn?.retaliate ?? []), { value: eff.value, range: eff.range ?? 1, conditions: eff.conditions ?? [] }],
+          retaliate: [...(f.afterTurn?.retaliate ?? []), { value: eff.value, range: eff.range ?? 1, conditions: eff.conditions ?? [], ...(eff.push ? { push: eff.push } : {}) }],
         };
         break;
       case 'heal': {

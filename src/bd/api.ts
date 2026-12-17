@@ -11,6 +11,7 @@ import {
   figureRoutes,
   heroMoveOptions,
   infusions,
+  itemRangeBonus,
   itemDef,
   living,
   occupant,
@@ -169,7 +170,7 @@ const rangeHexes = (s: State, range: number) =>
   byKey(Object.keys(s.tiles).filter((k) => s.tiles[k].kind !== 'obstacle' && distance(parseKey(k), s.hero.pos) <= range && k !== key(s.hero.pos)));
 
 /** Blancos (ids de enemigos, ordenados) que un efecto puede elegir ahora. */
-export function targetsFor(s: State, eff: BdEffect): string[] {
+export function targetsFor(s: State, eff: BdEffect, items: string[] = []): string[] {
   const alive = living(s);
   let t: typeof alive = [];
   let bell = false;
@@ -178,9 +179,10 @@ export function targetsFor(s: State, eff: BdEffect): string[] {
     else if (eff.allAdjacent) t = alive.filter((e) => distance(e.pos, s.hero.pos) === 1);
     else if (eff.area) t = [...new Set(areaOptions(s, eff.area).flatMap((o) => o.targets))].map((id) => alive.find((e) => e.id === id)!);
     else {
-      t = alive.filter((e) => distance(e.pos, s.hero.pos) <= (eff.range ?? 1));
+      const reach = (eff.range ?? 1) + itemRangeBonus(s, items);
+      t = alive.filter((e) => distance(e.pos, s.hero.pos) <= reach);
       // La campana (escenario 15) se elige como un blanco más: id «bell».
-      if (bellInRange(s, eff.range ?? 1)) bell = true;
+      if (bellInRange(s, reach)) bell = true;
     }
   } else if (eff.type === 'control') t = alive.filter((e) => distance(e.pos, s.hero.pos) <= eff.range);
   else if (eff.type === 'condition' && eff.target === 'enemyInRange') t = alive.filter((e) => distance(e.pos, s.hero.pos) <= (eff.range ?? 1));

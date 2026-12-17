@@ -12,6 +12,7 @@ import {
   heroLongRest,
   heroPlayHalf,
   infusions,
+  itemRangeBonus,
   living,
   resolveDamage,
   skipRest,
@@ -435,6 +436,56 @@ describe('objetos nuevos (11 a 15)', () => {
     const b = run(false);
     expect(b.itemAsk).toBeNull();
     expect(b.enemies[0].conditions.map((x) => x.c)).not.toContain('wound');
+  });
+});
+
+describe('flechas de plumilla: +1 de alcance al gastar fuego o aire', () => {
+  const setup = (spendFirst: boolean) => {
+    let s = game(11, { items: ['flechas-de-plumilla'] }, 'comadreja');
+    s.hero.hp = s.hero.maxHp = 100;
+    if (spendFirst) s.consumed.push('r:0'); // el comodín de inicio ya se gastó
+    const e = s.enemies[0];
+    e.hp = e.maxHp = 50;
+    for (const f of s.enemies.slice(1)) f.hp = 0;
+    const far = Object.keys(s.tiles).find((k) => s.tiles[k].kind === 'floor' && distance(parseKey(k), s.hero.pos) === 4)!;
+    e.pos = parseKey(far);
+    s = chooseCards(s, ['cepo-de-ramitas', s.hand.find((c) => c.id !== 'cepo-de-ramitas')!.id], 'cepo-de-ramitas');
+    s.order = [{ kind: 'hero', initiative: 1 }];
+    return runUntilInput(s);
+  };
+  it('con un elemento a mano alcanza a 4 casillas (alcance 3 + 1), gasta el elemento y perfora 1', () => {
+    let s = setup(false);
+    const eff = { type: 'attack', value: 2, range: 3 } as const;
+    expect(itemRangeBonus(s, ['flechas-de-plumilla'])).toBe(1);
+    expect(targetsFor(s, eff)).toEqual([]);
+    expect(targetsFor(s, eff, ['flechas-de-plumilla'])).toEqual(['e1']);
+    s = heroPlayHalf(s, { cardId: 'cepo-de-ramitas', half: 'top', choices: { 0: { targets: ['e1'], items: ['flechas-de-plumilla'] } } });
+    expect(E(s, 'e1').hp).toBeLessThan(50);
+    expect(evs(s, 'element').some((x) => x.op === 'consume' && x.source === 'item')).toBe(true);
+  });
+  it('sin elemento no hay alcance extra', () => {
+    const s = setup(true);
+    s.consumed = infusions(s).map((i) => i.key); // no queda ningún elemento
+    expect(itemRangeBonus(s, ['flechas-de-plumilla'])).toBe(0);
+    expect(() => heroPlayHalf(s, { cardId: 'cepo-de-ramitas', half: 'top', choices: { 0: { targets: ['e1'], items: ['flechas-de-plumilla'] } } })).toThrow();
+  });
+});
+
+describe('represalia de enemigo con empuje', () => {
+  it('después del daño de la represalia, el atacante es empujado', () => {
+    let s = game(11, {}, 'tejon');
+    s.hero.hp = s.hero.maxHp = 100;
+    const e = s.enemies[0];
+    s.defs.enemies[e.defId] = { ...s.defs.enemies[e.defId], retaliate: { value: 1, push: 2 } };
+    e.hp = e.maxHp = 50;
+    s.hero.pos = freeNeighbor(s, e.pos);
+    s = heroTurn(s);
+    s = heroPlayHalf(s, { cardId: s.inPlay[0].id, half: 'top', basic: true, choices: { 0: { targets: [e.id] } } });
+    while (s.damage.length) s = resolveDamage(s, { type: 'take' });
+    expect(s.hero.hp).toBe(99);
+    const moves = evs(s, 'move').filter((m) => m.id === 'hero' && m.forced);
+    expect(moves.length).toBeGreaterThanOrEqual(1);
+    expect(distance(s.hero.pos, E(s, e.id).pos)).toBeGreaterThan(1);
   });
 });
 

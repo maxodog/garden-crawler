@@ -26,6 +26,8 @@ export type Consume = {
   push?: number;
   /** El ataque pasa a tener este alcance (si es mayor que el que traía). */
   range?: number;
+  /** Objetos del héroe: suma este alcance al ataque (si se gasta el elemento). */
+  rangeBonus?: number;
 };
 
 export type Duration = 'round' | 'persistent';
@@ -112,7 +114,7 @@ export type BdEnemy = {
   hp: number;
   boss?: boolean;
   shield?: number;
-  retaliate?: { value: number; range?: number; conditions?: BdCondition[] };
+  retaliate?: { value: number; range?: number; conditions?: BdCondition[]; push?: number };
   flying?: boolean;
   /** Estados a los que es inmune (no se le pueden poner). */
   immune?: BdCondition[];
