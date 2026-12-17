@@ -138,7 +138,7 @@ export function hintsRefresh() {
     : s.phase === 'select' ? '1–4 carta · P jugar · R descanso'
     : ui.pick ? '← ↑ ↓ → casilla · N siguiente objetivo · ⏎ confirmar · Esc cancelar'
     : '1–2 arriba · ⇧1–2 abajo';
-  keysEl.textContent = ui.hints ? `← ↑ ↓ → mover · ${ctx} · Tab zona · I info · V velocidad · H ocultar` : 'H teclas';
+  keysEl.textContent = ui.hints ? `${ui.pick ? '' : '← ↑ ↓ → mover · '}${ctx} · Tab zona · I info · V velocidad · H ocultar` : 'H teclas';
 }
 
 // ---------- Mantener el dedo ----------
