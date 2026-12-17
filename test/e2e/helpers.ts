@@ -98,6 +98,16 @@ export async function conSpritesPrestados(page: Page, ids: string[]) {
   await page.route(/src\/bd\/ui\/assets\.ts/, async (route) => {
     const r = await route.fetch();
     const extra = ids.map((i) => `if (!SPRITE[${JSON.stringify(i)}]) SPRITE[${JSON.stringify(i)}] = SPRITE['hormiga-guardiana'];`).join('\n');
-    await route.fulfill({ response: r, body: (await r.text()) + '\n' + extra });
+    const headers = { ...r.headers() };
+    delete headers['content-length']; delete headers['content-encoding']; delete headers.etag;
+    await route.fulfill({ status: r.status(), headers, body: (await r.text()) + '\n' + extra });
+  });
+}
+
+/** SOLO EXPLORACIÓN: faltan `piso6..10.png` (informe 03, B-1); se sirve `piso5.png` en su lugar. */
+export async function conPisosPrestados(page: Page) {
+  await page.route(/\/bd\/piso(6|7|8|9|10)\.png/, async (route) => {
+    const r = await route.fetch({ url: new URL('/bd/piso5.png', route.request().url()).toString() });
+    await route.fulfill({ response: r });
   });
 }

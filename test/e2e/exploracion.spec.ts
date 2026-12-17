@@ -1,7 +1,7 @@
 // QA · Exploración fase 3: juega los escenarios 1, 6 y 8 (con clics o toques) y fotografía cada tipo de pantalla nuevo.
 // No verifica reglas: vigila errores de consola y que la partida avance. Las capturas (test/capturas/explo-*) se revisan a mano.
 import { test, expect, type Page } from '@playwright/test';
-import { conSpritesPrestados, esCelular, sembrar, toca, vigilar, TODAS_LAS_ESCENAS } from './helpers';
+import { conPisosPrestados, conSpritesPrestados, esCelular, sembrar, toca, vigilar, TODAS_LAS_ESCENAS } from './helpers';
 
 const PREVIO: Record<number, number[]> = { 1: [], 6: [1, 2, 4, 5], 8: [1, 2, 4, 5, 6] };
 
@@ -16,6 +16,7 @@ for (const n of [1, 6, 8]) {
     const errores = vigilar(page);
     const tag = `explo-e${n}-${info.project.name}`;
     await conSpritesPrestados(page, ['ciempies-ponzonoso', 'mariposa-acida', 'rata-de-desague', 'rata-mosquera', 'escarabajo-cornudo', 'peluche-andrajoso', 'peluche-panzon', 'principe-jinete', 'principe-trasgo', 'sapo-lugubre', 'trasgo-de-barro', 'trasgo-de-brasa', 'trasgo-de-escarcha', 'trasgo-de-rafaga']);
+    await conPisosPrestados(page);
     await sembrar(page, TODAS_LAS_ESCENAS, { hero: 'tejon', doneBy: { tejon: PREVIO[n] } });
     await page.goto('/bugs-dungeon/');
     await toca(page, '[data-go=heroes]', info);
@@ -43,7 +44,7 @@ for (const n of [1, 6, 8]) {
       await page.waitForTimeout(250);
       await page.screenshot({ path: `test/capturas/${tag}-2-${clave}.png` });
     };
-    const fin = Date.now() + 200_000;
+    const fin = Date.now() + 90_000;
     let terminado = '';
     let quieto = 0;
     while (Date.now() < fin) {
