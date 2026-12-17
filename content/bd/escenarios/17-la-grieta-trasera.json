@@ -1,0 +1,58 @@
+{
+  "id": "la-grieta-trasera",
+  "number": 17,
+  "name": "La grieta trasera",
+  "level": 5,
+  "layout": "flat",
+  "map": [
+    "d.dx.R.3",
+    ".R1RyR.y",
+    "AR.dR.R.",
+    ".RxRd.R.",
+    " d 2 R H"
+  ],
+  "enemies": {
+    "1": "trasgo-de-brasa",
+    "2": "trasgo-de-rafaga",
+    "3": "trasgo-de-escarcha"
+  },
+  "hazards": {
+    "x": {
+      "damage": 1,
+      "conditions": [
+        "immobilize"
+      ]
+    },
+    "y": {
+      "damage": 2,
+      "conditions": [
+        "strengthen"
+      ]
+    }
+  },
+  "goal": "killAllAt",
+  "goalTiles": [
+    "A"
+  ],
+  "specialRules": [
+    "Objetivo: derrota a todos los enemigos y termina un turno en la casilla A."
+  ],
+  "intro": "Discutir con la hechicera es difícil, sobre todo porque no oye tu vocecita. Te metes en la bodega del fondo: la chatarra la tiene tapada y otra vez tienes que avanzar por las grietas de la pared. Y, cómo no, ahí hay más demonios.",
+  "outro": "Te arrastras por la grieta hasta el fondo, esperando haber visto ya al último demonio. Pues no. «¿Así que la bruja busca una gema?», ruge un demonio enorme montado en un escarabajo desde el centro de una horda. «Pues la encontraremos primero y la destruiremos. ¡Lo que sea por fastidiar a esa embustera!» Sospechas que a ellos tampoco les gusta ser pequeños.",
+  "next": [
+    {
+      "scenario": 19
+    }
+  ],
+  "items": [
+    "gota-de-brebaje-de-fuerza",
+    "gema-de-arcoiris"
+  ],
+  "ref": "Recursos base #130 (mapa) y #131 (carta)",
+  "dudas": [
+    "Foto #130: la imagen viene girada 90°; se leyó con el texto «Objetivo» derecho (hexágonos de lado plano). Las casillas cortadas por la viga de arriba no se contaron; la casilla gris de papeles (arriba a la derecha) se tomó como suelo.",
+    "Trampas: la roja con bota atravesada por un dardo se leyó como Inmovilizar (daño 1); la azul con un brazo flexionado, como Fortalecido (daño 2). Una trampa que fortalece es rara: confirmar el ícono azul.",
+    "Las telarañas y las manchas moradas se tomaron como terreno difícil (d); frutas, huesos, dedal, vela y troncos con borde verde, como obstáculos.",
+    "«Termina tu turno en A» se modeló como: con todos los enemigos derrotados, el objetivo se cumple al terminar un turno del héroe sobre A (si ya estás en A, basta con terminar un turno)."
+  ]
+}

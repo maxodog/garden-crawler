@@ -64,7 +64,7 @@ function guided(s: State, idx: number): LegalAction | undefined {
 describe('escenario 0 y tutorial', () => {
   it('el escenario 0 no está en las etapas ni en la ruta de ningún héroe', () => {
     expect(bdContent.scenarios[0].tutorial).toBe(true);
-    expect(stageScenarios(bdContent).map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+    expect(stageScenarios(bdContent).map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
     for (const h of Object.keys(bdContent.heroes)) expect(routeFor(bdContent, h)).not.toContain(0);
     expect(emptyProgress().tutorialDone).toBe(false);
   });

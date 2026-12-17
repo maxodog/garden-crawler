@@ -67,9 +67,9 @@ describe('migración v1 → v2', () => {
 });
 
 describe('ruta de la campaña', () => {
-  it('el tejón va 1 → 2 → 4 → 5 → 6 → 8 → 10 → 11 → 13 → 14 → 15 y la comadreja 1 → 2 → 3 → 5 → 6 → 9 → 10 → 11 → 13 → 14 → 15', () => {
-    expect(routeFor(bdContent, 'tejon')).toEqual([1, 2, 4, 5, 6, 8, 10, 11, 13, 14, 15]);
-    expect(routeFor(bdContent, 'comadreja')).toEqual([1, 2, 3, 5, 6, 9, 10, 11, 13, 14, 15]);
+  it('el tejón va 1 → 2 → 4 → 5 → 6 → 8 → 10 → 11 → 13 → 14 → 15 → 17 y la comadreja 1 → 2 → 3 → 5 → 6 → 9 → 10 → 11 → 13 → 14 → 15 → 17', () => {
+    expect(routeFor(bdContent, 'tejon')).toEqual([1, 2, 4, 5, 6, 8, 10, 11, 13, 14, 15, 17]);
+    expect(routeFor(bdContent, 'comadreja')).toEqual([1, 2, 3, 5, 6, 9, 10, 11, 13, 14, 15, 17]);
   });
   it('bifurcaciones por héroe: el 5 lleva al 7 solo al héroe mente y el 10 al 12 solo al inventor', () => {
     expect(routeFor(bdContent, 'heroe-mente').slice(0, 5)).toEqual([1, 2, 3, 5, 7]);
@@ -77,13 +77,17 @@ describe('ruta de la campaña', () => {
     expect(nextAfter(bdContent, 6, 'comadreja')).toBe(9);
     expect(nextAfter(bdContent, 6, 'tejon')).toBe(8);
     expect(nextAfter(bdContent, 10, 'heroe-inventor')).toBe(12);
-    expect(routeFor(bdContent, 'heroe-inventor').slice(-5)).toEqual([10, 12, 13, 14, 15]);
+    expect(routeFor(bdContent, 'heroe-inventor').slice(-6)).toEqual([10, 12, 13, 14, 15, 17]);
     expect(nextAfter(bdContent, 14, 'heroe-hechicero')).toBe(16);
     expect(nextAfter(bdContent, 10, 'tejon')).toBe(11);
   });
   it('el 16 es solo del hechicero y sigue al 17', () => {
     expect(bdContent.scenarios[16].requiresHero).toBe('heroe-hechicero');
     expect(bdContent.scenarios[16].next).toEqual([{ scenario: 17 }]);
+    expect(nextAfter(bdContent, 14, 'heroe-hechicero')).toBe(16);
+    expect(nextAfter(bdContent, 16, 'heroe-hechicero')).toBe(17);
+    expect(nextAfter(bdContent, 15, 'tejon')).toBe(17);
+    expect(routeFor(bdContent, 'heroe-hechicero').slice(-4)).toEqual([13, 14, 16, 17]);
   });
   it('no hay escenarios inexistentes', () => {
     expect(nextAfter(bdContent, 99, 'tejon')).toBeNull();
