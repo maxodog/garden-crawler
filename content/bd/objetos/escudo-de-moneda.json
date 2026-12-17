@@ -1,0 +1,16 @@
+{
+  "id": "escudo-de-moneda",
+  "name": "Escudo de moneda",
+  "slot": "hand",
+  "use": "spent",
+  "when": "enemyAttack",
+  "effects": [
+    {
+      "type": "shield",
+      "value": 2
+    }
+  ],
+  "text": "Cuando un enemigo te ataca, ganas Escudo 2 contra ese ataque.",
+  "scenario": 12,
+  "ref": "Recursos base #141 arriba"
+}

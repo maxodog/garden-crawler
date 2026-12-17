@@ -1,0 +1,47 @@
+{
+  "id": "materiales-para-el-garfio",
+  "number": 12,
+  "name": "Materiales para el garfio",
+  "level": 3,
+  "layout": "pointy",
+  "map": [
+    "..d.4",
+    "2.R..",
+    "RR.Rd",
+    "...t.",
+    ".Rt..",
+    ".d3.1",
+    ".H..R"
+  ],
+  "enemies": {
+    "1": "mariposa-acida",
+    "2": "mariposa-acida",
+    "3": "rata-de-desague",
+    "4": "rata-de-desague"
+  },
+  "hazards": {
+    "t": {
+      "damage": 2
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "requiresHero": "heroe-inventor",
+  "intro": "Estás harto de ir de pelea en pelea. Hora de ser listo: con un poco de seda y unas garras de la fauna local podrías fabricar un garfio, llegar al alféizar y saltarte a las criaturas más desagradables.",
+  "outro": "El garfio funciona de maravilla. Desde el alféizar ves por fin el siguiente paso: un hilo fino baja de esta ventana a otra de la posada, al otro lado de la calle, con una plataforma de madera colgando. «Súbete y yo la hago deslizar», dice el Coleccionista. «La gravedad hace casi todo el trabajo.»",
+  "next": [
+    {
+      "scenario": 13
+    }
+  ],
+  "items": [
+    "escudo-de-moneda",
+    "lapiz-afilado"
+  ],
+  "ref": "Recursos base #140 (mapa) y #141 (carta)",
+  "dudas": [
+    "Foto #140: la columna derecha de las filas pares queda cortada por el borde y no se contó; la casilla de la derecha de la fila 1 (casi cortada) sí se contó. Revisar.",
+    "Las dos trampas de pinchos muestran un símbolo de estallido con un «2»: se leyó como daño 2, sin estado. Las telarañas se tomaron como terreno difícil (d).",
+    "Solo para el héroe equivalente a Tinkerer (el engranaje junto al título); su id es provisional «heroe-inventor»."
+  ]
+}

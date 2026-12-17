@@ -1,0 +1,20 @@
+{
+  "id": "lapiz-afilado",
+  "name": "Lápiz afilado",
+  "slot": "twoHands",
+  "use": "spent",
+  "when": "yourSingleMeleeAttack",
+  "line": 3,
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0
+    }
+  ],
+  "text": "En tu ataque cuerpo a cuerpo a un solo objetivo, también golpea a los enemigos en línea recta detrás de él (hasta 3 casillas desde ti).",
+  "scenario": 12,
+  "ref": "Recursos base #141 abajo",
+  "notas": [
+    "Área: casilla del atacante en gris y 3 casillas rojas en línea recta. Se modela como «el objetivo adyacente y los enemigos de las 2 casillas siguientes en esa dirección»."
+  ]
+}
