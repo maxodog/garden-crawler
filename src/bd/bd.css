@@ -443,5 +443,5 @@ polygon.tile.tut-focus { outline: none; fill-opacity: 1; stroke: var(--c-gold); 
 @keyframes goalpulse { 50% { opacity: .45; } }
 
 /* Polvo inestable: giro de orientación */
-.rot { display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.rot .chip { min-width: 44px; min-height: 44px; }
+.rot { display: flex; align-items: center; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.rot .chip { min-width: 40px; min-height: 44px; padding: 0 6px; }
