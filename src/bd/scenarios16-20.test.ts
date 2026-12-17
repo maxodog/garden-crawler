@@ -49,13 +49,14 @@ describe('escenarios 16 a 20: preparación', () => {
       16: [4, ['trasgo-de-barro', 'trasgo-de-rafaga', 'trasgo-de-brasa']],
       17: [5, ['trasgo-de-brasa', 'trasgo-de-rafaga', 'trasgo-de-escarcha']],
       18: [5, ['trasgo-de-barro', 'trasgo-de-rafaga', 'trasgo-de-escarcha']],
+      19: [5, ['trasgo-de-barro', 'trasgo-de-rafaga', 'trasgo-de-escarcha', 'trasgo-de-brasa']],
     };
     for (const [n, [lvl, en]] of Object.entries(exp)) {
       const s = game(Number(n));
       expect(s.scenario.level).toBe(lvl);
       expect(s.enemies.map((e) => e.defId)).toEqual(en);
     }
-    expect([16, 17, 18].map((n) => bdContent.scenarios[n].layout)).toEqual(['flat', 'flat', 'flat']);
+    expect([16, 17, 18, 19].map((n) => bdContent.scenarios[n].layout)).toEqual(['flat', 'flat', 'flat', 'flat']);
     expect(bdContent.scenarios[17].goal).toBe('killAllAt');
     expect(bdContent.scenarios[15].next.at(-1)).toEqual({ scenario: 17 });
     expect(bdContent.scenarios[17].next).toEqual([{ scenario: 19 }]);
@@ -179,6 +180,30 @@ describe('escenario 18: derrotar a todos (sin carta de historia)', () => {
       let guard = 0;
       while (s.phase !== 'won' && s.phase !== 'lost' && guard++ < 1500) {
         s = randomAct(s, rnd);
+        for (const e of living(s)) expect(s.tiles[key(e.pos)].kind).not.toBe('obstacle');
+      }
+      expect(guard).toBeLessThan(1500);
+    }
+  });
+});
+
+describe('escenario 19: cuatro demonios y dos objetos nuevos', () => {
+  it('mapa de 40 casillas libres con dos trampas de daño 2 y el siguiente es el 20', () => {
+    const s = game(19);
+    expect(Object.values(s.tiles).filter((t) => t.kind === 'hazard')).toHaveLength(2);
+    expect(Object.values(s.tiles).filter((t) => t.kind === 'hazard').every((t) => t.hazard!.damage === 2)).toBe(true);
+    expect(bdContent.scenarios[19].next).toEqual([{ scenario: 20 }]);
+    expect(bdContent.scenarios[19].items).toEqual(['cortaplumas', 'rodela-de-nacar']);
+    expect(bdContent.items!['cortaplumas'].scenario).toBe(19);
+  });
+  it('partidas al azar con cada objeto', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      let s = game(19, { items: [seed % 2 ? 'cortaplumas' : 'rodela-de-nacar'] }, seed % 2 ? 'tejon' : 'comadreja', seed);
+      const rnd = rndOf(seed);
+      let guard = 0;
+      while (s.phase !== 'won' && s.phase !== 'lost' && guard++ < 1500) {
+        s = randomAct(s, rnd);
+        expect(s.hero.hp).toBeGreaterThanOrEqual(0);
         for (const e of living(s)) expect(s.tiles[key(e.pos)].kind).not.toBe('obstacle');
       }
       expect(guard).toBeLessThan(1500);

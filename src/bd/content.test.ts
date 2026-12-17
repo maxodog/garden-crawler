@@ -20,8 +20,8 @@ const mods = load(import.meta.glob<{ base: ModTable; enemigos: Record<string, Mo
 const isTable = (t: ModTable) => t.length === 6 && t.every((row) => row.length === 3);
 
 describe('escenarios equivalentes', () => {
-  it('está la práctica (0) y luego el 1 al 18 en orden, con nivel que no baja', () => {
-    expect(scenarios.map((s) => s.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  it('está la práctica (0) y luego el 1 al 19 en orden, con nivel que no baja', () => {
+    expect(scenarios.map((s) => s.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
     expect(scenarios.filter((s) => s.tutorial).map((s) => s.number)).toEqual([0]);
     for (let i = 1; i < scenarios.length; i++) expect(scenarios[i].level).toBeGreaterThanOrEqual(scenarios[i - 1].level);
   });

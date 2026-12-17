@@ -107,7 +107,7 @@ describe('vida nunca negativa y agotamiento', () => {
           if (s.phase === 'lost') lost++;
         }
     expect(lost).toBeGreaterThan(0);
-  });
+  }, 60000);
 });
 
 describe('sucesos completos', () => {

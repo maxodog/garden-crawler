@@ -1,0 +1,46 @@
+{
+  "id": "al-escondite-entre-trastos",
+  "number": 19,
+  "name": "Al escondite entre trastos",
+  "level": 5,
+  "layout": "flat",
+  "map": [
+    "RR..R.",
+    "..R3..",
+    "2.R.R1",
+    "R.tHRt",
+    ".R....",
+    "..4RR.",
+    "......"
+  ],
+  "enemies": {
+    "1": "trasgo-de-barro",
+    "2": "trasgo-de-rafaga",
+    "3": "trasgo-de-escarcha",
+    "4": "trasgo-de-brasa"
+  },
+  "hazards": {
+    "t": {
+      "damage": 2
+    }
+  },
+  "goal": "killAll",
+  "specialRules": [],
+  "intro": "«¡Hay que encontrar esa gema antes que los demonios!», suplica el Coleccionista. La horda se desparrama por la bodega revolviéndolo todo. Tú también buscas, pero un grupo de demonios viene directo hacia ti. A lo mejor el Coleccionista tiene más suerte mientras tú los distraes. Para eso eres bueno, ¿no?",
+  "outro": "«¡La tengo!» Levantas la vista con esperanza, pero esa no es la voz del Coleccionista. El demonio que monta al escarabajo sostiene en alto una gema verde y se ríe a carcajadas. Tienes una sola oportunidad de llegar hasta él antes de que destruya tu única esperanza de volver a tu tamaño.",
+  "next": [
+    {
+      "scenario": 20
+    }
+  ],
+  "items": [
+    "cortaplumas",
+    "rodela-de-nacar"
+  ],
+  "ref": "Recursos base #127 (mapa) y #128 (carta)",
+  "dudas": [
+    "Foto #127 (lado plano): las columnas pares quedan corridas hacia abajo (even-q, sin columna vacía). Se contaron las casillas de contorno completo; la fila de abajo tiene 6 casillas completas.",
+    "Los huesos, las manchas negras (2 casillas, dos veces), los carretes (2 casillas), el dedal, la manzana y el carrete de hilo con borde verde se tomaron como obstáculos. Las dos trampas de pinchos con «2»: daño 2.",
+    "Cortaplumas (#128 arriba): los dos íconos naranjas se leyeron como Perforar 2 y Herida; el ícono de espacio, como dos manos. Confirmar con la carta."
+  ]
+}
