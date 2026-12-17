@@ -1,0 +1,74 @@
+{
+  "id": "trasgo-de-barro",
+  "name": "Trasgo de barro",
+  "hp": 18,
+  "attackConditions": [
+    "immobilize"
+  ],
+  "actions": [
+    {
+      "initiative": 62,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "earth"
+          ]
+        },
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "initiative": 79,
+      "effects": [
+        {
+          "type": "move",
+          "value": 1,
+          "consume": [
+            {
+              "elements": [
+                "fire",
+                "air"
+              ],
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "type": "attack",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "initiative": 93,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "consume": [
+            {
+              "elements": [
+                "ice",
+                "earth"
+              ],
+              "push": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #63"
+}

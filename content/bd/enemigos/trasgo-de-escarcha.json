@@ -1,0 +1,85 @@
+{
+  "id": "trasgo-de-escarcha",
+  "name": "Trasgo de escarcha",
+  "hp": 14,
+  "shield": 2,
+  "retaliate": {
+    "value": 1,
+    "conditions": [
+      "muddle"
+    ]
+  },
+  "actions": [
+    {
+      "initiative": 18,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "ice"
+          ]
+        },
+        {
+          "type": "condition",
+          "conditions": [
+            "immobilize"
+          ],
+          "target": "enemyInRange",
+          "range": 3
+        },
+        {
+          "type": "shield",
+          "value": 2,
+          "duration": "round"
+        }
+      ]
+    },
+    {
+      "initiative": 58,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "consume": [
+            {
+              "elements": [
+                "ice",
+                "air"
+              ],
+              "pierce": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 78,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "consume": [
+            {
+              "elements": [
+                "fire",
+                "earth"
+              ],
+              "conditions": [
+                "wound"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #69"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "sapo-lugubre",
+  "name": "Sapo lúgubre",
+  "hp": 8,
+  "shield": 3,
+  "actions": [
+    {
+      "initiative": 24,
+      "effects": [
+        {
+          "type": "condition",
+          "conditions": [
+            "strengthen"
+          ],
+          "target": "allies",
+          "range": 3,
+          "targets": 2
+        },
+        {
+          "type": "condition",
+          "conditions": [
+            "poison",
+            "muddle"
+          ],
+          "target": "enemyInRange",
+          "range": 3
+        }
+      ]
+    },
+    {
+      "initiative": 37,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2,
+          "jump": true
+        },
+        {
+          "type": "attack",
+          "value": 2,
+          "range": 2,
+          "conditions": [
+            "poison"
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 43,
+      "effects": [
+        {
+          "type": "move",
+          "value": 1
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 2,
+          "consume": [
+            {
+              "elements": [
+                "light",
+                "dark"
+              ],
+              "conditions": [
+                "muddle"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #74"
+}

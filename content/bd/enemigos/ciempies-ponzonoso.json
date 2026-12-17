@@ -1,0 +1,59 @@
+{
+  "id": "ciempies-ponzonoso",
+  "name": "Ciempiés ponzoñoso",
+  "hp": 7,
+  "attackConditions": [
+    "poison"
+  ],
+  "actions": [
+    {
+      "initiative": 18,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2,
+          "jump": true
+        },
+        {
+          "type": "attack",
+          "value": 1,
+          "conditions": [
+            "muddle"
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 33,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2,
+          "jump": true
+        },
+        {
+          "type": "attack",
+          "value": 1
+        },
+        {
+          "type": "attack",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "initiative": 58,
+      "effects": [
+        {
+          "type": "move",
+          "value": 3
+        },
+        {
+          "type": "attack",
+          "value": 2
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #76"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "escarabajo-cornudo",
+  "name": "Escarabajo cornudo",
+  "hp": 10,
+  "shield": 3,
+  "attackPierce": 2,
+  "immune": [
+    "immobilize"
+  ],
+  "actions": [
+    {
+      "initiative": 11,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "ice",
+            "earth"
+          ]
+        },
+        {
+          "type": "move",
+          "value": 4
+        },
+        {
+          "type": "retaliate",
+          "value": 2,
+          "duration": "round",
+          "push": 2
+        }
+      ]
+    },
+    {
+      "initiative": 33,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2,
+          "consume": [
+            {
+              "elements": [
+                "fire",
+                "earth"
+              ],
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "type": "attack",
+          "value": 4,
+          "push": 2
+        }
+      ]
+    },
+    {
+      "initiative": 61,
+      "effects": [
+        {
+          "type": "move",
+          "value": 3,
+          "jump": true
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "push": 2,
+          "consume": [
+            {
+              "elements": [
+                "earth",
+                "dark"
+              ],
+              "conditions": [
+                "wound"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #75"
+}

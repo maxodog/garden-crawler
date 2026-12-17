@@ -42,6 +42,8 @@ export function describeEffect(e: BdEffect): string {
         const y: string[] = [];
         if (c.bonus) y.push(`+${c.bonus}`);
         if (c.pierce) y.push(`Perf ${c.pierce}`);
+        if (c.push) y.push(`Empujar ${c.push}`);
+        if (c.range) y.push(`🎯${c.range}`);
         if (c.conditions?.length) y.push(conds(c.conditions));
         s += ` · ${c.elements.map((el) => ELEMENT_ICON[el]).join('/')}: ${y.join(', ')}`;
       }
@@ -53,9 +55,11 @@ export function describeEffect(e: BdEffect): string {
     case 'retaliate':
       return `✊ Represalia ${e.value}${e.range ? ` 🎯${e.range}` : ''}${e.conditions?.length ? ' ' + conds(e.conditions) : ''}${dur(e.duration)}`;
     case 'heal':
-      return `💧 Curar ${e.value}`;
+      return `💧 Curar ${e.value}${e.self ? ' a ti' : e.range ? ` a un aliado 🎯${e.range}` : ''}`;
+    case 'force':
+      return `${e.push ? `Empujar ${e.push}` : ''}${e.pull ? `Atraer ${e.pull}` : ''}${e.range ? ` 🎯${e.range}` : ''}${e.conditions?.length ? ' ' + conds(e.conditions) : ''}`;
     case 'condition':
-      return `${conds(e.conditions)} ${e.target === 'self' ? 'a ti' : e.target === 'enemyInRange' ? `a un enemigo 🎯${e.range ?? 1}` : 'a los adyacentes'}`;
+      return `${conds(e.conditions)} ${e.target === 'self' ? 'a ti' : e.target === 'allies' ? `a ${e.targets ?? 1} aliado(s) 🎯${e.range ?? 1}` : e.target === 'enemyInRange' ? `a un enemigo 🎯${e.range ?? 1}` : 'a los adyacentes'}`;
     case 'attackBonus':
       return `+${e.value} a tus ataques${dur(e.duration)}`;
     case 'infuse':

@@ -1,0 +1,79 @@
+{
+  "id": "rata-mosquera",
+  "name": "Rata mosquera",
+  "hp": 9,
+  "retaliate": {
+    "value": 1,
+    "conditions": [
+      "muddle"
+    ]
+  },
+  "actions": [
+    {
+      "initiative": 7,
+      "effects": [
+        {
+          "type": "attack",
+          "value": 1,
+          "range": 3,
+          "conditions": [
+            "muddle"
+          ]
+        },
+        {
+          "type": "heal",
+          "value": 2,
+          "self": true
+        }
+      ]
+    },
+    {
+      "initiative": 16,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 2
+        },
+        {
+          "type": "heal",
+          "value": 3,
+          "self": true
+        }
+      ]
+    },
+    {
+      "initiative": 38,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 2,
+          "consume": [
+            {
+              "elements": [
+                "fire",
+                "ice",
+                "air",
+                "earth",
+                "light",
+                "dark"
+              ],
+              "bonus": 1,
+              "conditions": [
+                "muddle"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #62"
+}

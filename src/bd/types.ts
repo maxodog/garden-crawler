@@ -17,12 +17,22 @@ export type BdCondition =
 export type AreaHex = [number, number];
 
 /** Consumir uno de los elementos listados (si son dos, es un elemento mixto: cualquiera de los dos). */
-export type Consume = { elements: BdElement[]; bonus?: number; pierce?: number; conditions?: BdCondition[] };
+export type Consume = {
+  elements: BdElement[];
+  bonus?: number;
+  pierce?: number;
+  conditions?: BdCondition[];
+  /** Empujar al objetivo X casillas. */
+  push?: number;
+  /** El ataque pasa a tener este alcance (si es mayor que el que traía). */
+  range?: number;
+};
 
 export type Duration = 'round' | 'persistent';
 
 export type BdEffect =
-  | { type: 'move'; value: number; jump?: boolean }
+  /** consume: si se gasta ese elemento, el movimiento suma `bonus`. */
+  | { type: 'move'; value: number; jump?: boolean; consume?: Consume[] }
   | {
       type: 'attack';
       value: number;
@@ -43,9 +53,12 @@ export type BdEffect =
       invisibleBonus?: number;
     }
   | { type: 'shield'; value: number; duration?: Duration }
-  | { type: 'retaliate'; value: number; range?: number; duration?: Duration; conditions?: BdCondition[] }
-  | { type: 'heal'; value: number; self?: boolean }
-  | { type: 'condition'; conditions: BdCondition[]; target: 'self' | 'adjacentEnemies' | 'enemyInRange'; range?: number }
+  | { type: 'retaliate'; value: number; range?: number; duration?: Duration; conditions?: BdCondition[]; push?: number }
+  /** Sin `self` y con `range`: cura a un aliado (otro enemigo) a ese alcance. Con `consume`: solo si se gasta el elemento. */
+  | { type: 'heal'; value: number; self?: boolean; range?: number; consume?: Consume[] }
+  | { type: 'condition'; conditions: BdCondition[]; target: 'self' | 'adjacentEnemies' | 'enemyInRange' | 'allies'; range?: number; targets?: number }
+  /** Empujar o atraer al héroe sin atacar (efecto de enemigo), con estados opcionales. */
+  | { type: 'force'; push?: number; pull?: number; range?: number; conditions?: BdCondition[] }
   | { type: 'attackBonus'; value: number; duration: Duration }
   | { type: 'infuse'; elements: BdElement[] }
   /** +X a tu próximo ataque (si whileInvisible, solo mientras tengas Invisible); se retira al usarse. */
@@ -95,8 +108,14 @@ export type BdEnemy = {
   hp: number;
   boss?: boolean;
   shield?: number;
-  retaliate?: { value: number; range?: number };
+  retaliate?: { value: number; range?: number; conditions?: BdCondition[] };
   flying?: boolean;
+  /** Estados a los que es inmune (no se le pueden poner). */
+  immune?: BdCondition[];
+  /** Perforar X en todos sus ataques. */
+  attackPierce?: number;
+  /** Atrae al héroe X casillas en todos sus ataques. */
+  attackPull?: number;
   /** Estados que agrega a todos sus ataques. */
   attackConditions?: BdCondition[];
   actions: [BdEnemyAction, BdEnemyAction, BdEnemyAction];

@@ -1,0 +1,71 @@
+{
+  "id": "peluche-panzon",
+  "name": "Peluche panzón",
+  "hp": 12,
+  "shield": 3,
+  "immune": [
+    "disarm",
+    "immobilize"
+  ],
+  "actions": [
+    {
+      "initiative": 10,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "ice"
+          ]
+        },
+        {
+          "type": "shield",
+          "value": 2,
+          "duration": "round"
+        },
+        {
+          "type": "condition",
+          "conditions": [
+            "strengthen",
+            "wound"
+          ],
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "initiative": 45,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 4,
+          "push": 2
+        }
+      ]
+    },
+    {
+      "initiative": 70,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 3,
+          "conditions": [
+            "immobilize"
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #61",
+  "dudas": [
+    "Ícono naranja con flecha junto al escudo (también en otras cartas): sin significado confirmado; no se modeló."
+  ]
+}

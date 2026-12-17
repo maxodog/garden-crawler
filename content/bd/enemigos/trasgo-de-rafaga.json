@@ -1,0 +1,86 @@
+{
+  "id": "trasgo-de-rafaga",
+  "name": "Trasgo de ráfaga",
+  "hp": 8,
+  "shield": 3,
+  "flying": true,
+  "actions": [
+    {
+      "initiative": 9,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "air"
+          ]
+        },
+        {
+          "type": "move",
+          "value": 3
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 2
+        }
+      ]
+    },
+    {
+      "initiative": 21,
+      "effects": [
+        {
+          "type": "force",
+          "push": 1,
+          "range": 2
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 4,
+          "consume": [
+            {
+              "elements": [
+                "ice",
+                "earth"
+              ],
+              "conditions": [
+                "disarm"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 43,
+      "effects": [
+        {
+          "type": "attack",
+          "value": 2,
+          "range": 4
+        },
+        {
+          "type": "condition",
+          "conditions": [
+            "invisible"
+          ],
+          "target": "self"
+        },
+        {
+          "type": "heal",
+          "value": 1,
+          "self": true,
+          "consume": [
+            {
+              "elements": [
+                "fire",
+                "earth"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #65"
+}

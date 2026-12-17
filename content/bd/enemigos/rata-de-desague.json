@@ -1,0 +1,63 @@
+{
+  "id": "rata-de-desague",
+  "name": "Rata de desagüe",
+  "hp": 16,
+  "actions": [
+    {
+      "initiative": 3,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "retaliate",
+          "value": 2,
+          "duration": "round",
+          "conditions": [
+            "poison"
+          ]
+        },
+        {
+          "type": "heal",
+          "value": 2,
+          "self": true
+        }
+      ]
+    },
+    {
+      "initiative": 41,
+      "effects": [
+        {
+          "type": "move",
+          "value": 3
+        },
+        {
+          "type": "attack",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "initiative": 80,
+      "effects": [
+        {
+          "type": "attack",
+          "value": 2
+        },
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 2,
+          "conditions": [
+            "poison"
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #66"
+}

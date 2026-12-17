@@ -1,0 +1,78 @@
+{
+  "id": "trasgo-de-brasa",
+  "name": "Trasgo de brasa",
+  "hp": 12,
+  "shield": 1,
+  "retaliate": {
+    "value": 2
+  },
+  "flying": true,
+  "actions": [
+    {
+      "initiative": 3,
+      "effects": [
+        {
+          "type": "infuse",
+          "elements": [
+            "fire"
+          ]
+        },
+        {
+          "type": "move",
+          "value": 1
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 2
+        }
+      ]
+    },
+    {
+      "initiative": 49,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 4,
+          "consume": [
+            {
+              "elements": [
+                "fire",
+                "air"
+              ],
+              "range": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "initiative": 67,
+      "effects": [
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "attack",
+          "value": 3,
+          "range": 2,
+          "consume": [
+            {
+              "elements": [
+                "ice",
+                "earth"
+              ],
+              "pierce": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ref": "Recursos base #71"
+}
