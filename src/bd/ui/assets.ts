@@ -27,6 +27,8 @@ export const bug = (name: string, idle: number, atk: number, die: number): Look 
   die: { file: `t/bicho-${name}-muere.png`, frames: die, px: 40 },
 });
 export const SPRITE: Record<string, Look> = {
+  // Arte de Max (17-dic): hoja de 60 px por cuadro, recortada por gen/rata.py.
+  'rata-mosquera': { ...bug('rata-mosquera', 6, 6, 12), px: 60, atk: { file: 't/bicho-rata-mosquera-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-rata-mosquera-muere.png', frames: 12, px: 60 } },
   'hormiga-guardiana': bug('langosta', 12, 8, 14),
   'avispa-tiradora': bug('avispa', 12, 8, 12),
   'raton-de-pared': bug('cucaracha', 8, 8, 13),
@@ -34,7 +36,6 @@ export const SPRITE: Record<string, Look> = {
   'polilla-hechicera': bug('polilla', 2, 4, 12),
   'rey-dedal': bug('rey', 2, 4, 12),
   // Escenarios 6-10: variantes de color de los mismos recortes (gen/recolor.py).
-  'rata-mosquera': bug('rata-mosquera', 8, 8, 13),
   'rata-de-desague': bug('rata-desague', 8, 8, 13),
   'mariposa-acida': bug('mariposa-acida', 2, 4, 12),
   'ciempies-ponzonoso': bug('ciempies', 8, 8, 13),
