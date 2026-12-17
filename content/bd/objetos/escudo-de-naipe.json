@@ -1,0 +1,16 @@
+{
+  "id": "escudo-de-naipe",
+  "name": "Escudo de naipe",
+  "slot": "twoHands",
+  "use": "spent",
+  "when": "enemyAttack",
+  "effects": [
+    {
+      "type": "shield",
+      "value": 4
+    }
+  ],
+  "text": "Cuando un enemigo te ataca, ganas Escudo 4 contra ese ataque.",
+  "scenario": 15,
+  "ref": "Recursos base #135 arriba"
+}

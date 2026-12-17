@@ -1,0 +1,19 @@
+{
+  "id": "esquirla-de-vidrio",
+  "name": "Esquirla de vidrio",
+  "slot": "hand",
+  "use": "spent",
+  "when": "yourMeleeAttack",
+  "effects": [
+    {
+      "type": "attack",
+      "value": 0,
+      "conditions": [
+        "wound"
+      ]
+    }
+  ],
+  "text": "En tu ataque cuerpo a cuerpo, el objetivo queda herido.",
+  "scenario": 15,
+  "ref": "Recursos base #135 abajo"
+}

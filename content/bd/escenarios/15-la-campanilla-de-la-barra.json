@@ -1,0 +1,61 @@
+{
+  "id": "la-campanilla-de-la-barra",
+  "number": 15,
+  "name": "La campanilla de la barra",
+  "level": 4,
+  "layout": "flat",
+  "map": [
+    " ...2.",
+    " ..RR.",
+    " .t...",
+    " 1.Kt.",
+    " .R...",
+    " .HR.3",
+    " ....."
+  ],
+  "enemies": {
+    "1": "trasgo-de-barro",
+    "2": "trasgo-de-brasa",
+    "3": "trasgo-de-escarcha"
+  },
+  "hazards": {
+    "t": {
+      "damage": 1
+    }
+  },
+  "goal": "ringBell",
+  "goalTiles": [
+    "K"
+  ],
+  "bell": {
+    "hits": 2,
+    "survive": 5
+  },
+  "startSide": "B",
+  "specialRules": [
+    "Al empezar, todas tus cartas de habilidad pasan a su lado B.",
+    "Objetivo: ataca la campana (casilla amarilla) dos veces y luego sobrevive las cinco rondas siguientes."
+  ],
+  "intro": "El Coleccionista señala una campanilla de servicio sobre la barra cercana: servirá. Por desgracia, la barra es el hogar de varios demonios encogidos.",
+  "outro": "«¿QUÉ PASA?», ruge la hechicera, y su grito te tira de espaldas. Te mira desde arriba: «Vaya, de verdad odias ser pequeño». Camina de un lado a otro. «En realidad me vendría bien alguien pequeño: perdí una gema verde diminuta en la bodega trasera. Encuéntrala y quizá te devuelva a tu tamaño.»",
+  "next": [
+    {
+      "hero": "heroe-roca",
+      "scenario": 18
+    },
+    {
+      "scenario": 17
+    }
+  ],
+  "items": [
+    "escudo-de-naipe",
+    "esquirla-de-vidrio"
+  ],
+  "ref": "Recursos base #134 (mapa) y #135 (carta)",
+  "dudas": [
+    "Foto #134 (lado plano): la primera columna queda más alta que la segunda; se dejó una columna vacía a la izquierda (even-q). La fila de abajo se contó completa.",
+    "La campana (hexágono amarillo con esfera) se modeló como obstáculo atacable desde cualquier distancia de alcance; cada ataque suyo cuenta una vez, sin tirada de dado. Confirmar si un ataque de área o varios objetivos cuenta como uno solo.",
+    "«Sobrevivir las cinco rondas siguientes»: se cuenta desde la ronda posterior a la del segundo ataque y se gana al terminar la quinta.",
+    "La bifurcación del 15 al 18 usa el id provisional «heroe-roca» (equivalente a Cragheart)."
+  ]
+}
