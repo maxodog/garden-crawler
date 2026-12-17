@@ -30,6 +30,11 @@ export const SPRITE: Record<string, Look> = {
   // Arte de Max (17-dic): hojas propias recortadas por gen/rata.py.
   'mariposa-acida': { ...bug('mariposa-acida', 6, 6, 12), px: 40, atk: { file: 't/bicho-mariposa-acida-ataque.png', frames: 6, px: 40 }, die: { file: 't/bicho-mariposa-acida-muere.png', frames: 12, px: 40 } },
   'ciempies-ponzonoso': { ...bug('ciempies', 6, 6, 12), px: 60, atk: { file: 't/bicho-ciempies-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-ciempies-muere.png', frames: 12, px: 60 } },
+  'sapo-lugubre': { ...bug('sapo', 6, 6, 12), px: 60, atk: { file: 't/bicho-sapo-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-sapo-muere.png', frames: 12, px: 60 } },
+  'escarabajo-cornudo': { ...bug('cornudo', 6, 6, 12), px: 60, atk: { file: 't/bicho-cornudo-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-cornudo-muere.png', frames: 12, px: 60 } },
+  'peluche-andrajoso': { ...bug('peluche', 6, 6, 12), px: 60, atk: { file: 't/bicho-peluche-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-peluche-muere.png', frames: 12, px: 60 } },
+  'trasgo-de-barro': { ...bug('trasgo-barro', 6, 6, 12), px: 60, atk: { file: 't/bicho-trasgo-barro-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-trasgo-barro-muere.png', frames: 12, px: 60 } },
+  'trasgo-de-brasa': { ...bug('trasgo-brasa', 6, 6, 12), px: 60, atk: { file: 't/bicho-trasgo-brasa-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-trasgo-brasa-muere.png', frames: 12, px: 60 } },
   'rata-de-desague': { ...bug('rata-desague', 6, 6, 12), px: 40, atk: { file: 't/bicho-rata-desague-ataque.png', frames: 6, px: 40 }, die: { file: 't/bicho-rata-desague-muere.png', frames: 12, px: 40 } },
   'rata-mosquera': { ...bug('rata-mosquera', 6, 6, 12), px: 60, atk: { file: 't/bicho-rata-mosquera-ataque.png', frames: 6, px: 60 }, die: { file: 't/bicho-rata-mosquera-muere.png', frames: 12, px: 60 } },
   'hormiga-guardiana': bug('langosta', 12, 8, 14),
@@ -39,14 +44,9 @@ export const SPRITE: Record<string, Look> = {
   'polilla-hechicera': bug('polilla', 2, 4, 12),
   'rey-dedal': bug('rey', 2, 4, 12),
   // Escenarios 6-10: variantes de color de los mismos recortes (gen/recolor.py).
-  'escarabajo-cornudo': bug('cornudo', 8, 8, 13),
-  'sapo-lugubre': bug('sapo', 8, 8, 13),
-  'peluche-andrajoso': bug('peluche', 12, 8, 14),
   'peluche-panzon': bug('peluche-panzon', 12, 8, 14),
   'principe-jinete': bug('jinete', 12, 8, 14),
   'principe-trasgo': bug('principe', 2, 4, 12),
-  'trasgo-de-barro': bug('trasgo-barro', 12, 8, 14),
-  'trasgo-de-brasa': bug('trasgo-brasa', 12, 8, 14),
   'trasgo-de-escarcha': bug('trasgo-escarcha', 12, 8, 14),
   'trasgo-de-rafaga': bug('trasgo-rafaga', 12, 8, 14),
 };
