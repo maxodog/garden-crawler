@@ -286,8 +286,8 @@ button.c-basic { font-size: 12px; padding: 3px 7px; box-shadow: 0 2px 0 #0006; }
 /* ===================== PC: pantalla ancha. Mapa < 50 %, todo lo demás a la vista ===================== */
 @media (min-width: 900px) and (min-aspect-ratio: 4/3) {
   :root { --top-h: 60px; }
-  .game { display: grid; grid-template-columns: 44% minmax(0, 1fr); grid-template-rows: var(--top-h) minmax(0, 1fr) auto; grid-template-areas: 'top top' 'map side' 'map bottom'; gap: 8px 14px; padding: 4px 16px 26px; }
-  .top { grid-area: top; } .mapwrap { grid-area: map; } .side { grid-area: side; overflow: hidden; gap: 6px; } .bottom.panel { grid-area: bottom; height: auto; min-height: 300px; }
+  .game { display: grid; grid-template-columns: 44% minmax(0, 1fr); grid-template-rows: var(--top-h) auto minmax(0, 1fr); grid-template-areas: 'top top' 'map side' 'map bottom'; gap: 8px 14px; padding: 4px 16px 26px; }
+  .top { grid-area: top; } .mapwrap { grid-area: map; } .side { grid-area: side; overflow: hidden; gap: 6px; } .bottom.panel { grid-area: bottom; height: auto; min-height: 300px; align-self: end; }
   .top .title b { font-size: 18px; } .top .goal { font-size: 16px; } .hpbox { font-size: 20px; }
   .order { height: 34px; font-size: 14px; } .foes { height: auto; flex-wrap: wrap; min-height: 50px; overflow: visible; } .status { height: 28px; font-size: 15px; overflow: hidden; flex-wrap: wrap; }
   .log { flex: 1; height: auto; overflow-y: auto; font-size: 15px; cursor: default; }

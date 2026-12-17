@@ -1,7 +1,7 @@
 import { parseKey } from '../../engine/hex';
 import { objective } from '../api';
 import { COND_ICON, COND_TEXT, ELEMENT_ICON, describeEffect } from '../describe';
-import { flipCandidates, moveItems, splashOptions, DIFFICULTIES, initiativeItems, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, modLabel, playableHalves, turnItems } from '../engine';
+import { flipCandidates, moveItems, splashOptions, DIFFICULTIES, initiativeItems, NEGATIVE, areaOptions, attackItems, available, cardDef, enemyShield, heroAttackBonus, heroShield, living, playableHalves, turnItems } from '../engine';
 import type { HalfName, State } from '../engine';
 import { ASSET } from './assets';
 import { esc, ui } from './state';
@@ -63,10 +63,8 @@ export function gameHtml(s: State): string {
         <b>${f.n}</b><span class="fhp">❤${Math.max(0, f.hp)}<small>/${f.maxHp}</small></span>${sh ? `<span>🛡${sh}</span>` : ''}${cs ? `<span>${cs}</span>` : ''}</button>`;
     })
     .join('')}</div>`;
-  const lastLog = s.log.slice(-4).map((l) => `<div>${esc(l)}</div>`).join('');
-  const mod = s.lastMod ? `<div class="mod">${esc(s.lastMod.who)}: ${s.lastMod.cells.map((c) => esc(modLabel(c))).join(' / ')}</div>` : '';
   return `<div class="game ${ui.animating ? 'anim' : ''}">${top}
-    <aside class="side">${order}${bugs}${status}${legendHtml()}<div class="log" data-log tabindex="-1">${mod}${lastLog}</div></aside>
+    <aside class="side">${order}${bugs}${status}${legendHtml()}</aside>
     <div class="mapwrap">${mapHtml(s, hl)}</div>
     <div class="panel bottom">${bottomHtml(s)}</div>
     ${ui.showLog ? `<div class="sheet" data-close><div class="panel scroll">${s.log.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>` : ''}

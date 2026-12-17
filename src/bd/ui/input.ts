@@ -8,6 +8,7 @@ import { applyCursor, cycleZone, focusedEl, hasModal, moveCursor, nextValid, tag
 import type { Dir } from './focus';
 import { closeInfo, infoOpen, showInfo } from './info';
 import { ui } from './state';
+import { render } from './actions';
 import { key } from '../../engine/hex';
 
 const DIRS: Record<string, Dir> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down' };
@@ -109,7 +110,7 @@ export function onKey(e: KeyboardEvent) {
   if ((k === 'n' || k === 'N') && !hasModal()) { handled(); nextValid(e.shiftKey); return; }
   if (k === 'h' || k === 'H') { handled(); ui.hints = !ui.hints; return hintsRefresh(); }
   if (k === 'v' || k === 'V') { handled(); return void click('[data-speed]'); }
-  if (k === 'm' || k === 'M') { handled(); return void click('[data-log]'); }
+  if ((k === 'm' || k === 'M') && !hasModal()) { handled(); ui.showLog = !ui.showLog; return void render(); }
   if (k === 't' || k === 'T') { handled(); return void click('.d-roll'); }
   if (k === 'p' || k === 'P') { handled(); return void click('[data-play]'); }
   if (k === 'r' || k === 'R') { handled(); return void (click('[data-longrest]') || click('[data-shortrest]')); }

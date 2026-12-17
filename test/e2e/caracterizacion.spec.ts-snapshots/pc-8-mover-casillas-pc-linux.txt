@@ -4,7 +4,6 @@ button.foe data-fig=e1
 button.foe data-fig=e2
 span data-elements=
 button data-legend=hz|1|
-div data-log=
 g data-fig=e1
 g data-fig=e2
 g data-fig=hero
