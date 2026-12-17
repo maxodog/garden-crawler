@@ -407,7 +407,7 @@ export function createGame(ct: BdContent, number: number, heroId: string, upgrad
     }
     rules = {
       goal: sc.goal,
-      plates: (sc.goalTiles ?? []).map((ch) => ({ ch, key: key(p.marks[ch]) })),
+      plates: [...p.tiles].filter(([, tl]) => (sc.goalTiles ?? []).includes(tl.ch)).map(([k, tl]) => ({ ch: tl.ch, key: k })),
       visited: [],
       ...(sc.spawns ? { spawn: { enemy: sc.spawns.enemy, points: sc.spawns.points.map((ch) => key(p.marks[ch])), max: sc.spawns.max, fromRound: sc.spawns.fromRound ?? 2, next: 0 } } : {}),
       startElements: sc.startElements ?? [],
